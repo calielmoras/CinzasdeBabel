@@ -64,16 +64,7 @@ def npc(rows, pal, dx=0):
         for j, r in enumerate(rows): st(im, [r], 5+dx, 25-h+j + (1 if f and j < h*0.62 else 0), pal)
         out.append(outline(im))
     return out
-sheet('npc_old', npc(["...wwwww.....","..wWWWWWw....","..wsSSSSw....","..wSeSSeS....","..wsSddSs....","..wWwwwwW....","..wWWWWWw..g.","..rwWWWwr.gGg","..rrwWwrr..o.",".rRrrwrrrr.o.",".rRRrrrrRrso.",".rRRrgrrRrro.",".rRRrgrrRr.o.",".rRRrgrrRr.o.",".rRRrgrrRr.o.","..rrrrrrrr.o.","..kk...kk..o."],
-  {'w':'#c9c2d0','W':'#f4efe8','s':'#c98a68','S':'#e8b08a','d':'#a86a52','e':'#2a1230','r':'#7a3a4a','R':'#a65a54','g':'#e0a040','G':'#fff0b0','o':'#6b4232','k':'#3a2430'}))
-sheet('npc_mira', npc(["....rrrr.....","..rrRRRrr.rr.","..rRRrrrrrRr.","..rrsSSSs.r..","..rSeSSeS....","..rsSSSSs....","...dsSSd.....","..gyyyyyg....",".gGGgyggGg...",".gGggggggG...",".sGgmMMMMms..",".sggmMoMMms..","..ggmMMoMm...","..gGgggggg...","..gGg..gGg...","...k....k....","...kk...kk..."],
-  {'r':'#a63a34','R':'#e06a4a','s':'#d99a74','S':'#ffd0a4','d':'#b87458','e':'#2a1230','g':'#2f6a5a','G':'#4f9a7a','y':'#ffc850','m':'#c9a870','M':'#f6e6bc','o':'#b04a3a','k':'#3a2430'}))
 CL = {'a':'#8a6458','A':'#b98a70','L':'#e0b890','d':'#5c3e44','o':'#ffe9a0','c':'#3a2430','b':'#b04a34','B':'#e07a4a'}
-sheet('npc_calado', npc(["....aaaa.....","...aALAAa....","..aALAAAAd...","..aAoAAoAd...","..aAoAAoAd...","..aAAAAAdd...","...aAcAdd....","..aaAAAdda...",".aALAcAAdAa..",".aAaAAcAdaA..",".aA.aAAAd.aA.","..A.aAcAd.BBb","....aAAAd.Bbb","....aA.Ad....","....aA.Ad....","...aAA.AAd..."], CL))
-sheet('npc_merchant', npc(["...tttttt....","..tTTTTTTt...","..yyyyyyyyy..","..aAoAAoAd...","..aAoAAoAd...","..aAAAAAdd...","..pPPPPPPp...",".pPPpPPpPPp..",".pPpPPPPpPp..",".aApyyyypaA..",".BbpPPPPpBb..","..ypPPPPpy...","..ypPPPPpy...","..ppPPPPpp...","...pp..pp...."], {**CL,'t':'#7e2f6a','T':'#b04a8a','y':'#ffc850','p':'#2f5a8a','P':'#4f8ac0'}))
-sheet('npc_child', npc(["....aaaa.....","...aALAAa....","..aALAAAAd.f.","..aAoAAoAd.fF","..aAoAAoAd.g.","...aAAAdd..g.","...aAAAda..g.","..aAaAAdaaag.","..aAAAAAd..g.","...aAAAd.....","...aA.Ad....."], {**CL,'f':'#ff9ccb','F':'#ffe0ee','g':'#46a052'}))
-sheet('npc_father', npc(["....hhhhh....","...hHhhhhh...","..hhssaAaA...","..hsSSaALa...","..hseSaoAd...","..hsSSaAAd...","...ddsaAd....","..bBBgaALa...",".bBBbgaAAAa..",".bBbbgaAcAa..",".sBbbgaAAdA..",".sSbbgacAdA..",".s.nbgaAAdaA.","...nbbaAd.dA.","...pP..aAd...","...pP..aAd...","...oo..aAA..."], {**CL,'h':'#4a2a35','H':'#7d4a44','s':'#d99a74','S':'#f0b98d','e':'#2a1230','b':'#2f5a9a','B':'#4f86c8','n':'#1f3f70','g':'#ffc850','p':'#3a2c50','P':'#54426e','o':'#8a4a34'}))
-sheet('npc_mark', [outline(np.pad(cv(1,1), ((25,0),(23,0),(0,0))))]*2)
 
 # ---------------------------------------------------------------- INIMIGOS
 def walker(f):
@@ -191,7 +182,7 @@ def face(kind):
         d.rectangle((13,27,26,31), fill=C(INKH)); d.rectangle((6,2,33,5), fill=C(c[2])); 
     return im
 INKH = '#1a0f1e'
-for k in ('dag','old','mira','father','calado','merchant','child','mark','tower','sem','heart'): face(k).save(f'{OUT}/face_{k}.png')
+for k in ('dag',): face(k).save(f'{OUT}/face_{k}.png')
 
 # ---------------------------------------------------------------- SEM, o Nome: rosto-monumento de tijolo e duas mãos
 C6 = [hx(c) for c in ('#2b1522','#5a2a30','#93483a','#cc7a48','#f0b86e','#ffecb0')]
@@ -289,13 +280,8 @@ def small(rows, pal, dx, w=24, h=26, breathe=.62):
         out.append(outline(im))
     return out
 # Irad: 15 anos, cabelo raspado dos lados, capa vermelha, corda no ombro
-sheet('npc_irad', npc(["....kkkk.....","...kKKkkk....","...kKkkkkk...","...dsSSSs....","...sSeSSe....","...sSSSSs....","....dSSd.....","..rroyoorr...",".rRRyooyRRr..",".rRryoooyRr..",".sRroyoooRs..",".s.roooyor...","...rppPPpr...","...rpp.Ppr...","....pp.PP....","....pp.PP....","...oo..oo...."],
-  {'k':'#1f1a2a','K':'#4a3f5e','s':'#a8683f','S':'#cc8a58','d':'#80492f','e':'#1a0f1e','r':'#9a2338','R':'#d8434a','o':'#d9b26a','y':'#8a5a30','p':'#2f3350','P':'#4a5078'}))
 CL2 = {**CL, 'q':'#8e3629','Q':'#d9703e','f':'#3f7fd9','F':'#9fd0ff'}
-sheet('npc_pequeno', npc(["..qqqqqq.....","..QQQqQQ.....","...aaaa......","..aALAAa.....","..AoAAoAd....","..AoAAoAd....","..aAAAAAd....","...fFfFf.....","..aAAAAd.....","..A.AA.A.....","....a.Ad....."], CL2, 1))
 OIL = {'w':'#cfc4d8','W':'#fbf6ee','s':'#a8704e','S':'#d8a478','d':'#7e4c3a','e':'#fff6c0','g':'#c98a2a','G':'#ffd860','r':'#b8a890','R':'#efe4cc','k':'#7a6a6a','j':'#8a4a2a','J':'#c9793f'}
-sheet('npc_azeite', npc(["....gGGg.....","...rRRRRr....","..rRsSSsRr...","..rRSeSeRr...","..rRsSSsRr...","..rwWWWWwr...","..rwWWWWwr...",".rRwWWWWwRr..",".rRRwWWwRRr..",".rRRgwWgRRr.G",".rRRRggRRRsjj",".rRrRRRRrRsJj",".rRrRRRRrRrJj",".rRrRRRRrR.jj",".rRrRRRRrR...",".rRrRRRRrR...","..rrrrrrrr...","...dd..dd...."], OIL))
-sheet('npc_sem', npc(["....gGGg.....","...rRRRRr....","..rRsSSsRr...","..rRSdSdRr...","..rRsSSsRr...","..rwWWWWwr...",".rRwWWWWwRr..",".rRRwWWwRRr..","rRRRwWWwRRRr.","rRRsRwwRsRRr.","rRRRssssRRRr.","rRRrRRRRrRRr.","rrRRRRRRRRrr.",".rrrrrrrrrr.."], OIL))
 
 # --- objetos
 def bell(k):
@@ -347,34 +333,6 @@ for g in GLY:
     im = cv(12, 12); st(im, g, 1, 1, {'#': '#ffffff'}); gl.append(im)
 sheet('glifos', gl)
 
-# --- retratos
-def face2(kind):
-    I = Image.new('RGBA', (40, 40)); d = ImageDraw.Draw(I); C = lambda s: (*hx(s), 255)
-    bgc = {'irad':'#5a1f2c','pequeno':'#2a3f5a','azeite':'#5a4a2a','sem':'#6a3a14'}[kind]; d.rectangle((0,0,39,39), fill=C(bgc))
-    for r in range(0, 40, 2): d.line((0,r,39,r), fill=(*[min(255, v+10) for v in hx(bgc)], 255))
-    if kind == 'irad':
-        d.polygon([(2,40),(6,31),(34,31),(38,40)], fill=C('#1a0f1e')); d.polygon([(4,40),(8,32),(32,32),(36,40)], fill=C('#b02c40')); d.line((8,33,16,37), fill=C('#ff7a6a')); d.line((26,30,16,40), fill=C('#d9b26a'), width=3)
-        d.rectangle((16,27,24,34), fill=C('#80492f')); d.ellipse((9,7,31,33), fill=C('#1a0f1e')); d.ellipse((10,8,30,32), fill=C('#a8683f')); d.ellipse((13,10,30,30), fill=C('#cc8a58'))
-        d.polygon([(8,18),(9,9),(15,4),(26,4),(31,10),(31,14),(24,11),(15,12),(11,20)], fill=C('#1f1a2a')); d.line([(13,8),(18,6),(24,7)], fill=C('#5a4f72'), width=2)
-        for x in (15,24): d.rectangle((x,19,x+3,23), fill=(255,255,255,255)); d.rectangle((x+1,19,x+3,23), fill=C('#5a2a1a')); d.point((x+2,20), fill=(255,255,255,255)); d.line((x-1,16+(x>20),x+4,17-(x>20)), fill=C('#1f1a2a'), width=2)
-        d.line((18,28,23,27), fill=C('#5a2024')); d.line((27,23,28,27), fill=C('#ffb890'))
-    elif kind == 'pequeno':
-        d.rounded_rectangle((7,10,33,38), 9, fill=C('#1a0f1e')); d.rounded_rectangle((8,11,32,38), 8, fill=C('#8a6458')); d.rounded_rectangle((9,12,28,34), 8, fill=C('#b98a70')); d.ellipse((11,13,20,20), fill=C('#e0b890'))
-        for x in (13,23): d.ellipse((x-1,18,x+5,26), fill=C('#3a2430')); d.ellipse((x,19,x+4,25), fill=C('#ffd070')); d.rectangle((x+1,20,x+2,22), fill=(255,255,255,255))
-        d.arc((17,26,24,31), 10, 170, fill=C('#3a2430')); d.rectangle((9,3,31,11), fill=C('#1a0f1e')); d.rectangle((10,4,30,10), fill=C('#d9703e')); d.line((10,4,30,4), fill=C('#ffb070')); d.line((20,4,20,10), fill=C('#8e3629')); d.polygon([(8,33),(32,33),(33,38),(7,38)], fill=C('#3f7fd9')); d.line((9,34,31,34), fill=C('#9fd0ff'))
-    else:
-        sem = kind == 'sem'
-        if sem:
-            for k in range(12): a = k*math.tau/12; d.line((20+math.cos(a)*14, 17+math.sin(a)*14, 20+math.cos(a)*30, 17+math.sin(a)*30), fill=C('#d98a2a'), width=2)
-            d.ellipse((3,0,37,34), outline=C('#ffd860'), width=2)
-        d.polygon([(1,40),(5,16),(13,4),(27,4),(35,16),(39,40)], fill=C('#1a0f1e')); d.polygon([(3,40),(7,16),(14,6),(26,6),(33,16),(37,40)], fill=C('#e4d6bc')); d.line([(8,18),(14,8),(24,7)], fill=C('#ffffff'), width=2)
-        d.ellipse((10,8,30,32), fill=C('#7e4c3a')); d.ellipse((11,9,29,31), fill=C('#a8704e')); d.ellipse((14,10,29,28), fill=C('#d8a478'))
-        d.rectangle((11,8,29,11), fill=C('#c98a2a')); d.line((11,8,29,8), fill=C('#fff0a0')); d.rectangle((19,6,22,11), fill=C('#ffd860'))
-        for x in (14,23): d.line((x-1,16,x+4,15 if not sem else (14 if x < 20 else 18)), fill=C('#fbf6ee'), width=2); d.rectangle((x,18,x+3,20), fill=C('#fff6c0' if sem else '#4a3020')); d.line((x,21,x+3,21), fill=C('#7e4c3a'))
-        d.polygon([(10,22),(15,25),(20,24),(25,25),(30,22),(31,34),(25,40),(15,40),(9,34)], fill=C('#cfc4d8')); d.polygon([(13,26),(20,25),(27,26),(27,36),(20,40),(13,36)], fill=C('#fbf6ee')); d.line((17,28,23,28), fill=C('#7a3a3a')); [d.line((x,30,x-(20-x)//4,39), fill=C('#cfc4d8')) for x in (15,18,22,25)]
-        d.rectangle((18,35,22,37), fill=C('#ffc850'))
-    return I
-for k in ('irad','pequeno','azeite','sem'): face2(k).save(f'{OUT}/face_{k}.png')
 
 # --- SEM, em pessoa: um ancião imenso, inchado de fé, com auréola de preces
 SK = [hx(c) for c in ('#3f1f24','#7a4434','#ad7350','#d9a173','#f3cb98','#fff0cc')]; RB = [hx(c) for c in ('#3a2f52','#6f6388','#a89cb6','#d8cdd2','#f4ebdc','#ffffff')]

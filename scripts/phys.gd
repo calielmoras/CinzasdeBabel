@@ -46,6 +46,7 @@ class Room:
 	var exit: String
 	var dark := false
 	var final := false
+	var back := false        # dá para sair pela esquerda e voltar à sala anterior
 	var spawn := Vector2i(16, 16)
 	var crumbles := {}
 	var springs: Array = []
@@ -101,6 +102,7 @@ class Player:
 	var pd := false
 	var dead := false
 	var exited := false
+	var went_back := false
 	var w := PW
 	var h := PH
 
@@ -116,6 +118,7 @@ static func make_room(def: Dictionary) -> Room:
 	r.exit = def.exit
 	r.dark = def.get("dark", false)
 	r.final = def.get("final", false)
+	r.back = def.get("back", false)
 	for line in def.map:
 		var row := []
 		for c in line: row.append(c)
@@ -225,7 +228,7 @@ static func tile_at(r: Room, tx: int, ty: int) -> String:
 		ty = 0
 	if ty >= r.h: return "."
 	if tx < 0:
-		if r.exit != "left": return "#"
+		if r.exit != "left" and not r.back: return "#"
 		tx = 0
 	if tx >= r.w:
 		if r.exit != "right": return "#"
@@ -442,6 +445,7 @@ static func step(r: Room, p: Player, inp: Dictionary, ev: Array) -> void:
 		p.dead = true; ev.append("die")
 	if r.exit == "right" and p.x > r.w * T - 2: p.exited = true
 	if r.exit == "left" and p.x + p.w < 2: p.exited = true
+	if r.back and p.x + p.w < 2: p.exited = true; p.went_back = true
 	if r.exit == "up" and p.y + p.h < 2: p.exited = true
 
 static func overlap(ax, ay, aw, ah, bx, by, bw, bh) -> bool:

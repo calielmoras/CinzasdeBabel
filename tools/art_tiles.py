@@ -7,6 +7,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 hx = lambda s: tuple(int(s[i:i+2], 16) for i in (1, 3, 5))
 def ramp(*c): return np.array([hx(x) for x in c], np.uint8)
 R = {
+ 'ruin':   ramp('#1a1624','#312838','#53424c','#7c6460','#a98d78','#dcc3a0'),
  'sand':   ramp('#2b1a2e','#4b2b3a','#7a4440','#ab6a4a','#d99a5e','#f7cf8d'),
  'kiln':   ramp('#1c0b16','#3a1420','#62202a','#8e3629','#c25e34','#f2a057'),
  'aqua':   ramp('#0d1a2b','#16303f','#23505a','#3a7b7c','#6cb0a0','#b9e6cb'),
@@ -20,13 +21,14 @@ R = {
 }
 # cores do topo dos blocos (escuro, médio, claro, detalhe)
 TOP = {
+ 'ruin': ['#5a4f48','#8a7a68','#c9b48c','#8f9a5a'],
  'sand': ['#8a6a35','#c79a4b','#f3d483','#9fb05a'], 'kiln': ['#4a3a44','#7d6a70','#b7a5a0','#ff8a3d'],
  'aqua': ['#1c5a48','#35906a','#7fd39a','#d6fff0'], 'wood': ['#3f5a3a','#6b8a45','#b3c765','#f0a050'],
  'city': ['#8a5a20','#d99a35','#ffdc7d','#ff7a5a'], 'split': ['#7a2f86','#b95bc0','#f0a0f0','#ffe0ff'],
  'market': ['#7e1f3a','#c93a4a','#ff8a6a','#ffd66b'], 'garden': ['#226040','#46a052','#a4dd62','#ff9ccb'],
  'dark': ['#1c4a5c','#2f8a92','#7fe6d8','#c8fff4'], 'summit': ['#b5873a','#eab84e','#fff0a0','#ffffff'],
 }
-SPK = {'sand':('#6b4a4a','#e8d2b0','#fff6e0'),'kiln':('#5a2a26','#e2a070','#fff0c8'),'aqua':('#2b5a66','#a9d8d0','#f0fffa'),'wood':('#5a3a3a','#d8bc94','#fff4dc'),
+SPK = {'ruin':('#4a3a44','#c8b8a8','#f0e8dc'),'sand':('#6b4a4a','#e8d2b0','#fff6e0'),'kiln':('#5a2a26','#e2a070','#fff0c8'),'aqua':('#2b5a66','#a9d8d0','#f0fffa'),'wood':('#5a3a3a','#d8bc94','#fff4dc'),
  'city':('#33407a','#b9c6ec','#ffffff'),'split':('#6a2f68','#f0b0d0','#fff0fa'),'market':('#6b3a30','#ecc890','#fff6dc'),'garden':('#6a2f55','#e88ab0','#ffe0ee'),
  'dark':('#2b3560','#93a5e0','#eef4ff'),'summit':('#8f7a98','#efe2ea','#ffffff')}
 
@@ -113,7 +115,7 @@ PROPS = {  # desenhos próprios em ASCII: o=contorno 1..5=rampa g/G/w = cores do
  'banca': ["ooooooooooooooo","oGGwwGGwwGGwwgo","oGGwwGGwwGGwwgo","ooo.ooo.ooo.ooo","..o.........o..","..o.........o..","..o.ww..GG..o..","..ooooooooooo..","..o543222211o..","..ooooooooooo.."],
  'lampiao': ["..ooo..",".oGGGo.",".oGwGo.",".oGGGo.","..ooo..","...o...","...o...","...o...","...o...","...o...","..ooo.."],
 }
-FLOORP = {'sand':['pote','anfora','colquebrada','tijolos','coluna','estatua'],'kiln':['brasa','tijolos','brasa','pote','tijolos'],'aqua':['anfora','coluna','colquebrada','pote','estatua'],
+FLOORP = {'ruin':['pote','tijolos','colquebrada','caixa','pote','tijolos'],'sand':['pote','anfora','colquebrada','tijolos','coluna','estatua'],'kiln':['brasa','tijolos','brasa','pote','tijolos'],'aqua':['anfora','coluna','colquebrada','pote','estatua'],
  'wood':['caixa','tijolos','caixa','pote','lampiao'],'city':['lampiao','estatua','pote','coluna','caixa'],'split':['colquebrada','coluna','estatua','colquebrada'],
  'market':['banca','fardo','caixa','anfora','banca','pote'],'garden':['anfora','coluna','estatua','colquebrada','pote'],'dark':['cogumelo','colquebrada','cogumelo','estatua','cogumelo'],'summit':['coluna','estatua','tijolos','coluna','colquebrada']}
 
@@ -164,8 +166,8 @@ def topping(img, solid, tile, th, rng, spk):
                 put(img, x, y+k, l if k == 0 else (m if k < dp-1 else g))
             if y+dp < H and solid[y+dp, x]: put(img, x, y+dp, ra[1])
             r = rng.random()
-            if th in ('garden', 'wood', 'aqua', 'sand', 'split', 'dark'):
-                p, hm = {'garden': (.62, 5), 'wood': (.22, 3), 'aqua': (.3, 2), 'sand': (.16, 4), 'split': (.12, 5), 'dark': (.14, 4)}[th]
+            if th in ('garden', 'wood', 'aqua', 'sand', 'split', 'dark', 'ruin'):
+                p, hm = {'garden': (.62, 5), 'wood': (.22, 3), 'aqua': (.3, 2), 'sand': (.16, 4), 'ruin': (.2, 4), 'split': (.12, 5), 'dark': (.14, 4)}[th]
                 if r < p:
                     hh = 1 + int(rng.random()*hm); 
                     for k in range(1, hh+1): put(img, x, y-k, m if k < hh else l)
@@ -206,6 +208,97 @@ def wallback(tile, back, th, rng, solid):
     col = ra[q]*.62 + ra[0]*.38
     return area, col
 
+
+def deco(img, q, solid):
+    """casas, poço, templo, torre… pintados atrás de tudo; [tipo, coluna, linha do chão, largura, altura] em blocos"""
+    k, tx, ty, w, h = q; ra = R['ruin']; rng = np.random.default_rng(tx*131+len(k)*7+w); H, W = solid.shape
+    X, Y1 = tx*8, (ty+1)*8; w *= 8; h *= 8; Y0 = Y1-h; c = lambda i: tuple(int(v) for v in ra[i]); mix = lambda a, b, t: tuple(int(p+(o-p)*t) for p, o in zip(a, b))
+    def P(x, y, col): put(img, x, y, col) if 0 <= y < H and 0 <= x < W and not solid[y, x] else None
+    def box(x, y, ww, hh, f):
+        for j in range(y, y+hh):
+            for i in range(x, x+ww): P(i, j, f(i, j) if callable(f) else f)
+    tone = float(rng.random())*.25; plaster = [mix(c(2), hx(['#6a5a64','#7a5a50','#5a5a6a'][int(rng.integers(0, 3))]), .5), mix(c(3), hx(['#8a7684','#9a7460','#74768a'][int(rng.integers(0, 3))]), .5)]
+    nz = noise(H, W, 7, rng) if k in ('casa','templo','torre','muro') else None
+    def wall(x, y):
+        v = nz[y, x] if 0 <= y < H and 0 <= x < W else .5; e = min(x-X, X+w-1-x)
+        if v > .66: row = (y-Y0)//5; b = (x + (row % 2)*4) % 9 == 0 or (y-Y0) % 5 == 4; return c(1) if b else c(2)     # reboco caído mostra tijolo
+        col = plaster[1] if (v < .52) else mix(plaster[0], plaster[1], .5); col = mix(col, c(0), max(0, (.22 if e > w*.6 else 0)+tone)); return mix(col, c(0), .35) if x > X+w-7 else (mix(col, c(5), .3) if x == X else col)
+    if k == 'casa':
+        broken = rng.random() < .45; cut = [int(3+rng.random()*3) if not broken else int(3+max(0, (i-w*.55))*.45+rng.random()*4) for i in range(w)]
+        for i in range(w):
+            for j in range(Y0+cut[i], Y1): P(X+i, j, wall(X+i, j))
+            P(X+i, Y0+cut[i], c(4)) ; P(X+i, Y0+cut[i]+1, c(3))
+        for x in range(X+4, X+w-3, 9): box(x, Y0+13, 3, 2, c(1)); P(x, Y0+13, c(4))                                    # pontas de viga
+        dx = X+int(w*(.2 if rng.random() < .5 else .62)); box(dx-1, Y1-22, 14, 22, c(1)); box(dx, Y1-21, 12, 21, mix(c(0), (0,0,0), .25)); box(dx-2, Y1-24, 16, 2, c(4))
+        if rng.random() < .7: cc = hx(['#8a3a44','#3f5f7a','#7a6a3a'][int(rng.integers(0, 3))]); box(dx, Y1-21, 5, 17, lambda i, j: mix(cc, (0,0,0), .3 if (i-dx) % 3 == 2 else 0)); box(dx, Y1-21, 12, 2, mix(cc, (255,255,255), .15))
+        for wx, wy in ((X+int(w*.14), Y0+20), (X+int(w*.44), Y0+20), (X+int(w*.74), Y0+20), (X+int(w*.44), Y0+42)):
+            if wy+12 > Y1-6 or abs(wx-dx) < 13 and wy > Y1-38 or cut[min(w-1, wx-X)] > 14: continue
+            lit = rng.random() < .4; box(wx-1, wy-1, 10, 12, c(1)); box(wx, wy, 8, 10, (lambda i, j: mix(hx('#ffbf5a'), hx('#d9702e'), (j-wy)/12)) if lit else mix(c(0), (0,0,0), .2)); box(wx+3, wy, 1, 10, c(1)); box(wx, wy+5, 8, 1, c(1)); box(wx-2, wy+11, 12, 1, c(4))
+        if rng.random() < .8:                                                                                       # fuligem do incêndio
+            sx = X+int(rng.random()*w*.7); 
+            for j in range(int(14+rng.random()*16)):
+                for i in range(12):
+                    y = Y0+18-j; x = sx+i+int(math.sin(j*.4)*2)
+                    if abs(i-6) < 6-j*.2 and 0 <= y < H and 0 <= x < W and img[y, x, 3] and not solid[y, x] and rng.random() < .7: img[y, x, :3] = (img[y, x, :3]*.62).astype(np.uint8)
+    elif k == 'muro':
+        cut = [int(6*abs(math.sin(i*.13))+rng.random()*3) for i in range(w)]
+        for i in range(w):
+            for j in range(Y0+cut[i], Y1): row = (j-Y0)//6; P(X+i, j, c(1) if (j-Y0) % 6 == 5 or (i+(row % 2)*6) % 12 == 0 else mix(c(3), c(2), (row*7+i//12*3) % 5/5))
+            P(X+i, Y0+cut[i], c(5))
+        for _ in range(16): x, y = X+3+int(rng.random()*(w-10)), Y0+12+int(rng.random()*(h-16)); box(x, y, int(2+rng.random()*6), 1, c(5))
+    elif k == 'poco':
+        cx = X+w//2; box(X+3, Y1-14, w-6, 14, lambda i, j: c(1) if (j-Y1) % 5 == 0 or (i+((Y1-j)//5 % 2)*4) % 8 == 0 else c(3) if i < X+w-14 else c(2)); box(X+1, Y1-17, w-2, 4, lambda i, j: c(5) if j == Y1-17 else c(4)); box(X+4, Y0+4, 3, h-18, c(2)); box(X+w-7, Y0+4, 3, h-18, c(2)); box(X, Y0+1, w, 4, lambda i, j: c(4) if j == Y0+1 else hx('#8a4a40')); box(cx, Y0+5, 1, 12, hx('#c0a060')); box(cx-3, Y0+16, 7, 6, lambda i, j: c(4) if j == Y0+16 else hx('#7a5030'))
+    elif k == 'mesa':
+        box(X, Y1-12, w, 3, lambda i, j: hx('#e8dcc4') if j < Y1-10 else hx('#a89880')); [box(X+i, Y1-9, 2, 9, hx('#5a3a2a')) for i in (3, w//2, w-5)]
+        for i in range(7): x = X+3+i*(w-8)//6; box(x-2, Y1-13, 6, 1, hx('#f6efe0')); box(x-1, Y1-12, 4, 1, hx('#b0a490'))
+        for i in range(4): box(X+4+i*(w//4), Y1-6, 8, 2, hx('#7a5030')); box(X+5+i*(w//4), Y1-4, 1, 4, hx('#5a3a2a')); box(X+10+i*(w//4), Y1-4, 1, 4, hx('#5a3a2a'))
+    elif k == 'banca':
+        for i in range(w):
+            s = int(3*math.sin(i/w*3.14)); cc = hx('#d8434a') if (i//7) % 2 else hx('#f6e6bc'); [P(X+i, Y0+4-s+j, mix(cc, (0,0,0), .3 if j > 8 else 0)) for j in range(11 if i % 7 else 9)]
+        box(X+2, Y0+12, 2, h-12, hx('#5a3a2a')); box(X+w-4, Y0+12, 2, h-12, hx('#5a3a2a')); box(X, Y1-16, w, 3, hx('#b07a4a')); box(X+2, Y1-13, w-4, 13, lambda i, j: hx('#6b3f2a') if i % 8 else hx('#43241e'))
+        for i, cc in enumerate(('#ffc850','#c8d0e0','#d8434a','#8fd0c0','#ffc850','#e0d0b0','#a86ad0')): x = X+4+i*8; box(x, Y1-20-(i % 3), 4, 4+(i % 3), hx(cc)); P(x, Y1-20-(i % 3), (255,255,255)); (i % 2) and box(x+1, Y0+13, 1, 6, hx('#8a7a68')); (i % 2) and box(x, Y0+19, 3, 4, hx(cc))
+    elif k == 'lamp':
+        cx = X+4; box(cx-1, Y0+10, 2, h-10, c(1)); box(cx-3, Y1-3, 6, 3, c(2)); box(cx-4, Y0+1, 8, 10, c(0)); box(cx-3, Y0+3, 6, 6, hx('#3a3448')); box(cx-3, Y0, 6, 1, c(4))
+    elif k == 'varal':
+        for i in range(w): y = Y0+int(10*math.sin(i/w*3.14)); P(X+i, y, c(4)); 
+        for n in range(6, w-10, 15):
+            cc = hx(['#8a5a6a','#c9b48c','#5a7a8a','#a5604a'][int(rng.integers(0, 4))]); y = Y0+int(10*math.sin(n/w*3.14)); L = int(8+rng.random()*6); box(X+n, y+1, 8, L, lambda i, j: mix(cc, (0,0,0), .25 if (i-X-n) % 4 == 3 else 0))
+    elif k == 'arvore':
+        cx = X+w//2; st = [(cx, Y1, -1.57, h*.42, 4)]
+        while st:
+            x, y, a, L, t = st.pop()
+            for i in range(int(L)): x += math.cos(a); y += math.sin(a); a += (rng.random()-.5)*.12; box(int(x-t/2), int(y), max(1, int(t)), 1, lambda i, j: c(1) if i > x else c(2))
+            if t > 1: [st.append((x, y, a+s*(.35+rng.random()*.5), L*.7, t-1)) for s in (-1, 1)]
+    elif k == 'cratera':
+        cx = X+w//2
+        for a in np.arange(-2.9, -.2, .3): L = 20+rng.random()*26; [P(int(cx+math.cos(a)*(18+t)), int(Y1-4+math.sin(a)*(10+t*.6)), c(3)) for t in range(int(L)) if rng.random() < .6]
+    elif k == 'sineiro':
+        box(X+2, Y0+4, 4, h-4, lambda i, j: c(4) if i == X+2 else c(2)); box(X+w-6, Y0+4, 4, h-4, lambda i, j: c(3) if i == X+w-6 else c(1)); box(X-2, Y0, w+4, 5, lambda i, j: c(5) if j == Y0 else c(3)); [box(X+4, Y0+y, w-8, 2, c(2)) for y in (40, 64)]
+        cx = X+w//2; box(cx-1, Y0+5, 2, 4, c(1))
+        for j in range(17): hw = 5+j//4+(j > 14)*2; box(cx-hw, Y0+9+j, hw*2, 1, lambda i, j2: mix(hx('#ffcf50'), hx('#7a4a1a'), min(1, max(0, (i-cx+hw)/(hw*2)*1.1))))
+    elif k == 'templo':
+        box(X+10, Y0+22, w-20, h-22, lambda i, j: mix(c(1), c(0), .35+.3*((j//10+i//22) % 2)))
+        for i in range(w): t = abs(i-w/2)/(w/2); y = int(Y0+4+t*16); [P(X+i, j, c(4) if j == y else c(2) if j < y+3 else mix(c(3), c(2), .5)) for j in range(y, Y0+22)]
+        box(X-3, Y0+20, w+6, 7, lambda i, j: c(5) if j == Y0+20 else (c(1) if j == Y0+26 else (c(4) if (i//6) % 2 and Y0+21 < j < Y0+25 else c(3))))
+        ey = Y0+13; ex = X+w//2                                                                     # nicho vazio onde haveria um rosto
+        for a in range(-9, 10):
+            for b in range(-6, 7):
+                if (a/9)**2+(b/6)**2 < 1: P(ex+a, ey+b, c(0) if (a/7)**2+(b/4)**2 < 1 else c(5))
+        n = 7
+        for i in range(n):
+            x = X+6+i*(w-22)//(n-1); top = Y0+27 if i not in (1, 5) else Y0+27+int(rng.integers(26, 50))
+            box(x, top, 11, Y1-top, lambda a, b: c([4,3,4,3,3,2,3,2,2,1,1][a-x])); box(x-2, Y1-14, 15, 5, lambda a, b: c(4) if b == Y1-14 else c(2)); (top == Y0+27) and box(x-2, top, 15, 5, lambda a, b: c(5) if b == top else c(3))
+        ax = X+w//2; box(ax-13, Y1-28, 26, 14, lambda i, j: c(5) if j == Y1-28 else c(3)); [box(ax-10+i*5, Y1-30-(i % 3), 2, 3+(i % 3), hx('#efe6d0')) for i in range(5)]
+    elif k == 'torre':
+        for j in range(0, Y1):
+            for i in range(X+int((Y1-j)*.06), X+w):
+                row = j//10; b = j % 10 == 9 or (i+(row % 2)*9) % 18 == 0; v = ((i//18)*37+row*91) % 7/7; P(i, j, c(0) if b else mix(mix(c(2), hx('#7a4440'), .45), c(1), v*.7)); (j % 10 == 0 and not b) and P(i, j, mix(c(3), hx('#ab6a4a'), .4))
+        dx = X+8*8+20
+        for j in range(Y1-54, Y1):
+            for i in range(X+20, X+74):
+                r = math.hypot(i-(X+47), max(0, (Y1-30)-j)); (r < 24) and P(i, j, (10, 6, 14)); (24 <= r < 27) and P(i, j, c(5) if (i+j) % 9 else c(1))
+        for i in range(6): box(X+22+i*4, Y1-2-i*3, 50-i*8, 3, mix(c(1), c(0), i*.14))
+
 def paint(job):
     th, r = job; m = r['map']; TH, TW = len(m), len(m[0])
     rng = np.random.default_rng(zlib.crc32(r['id'].encode()))
@@ -214,6 +307,7 @@ def paint(job):
     H, W = TH*8, TW*8; solid = np.kron(tile, np.ones((8,8), bool))
     out = np.zeros((H, W, 4), np.uint8)
     area, col = wallback(tile, back, th, rng, solid)
+    if th == 'ruin': area &= False
     out[area] = np.concatenate([col, np.full((H, W, 1), 255.)], 2)[area].astype(np.uint8)
     # nichos e janelas nas paredes marcadas
     ra = R[th]; gl = [hx(c) for c in TOP[th]]
@@ -230,11 +324,20 @@ def paint(job):
                         c = tuple(ra[2]) if e else (tuple(int(a*.55+b*.45) for a, b in zip(gl[2] if (j+i) % 5 else gl[1], ra[1])) if lit else tuple((ra[0]*.8).astype(int)))
                         if lit and not e and (i == 6 or i == 7 or j == 13): c = tuple(ra[1])
                         put(out, X+i, Y+j, c)
+    if th == 'ruin':                                         # escoras das coberturas
+        for y in range(TH):
+            for x in range(TW):
+                if ch[y, x] == '=' and ((x == 0 or ch[y, x-1] != '=') or (x == TW-1 or ch[y, x+1] != '=')):
+                    X = x*8+(2 if x == 0 or ch[y, x-1] != '=' else 4)
+                    for Y in range(y*8+3, H):
+                        if solid[Y, X]: break
+                        put(out, X, Y, tuple(R[th][3])); put(out, X+1, Y, tuple(R[th][1]))
+    for q in r.get('deco', []): deco(out, q, solid)
     # objetos de cenário
     fl = [(x, y) for y in range(2, TH) for x in range(1, TW-2) if tile[y, x] and tile[y, min(TW-1, x+1)] and not tile[y-1, x] and not tile[y-1, x+1] and not tile[y-2, x] and not spk[y-1, x] and not spk[y-1, x+1] and ch[y-1, x] in '.b' and ch[y-1, x+1] in '.b']
     rng.shuffle(fl); used = []
     for x, y in fl:
-        if any(abs(x-a) < 5 and abs(y-b) < 4 for a, b in used) or rng.random() < .35: continue
+        if any(abs(x-a) < 5 and abs(y-b) < 4 for a, b in used) or rng.random() < (.75 if th == 'ruin' else .35): continue
         rows = PROPS[FLOORP[th][int(rng.integers(0, len(FLOORP[th])))]]; w = max(map(len, rows)); used.append((x, y))
         if not all(tile[y, min(TW-1, x+k)] for k in range((w+7)//8)): continue
         blit(out, rows, x*8 + int(rng.integers(0, 5)), y*8 - len(rows) + (1 if th in ('garden','sand') else 0), th, .62, rng.random() < .5, solid)
@@ -264,9 +367,11 @@ def paint(job):
             if c in '^v<>': spikes(out, c, x*8, y*8, th, rng)
             elif c == '=':
                 g, mm, l, x4 = [hx(q) for q in TOP[th]]; L = x == 0 or ch[y, x-1] != '='; Rr = x == TW-1 or ch[y, x+1] != '='
-                X, Y = x*8, y*8; cloth = th in ('market','city','split','summit')
+                X, Y = x*8, y*8; cloth = th in ('market','city','split','summit'); roof = th == 'ruin'
                 for i in range(8):
-                    if cloth:
+                    if roof:
+                        put(out, X+i, Y, ra[5] if (i+x*3) % 4 else ra[4]); put(out, X+i, Y+1, hx('#a5604a')); put(out, X+i, Y+2, hx('#8a4a40') if i % 4 else ra[1]); put(out, X+i, Y+3, hx('#6a3638')); put(out, X+i, Y+4, ra[0]); (i % 4 == 1) and put(out, X+i, Y+5, ra[1])
+                    elif cloth:
                         cc = [mm, l, hx('#3f9fd0')][(x//2) % 3] if th == 'market' else mm
                         put(out, X+i, Y, l); put(out, X+i, Y+1, cc); put(out, X+i, Y+2, cc)
                         dd = tuple(int(q*.6) for q in cc)
@@ -284,6 +389,7 @@ def paint(job):
 # ------------------------------------------------------------------ fundos
 BW, BH = 480, 232
 SKY = {
+ 'ruin': ['#2a2440','#4a3a58','#7a5464','#b07a6a','#dba67c','#f0cf9c'],
  'sand': ['#3a2350','#7b3b5e','#c9605a','#f29a5c','#ffd08a','#ffe9b8'], 'kiln': ['#12060f','#2a0c18','#571620','#93301f','#d65f28','#ffa347'],
  'aqua': ['#0c1c30','#123a4c','#1f6068','#3f8f88','#7fc2a8','#c8ecc8'], 'wood': ['#1b1736','#35284f','#5f3f68','#9c5f74','#d98f7a','#f7c78c'],
  'city': ['#090a20','#11143a','#1f2358','#3b3579','#6b4d96','#b0709c'], 'split': ['#13051e','#2f0b38','#611a54','#a33668','#e06a78','#ffb38a'],
@@ -312,7 +418,7 @@ def sky(th):
         if th in ('city','wood'):
             for a, b, q in ((-6,-4,4),(5,3,3),(-2,7,2)): d.ellipse((x+a-q, y+b-q, x+a+q, y+b+q), fill=(*lerp(c, hx(SKY[th][3]), .22), 255))
     # nuvens em faixas
-    if th in ('sand','garden','summit','market','wood','split','heart'):
+    if th in ('sand','garden','summit','market','wood','split','heart','ruin'):
         lite = hx(SKY[th][5]); 
         for _ in range(9):
             y = int(rng.integers(20, 150)); x = int(rng.integers(-40, 300)); w = int(rng.integers(40, 130)); a = int(rng.integers(40, 110))
@@ -423,6 +529,23 @@ def bg(th):
                 P = [(x, y+18*math.sin(math.pi*((x % 160)/160.))) for x in range(0, BW+1, 4)]; L.line(P, shade)
                 for x in range(6, BW, 12):
                     yy = y+18*math.sin(math.pi*((x % 160)/160.)); L.poly([(x-4, yy), (x+4, yy), (x, yy+8)], lerp(hx(['#ff6a5d','#ffcf6b','#5dc7ff','#9cdf7a'][(x//12) % 4]), fog, k*.6))
+        elif th == 'ruin':
+            if li == 1:                                          # a base da torre toma o horizonte
+                for (cx, w0) in ((250, 230),):
+                    for j in range(BH):
+                        ww = int(w0*(.52+.48*(j/BH)**1.4)); L.rect(cx-ww//2, j, ww, 1, lerp(base, sk[2], .25)); L.rect(cx+ww//2-ww//5, j, ww//5, 1, lerp(shade, sk[1], .2))
+                        if j % 15 == 14: L.rect(cx-ww//2-2, j-1, ww+4, 2, shade)
+                    for j in range(4, BH, 15):
+                        ww = int(w0*(.52+.48*(j/BH)**1.4))
+                        for q in range(cx-ww//2+6, cx+ww//2-6, 11): L.rect(q, j+3, 3, 6, lerp(hx('#ffcf6b'), base, .35) if g.random() < .16 else shade)
+                for i in range(11): x = i*46+int(g.integers(0, 20)); h = int(g.integers(12, 34)); L.rect(x, BH-24-h, int(g.integers(18, 34)), h+40, lerp(base, shade, .5))
+            else:
+                n = 11 if li == 2 else 7
+                for i in range(n):
+                    x = int(i*BW/n+g.integers(0, 14)); w = int(g.integers(24, 36+8*li)); h = int(g.integers(34, [0,0,86,70][li])); y = BH-h
+                    L.poly([(x, BH), (x, y+int(g.integers(0, 12))), (x+w*.3, y), (x+w*.55, y+int(g.integers(4, 20))), (x+w, y+int(g.integers(2, 16))), (x+w, BH)], base); L.rect(x+w-5, y+20, 5, h, shade)
+                    windows(L, x, y+18, w-4, h-18, [gold, shade, shade, shade], .4, 8, 13)
+                    if g.random() < .5: L.rect(x+w//2, y-12, 2, 16, base); L.line([(x+w//2-8, y-9), (x+w//2+9, y-11)], base, 1)
         elif th in ('garden',):
             lf = lerp(hx('#2f8a5a'), fog, k*.8); lh = lerp(hx('#a4dd62'), fog, k*.75)
             for i in range(7-li):
