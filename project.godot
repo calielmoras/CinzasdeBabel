@@ -1,0 +1,27 @@
+; Engine configuration file.
+config_version=5
+
+[application]
+config/name="Babel: Aquele que Traz a Luz"
+config/description="Plataforma 2D de precisão sobre a Torre de Babel."
+run/main_scene="res://main.tscn"
+config/features=PackedStringArray("4.5", "GL Compatibility")
+config/icon="res://icon.png"
+
+[display]
+window/size/viewport_width=320
+window/size/viewport_height=184
+window/size/window_width_override=1600
+window/size/window_height_override=920
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep"
+
+[input_devices]
+pointing/emulate_touch_from_mouse=false
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/canvas_textures/default_texture_filter=0
+2d/snap/snap_2d_transforms_to_pixel=true
+environment/defaults/default_clear_color=Color(0, 0, 0, 1)
