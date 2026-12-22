@@ -580,7 +580,7 @@
   const ENDING_ALL = 'Todas as palavras da torre voltaram para a cidade. A mais usada, no começo, foi "desculpa". Depois foi "senta".';
   const ENDING_SOME = 'Algumas palavras ainda estão entre os tijolos caídos. Dá para voltar e procurar.';
   const CREDITS = [
-    ['BABEL: AQUELE QUE TRAZ A LUZ', ''], ['Criação e direção', 'autor do projeto'], ['Roteiro, código, arte, música e testes', 'feitos com Claude, da Anthropic'],
+    ['BABEL: AQUELE QUE TRAZ A LUZ', ''], ['Criação e direção', 'calielmoras'], ['Roteiro, código, arte, música e testes', 'feitos com Claude, da Anthropic'],
     ['Instrumentos gravados', 'Versilian Community Sample Library e VSCO 2 CE (CC0)'], ['Fontes', 'Pixelify Sans e VT323 (SIL Open Font License 1.1)'], ['Motor', 'Godot Engine, licença MIT'],
     ['', '© 2014-presente Godot Engine contributors. © 2007-2014 Juan Linietsky, Ariel Manzur.'], ['', 'Textos completos das licenças na pasta do jogo, em LICENCAS.txt']
   ];
