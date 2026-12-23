@@ -4,7 +4,9 @@ Jogo de plataforma 2D de precisão sobre a Torre de Babel, feito em Godot 4.5 pa
 
 Dag cai do céu numa cidade em ruínas, sem lembrar de nada. Acima dela, uma torre que ninguém constrói cresce com a fé de quem pede socorro.
 
-Uma cidade habitada, 10 andares, 82 salas, 78 palavras perdidas, quebra-cabeças, três companheiros que sobem junto e a luta final contra Sem, o primeiro a crer.
+Uma cidade habitada, dez andares, 157 salas ligadas entre si, 152 palavras perdidas, um companheiro que segura a porta, um mural para descobrir aos pedaços e a luta final contra Sem, o primeiro a crer.
+
+Cada andar tem uma ideia: tijolo solto, o peso de Boaz, luz e espelhos, ritmo, peregrinos, eco, ordem escondida, vento, luz e sombra, e um andar final que mistura tudo. As salas são um lugar só: a porta por onde Dag entrou continua lá, o que foi resolvido fica resolvido e dá para descer da torre até a cidade.
 
 ## Rodar
 
@@ -12,34 +14,51 @@ Abra `project.godot` no Godot 4.5 e aperte F5. Para gerar os executáveis: Proje
 
 ## Controles (padrão; mude em Opções > Teclas e botões)
 
-| Ação | Teclado | Controle |
+| Ação | Teclado | Controle (Xbox) |
 |---|---|---|
 | Andar, mirar, escalar | Setas / WASD | Direcional / analógico |
-| Pular | C / Espaço / K | A |
-| Impulso de luz | X / J / Shift | X / B |
+| Pular, passar a fala | C / Espaço / K | A |
+| Pular a conversa inteira | segurar o botão de pular | segurar A |
+| Conversar, girar, acender, chamar e mandar Boaz | E | B |
+| Impulso de luz (a partir do andar 3) | X / J / Shift | X |
 | Agarrar | Z / L / V | RB / LB / RT |
-| Conversar | ↑ | ↑ |
-| Pausa | Esc / P | Start |
+| Pausa, mapa do andar, diário | Esc / P | Start |
 
-O jogo reconhece controles de Xbox, PlayStation, Switch e genéricos e mostra os símbolos de cada um. Dá para fixar o tipo em Opções.
+O jogo reconhece controles de Xbox, PlayStation, Switch e genéricos e mostra os símbolos de cada um. Dá para fixar o tipo em Opções. Quem ficar sem saída numa sala tem "Recomeçar sala" na pausa.
 
 ## Pastas
 
-- `scripts/`: jogo (`main.gd`), física (`phys.gd`), chefe (`boss.gd`), companheiros (`party.gd`), cenas (`cine.gd`) e controles (`pad.gd`)
+- `scripts/`: jogo (`main.gd`), física (`phys.gd`), peças dos quebra-cabeças (`pecas.gd`), Boaz (`boaz.gd`), chefe (`boss.gd`), cenas (`cine.gd`), controles (`pad.gd`) e provas (`teste.gd`, `teste_fluxo.gd`)
 - `data/`: salas e história exportadas pelas ferramentas
 - `art/`, `audio/`, `fonts/`: arte, sons e fontes
-- `tools/`: fonte das salas (`levels.js`), da história (`story.js`), geradores de arte e som, e o robô que prova que cada sala tem saída (`solve.js`)
+- `tools/salas/`: fonte das salas, um arquivo por andar; `tools/levels.js` junta e liga as portas
+- `tools/story.js`: falas, palavras e dicas
+- `tools/phys.js`, `tools/solve.js`: a mesma física em JavaScript e o robô que prova que cada sala tem saída
+- `tools/lampadas.js`: escolhe os pontos de retorno e prova que dá para terminar a sala a partir de cada um
+- `tools/art_*.py`: geradores da arte
 - `tools/musica/`: a trilha. `baixar_amostras.py` baixa os instrumentos (CC0), `preparar.py` afina, `compor.py` compõe e grava os `.ogg`, `conferir.py` confere emendas e volume
-- `docs/v4-desenho.md`: decisões de história e desenho
+- `docs/superpowers/specs/`: decisões de história e desenho da versão 5. `docs/v4-desenho.md`: as da versão 4
+
+## Mudou uma sala?
+
+```
+node tools/lint.js                              # regras das salas
+node tools/solve.js 3-7 --out=rotas             # procura a ida, a volta, a segunda ida e a retomada
+node tools/export.js                            # grava data/
+python3 tools/art_tiles.py 3-7                  # pinta a sala
+```
 
 ## Testes
 
 ```
-node tools/lint.js              # regras das salas
-node tools/solve.js --verify    # refaz a solução de cada sala
-godot --path . --fixed-fps 60 -- --autotest=PASTA --rooms=0-81 --party   # joga tudo
-godot --path . --fixed-fps 60 -- --autotest=PASTA --flow                 # do título aos créditos
-godot --path . --fixed-fps 60 -- --autotest=PASTA --fuzz=1               # comandos ao acaso
+node tools/test_phys.js                         # casos da física
+node tools/paridade.js casos.json               # grava entradas e o resumo de cada quadro
+godot --headless --path . -s tools/replay.gd -- casos.json     # a física do jogo dá o mesmo resultado, quadro a quadro?
+node tools/lampadas.js --so-conferir            # toda lâmpada tem saída
+godot --path . --fixed-fps 60 -- --autotest=PASTA                    # atravessa a torre toda pelas portas (--rooms=1-1..3-4 para um trecho)
+godot --path . --fixed-fps 60 -- --autotest=PASTA --volta            # desce do cume até a cidade
+godot --path . --fixed-fps 60 -- --autotest=PASTA --flow             # do título aos créditos: menus, conversas, gravação, chefe
+godot --path . --fixed-fps 60 -- --autotest=PASTA --fuzz=1           # comandos ao acaso
 ```
 
 Os testes usam a pasta de dados do jogo e apagam a jornada salva: rode com outro usuário ou outro `HOME`.

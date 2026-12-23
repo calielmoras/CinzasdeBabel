@@ -64,6 +64,9 @@ func glows() -> Array:
 func _r(x, y, w, h, c: Color) -> void: g._rect(g.world, x, y, w, h, c)
 var cache = {}
 func _bg(n: String, i: int) -> Texture2D: return _art("%s_%d" % [n, i])
+func _ceu(n: String, c := Color.WHITE) -> void:             # o céu e uma beirada em volta, para o tremor da tela não mostrar o fim do desenho
+	var x := _bg(n, 0); g.world.draw_texture(x, Vector2.ZERO, c)
+	for q in [[-5, 0, 5, 184, 0, 0, 1, 184], [320, 0, 5, 184, 319, 0, 1, 184], [0, -5, 320, 5, 0, 0, 320, 1], [0, 184, 320, 5, 0, 183, 320, 1]]: g.world.draw_texture_rect_region(x, Rect2(q[0], q[1], q[2], q[3]), Rect2(q[4], q[5], q[6], q[7]), c)
 func _art(k: String) -> Texture2D:                          # guarda a textura: solta antes do desenho, ela viraria branco
 	if not cache.has(k): cache[k] = load("res://art/bg/%s.png" % k)
 	return cache[k]
@@ -107,7 +110,7 @@ func _alto() -> void:
 
 # 2 e 4: abaixo das nuvens, ao lado da parede da torre
 func _perto() -> void:
-	g.world.draw_texture(_bg("ruin", 0), Vector2.ZERO)
+	_ceu("ruin")
 	var far = clampf((t - CUT[1]) / float(CUT[4] - CUT[1]), 0, 1)
 	for c in 8:                                             # nuvens rasgadas que passam
 		var sp = 2.0 + g.hsh(c, 2) * 4.0; var y: float = 210.0 - fmod(wall * sp * 0.16 + g.hsh(c, 5) * 270, 270.0); var w: float = 50 + g.hsh(c, 7) * 70; var x: float = g.hsh(c, 9) * 210 - 40
@@ -146,7 +149,7 @@ func _olhos() -> void:
 
 # 5: visto dos telhados. Lia vê primeiro
 func _do_chao() -> void:
-	var u = (t - CUT[4]) / float(FALL - CUT[4]); g.world.draw_texture(_bg("ruin", 0), Vector2.ZERO); g.world.draw_texture(_bg("ruin", 1), Vector2.ZERO)
+	var u = (t - CUT[4]) / float(FALL - CUT[4]); _ceu("ruin"); g.world.draw_texture(_bg("ruin", 1), Vector2.ZERO)
 	var s = star(); var d = Vector2(-0.45, -0.89)
 	for i in 9: _r(round(s.x + d.x * i * 5), round(s.y + d.y * i * 5), maxi(1, 4 - i / 3), maxi(1, 5 - i / 2), Color(1, 0.8, 0.42, 0.75 * (1.0 - i / 9.0)))
 	_r(round(s.x) - 2, round(s.y) - 2, 5, 5, Color("#ffd860")); _r(round(s.x) - 1, round(s.y) - 1, 3, 3, Color.WHITE)
@@ -166,7 +169,7 @@ func _tower(cx: float, base: float, top_cut: float, lit: float, jit: float) -> v
 
 func _collapse() -> void:
 	var dawn = clampf((t - 420) / 760.0, 0, 1)
-	g.world.draw_texture(_bg("ruin", 0), Vector2.ZERO); g.world.draw_texture(_bg("sand", 0), Vector2.ZERO, Color(1, 1, 1, dawn))
+	_ceu("ruin"); _ceu("sand", Color(1, 1, 1, dawn))
 	if t < PERTO:                                           # de longe: a luz desce, e a torre solta o que segurava
 		var cut = 1.01 - clampf((t - 400) / 400.0, 0, 1) * 1.05
 		_tower(160, 170, cut, 1.0 - clampf(t / 380.0, 0, 1) * 1.05, 0.0 if t < 380 else 1.6)
@@ -190,7 +193,7 @@ func _collapse() -> void:
 		var a = t - PRACA; var land = 120; var gy = 158
 		for b in bits:
 			if not b.b: _bird(160 + b.x * 170 + sin(a / 22.0 + b.p) * 6, b.s * 184 - maxf(0, a - land) * b.v * 0.8 - 20 - a * 0.1, a + b.p * 9)
-		g.world.draw_texture(_bg("ruin", 3), Vector2(-90, gy - 176)); _r(0, gy, W_, 60, Color("#312838")); _r(0, gy, W_, 1, Color("#c9b48c"))
+		g.world.draw_texture(_bg("ruin", 3), Vector2(-90, gy - 176)); _r(-5, gy, W_ + 10, 60, Color("#312838")); _r(-5, gy, W_ + 10, 1, Color("#c9b48c"))
 		var cx = 160 + sin(minf(a, 84) / 84.0 * PI * 2.0) * 13.0 * (1.0 - smoothstep(60, 84, a)); var sag = 0.0            # correm de um lado para o outro até acertar o lugar
 		if a >= land: sag = 15.0 * exp(-(a - land) / 26.0) * cos((a - land) / 5.5) + 4.0
 		var bob = 1 if a > land and t % 50 > 25 else 0; var run = a < 84
@@ -210,7 +213,7 @@ func _bird(x: float, y: float, a: float) -> void:
 
 # ---------- a cidade sem a sombra ----------
 func _dawn() -> void:
-	g.world.draw_texture(_bg("sand", 0), Vector2.ZERO)
+	_ceu("sand")
 	for l in [2, 3]: g.world.draw_texture(_bg("ruin", l), Vector2(-60 * l, -20.0 - l * 2), Color(1.12, 1.02, 0.96))
 	for i in 9:
 		var b = {"p": i * 1.7}; _bird(fmod(i * 47 + t * (0.25 + i % 3 * 0.08), 360.0) - 20, 26 + (i * 23) % 60 + sin(t / 30.0 + b.p) * 4, t + i * 5)

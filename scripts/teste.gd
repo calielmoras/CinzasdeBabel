@@ -1,5 +1,5 @@
 # Provas automáticas, só com: -- --autotest=DIR. Não entram no jogo de quem joga.
-#   (nada)            atravessa a torre pelas portas com as rotas do robô · --rooms=1-1..3-4 trecho · --volta desce em vez de subir
+#   (nada)            atravessa a torre pelas portas com as rotas do robô · --rooms=1-1..3-4 trecho · --volta desce em vez de subir · --denovo sobe com tudo já resolvido
 #   --ver=1-1,2-3     fotografa cada sala inteira · --flow --part=N menus, conversas, cenas · --fuzz=N comandos ao acaso
 extends Node
 
@@ -52,7 +52,7 @@ func rooms_arg(key: String) -> Array:
 # tudo o que a história já teria dado a quem está nesta sala
 func story_until(i: int) -> void:
 	g.top = maxi(g.top, i); var n: int = g._floor_n(i)
-	for k in [["boaz2", 2], ["nata5", 6], ["fica", 6], ["boaz7", 7]]: if n > k[1] or (n == k[1] and k[1] in [6]): g.talked[k[0]] = true
+	for k in [["boaz2", 2], ["nata5", 6], ["fica", 6], ["boaz7", 7]]: if n >= k[1]: g.talked[k[0]] = true
 	g.has_dash = n > 3 or (n == 3 and not g.ROOMS[i].def.id == "3-1")
 
 # fotografa a sala inteira, em pedaços de uma tela
@@ -76,11 +76,32 @@ func unroll(q) -> Array:
 	if q != null: for s in q: for k in int(s[6]): o.append(s)
 	return o
 
+# o progresso de uma sala depois da ida (e da volta): é daí que partem as rotas de volta e as da segunda subida
+func refeita(id: String, sols: Dictionary, volta: bool):
+	var def: Dictionary = g.ROOMS[g.room_index(id)].def; var pg = null
+	for k in (["i", "v"] if volta else ["i"]):
+		if not sols.get(id, {}).has(k): break
+		var r = Phys.make_room(def); Phys.reset_room(r); var q = Phys.make_player(r, 1 if k == "v" else 0)
+		q.max_dashes = 0 if int(def.get("dash", 1)) == 0 and not (k == "v" and def.get("gain", 0)) else 1; q.dashes = q.max_dashes
+		if pg != null: Phys.load_prog(r, pg)
+		for f in unroll(sols[id][k]):
+			if q.dead or q.exited: break
+			var ev := []; Phys.step(r, q, {"x": int(f[0]), "y": int(f[1]), "jump": f[2] == 1, "dash": f[3] == 1, "grab": f[4] == 1, "use": f[5] == 1}, ev)
+			if not q.dead: Phys.step_objects(r, q, ev, true)
+		if not q.exited: print("rota ", k, " de ", id, " não sai"); return pg
+		Phys.solve(r); pg = Phys.save_prog(r)                        # como o jogo guarda ao sair pela porta da frente
+	return pg
+
+func _refeitas(L: Array, sols: Dictionary, modo: String) -> void:
+	if modo == "i": return
+	for id in L: g.mem[id] = {"s": true, "pg": refeita(id, sols, modo == "n")}
+	g.talked["boss"] = true
+
 func torre() -> void:
-	var sols := routes(); var L := rooms_arg("rooms").filter(func(id): return g.room_index(id) >= 0 and not g.ROOMS[g.room_index(id)].def.get("sec", 0)); var back := args.has("volta"); if back: L.reverse()
+	var sols := routes(); var L := rooms_arg("rooms").filter(func(id): return g.room_index(id) >= 0 and not g.ROOMS[g.room_index(id)].def.get("sec", 0)); var back := args.has("volta"); var modo := "v" if back else ("n" if args.has("denovo") else "i"); if back: L.reverse()
 	var bs = JSON.parse_string(FileAccess.get_file_as_string(args.get("sols", "res://tools") + "/boss_solution.json")); g.bot_seed = int(bs.seed)
 	g.no_talk = true; g.muted = true; g.music.stop(); var shots: int = int(args.get("fotos", "1")); var slides := 0; var t0 := 0
-	var i0: int = g.room_index(L[0]); story_until(i0); if back: for id in L: g.mem[id] = {"s": true, "pg": null}; if back: g.talked["boss"] = true
+	var i0: int = g.room_index(L[0]); story_until(i0); _refeitas(L, sols, modo)
 	g.enter_room(i0, 1 if back and g.ROOMS[i0].def.doors.size() > 1 else 0, false)
 	for n in L.size():
 		var id: String = L[n]; var i: int = g.room_index(id); var guard := 0
@@ -88,10 +109,10 @@ func torre() -> void:
 			guard += 1; await get_tree().physics_frame; if g.state == "slide": slides += 1
 		if g.idx != i: print("TRAVOU antes de ", id, " em ", g.ROOMS[g.idx].def.id, " estado=", g.state, " p=", g.p.x, ",", g.p.y, " morto=", g.p.dead); return
 		if g.room.final: break
-		story_until(i); g.freeze = 0; g.room.has_boaz = g.with_boaz(); var bossy: bool = g.room.boss
+		story_until(i); g.has_dash = g.has_dash or (modo != "i" and id == "3-1"); g.freeze = 0; g.room.has_boaz = g.with_boaz(); var bossy: bool = g.room.boss
 		g._new_dag(); if g.boaz.on != g.room.has_boaz: g.boaz.setup(g.room.has_boaz, g.room, g.p)
-		if not back: Phys.reset_room(g.room)
-		var seq: Array = unroll(sols.get(id, {}).get("v" if back else "i")) if not bossy else (bs.inputs if not back else []); var k := 0
+		if modo == "i": Phys.reset_room(g.room)
+		var seq: Array = unroll(sols.get(id, {}).get(modo, sols.get(id, {}).get("i") if not back else null)) if not bossy else (bs.inputs if not back else []); var k := 0
 		if bossy and back: g.cross_to(0) if g.has_method("cross_to") else null
 		for f in seq:
 			press(f if not bossy else [f[0], f[1], f[2], f[3], f[4], 0]); k += 1; await get_tree().physics_frame
