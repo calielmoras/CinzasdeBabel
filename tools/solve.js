@@ -1,296 +1,189 @@
-// BABEL — solver de QA: prova que cada sala é atravessável usando exatamente physics.js.
-// Uso: node tools/solve.js [idSala ...] [--nodes=N]
-const path = require('path');
-const fs = require('fs');
-const Phys = require(path.join(__dirname, './phys.js'));
-const { FLOORS } = require(path.join(__dirname, './levels.js'));
-const { T } = Phys;
+// BABEL — o robô. Prova, com a própria física do jogo, que cada sala tem ida (entrada -> saída), volta (saída -> entrada, já resolvida)
+// e retomada (voltou e quer seguir de novo). Uso: node tools/solve.js [ids] [--dir=ida,volta,re] [--nodes=N] [--out=pasta] [--verify]
+// Passos de def.way: [x,y] lugar ou objeto · 'W' palavra · 'B' interagir · ['b',i,x,y?] tijolo i na coluna x · ['w',n] esperar n quadros · ['on',g] / ['off',g] grupo
+const path = require('path'), fs = require('fs'), Phys = require('./phys.js'), { T } = Phys;
+const args = process.argv.slice(2), opt = (k, d) => { const a = args.find(q => q.startsWith('--' + k + '=')); return a ? a.slice(k.length + 3) : d; };
+const NODES = +opt('nodes', 60000), WG = +opt('wg', 0.3), D = 4;
 
-const args = process.argv.slice(2);
-const only = args.filter(a => !a.startsWith('--'));
-const NODE_LIMIT = +((args.find(a => a.startsWith('--nodes=')) || '').split('=')[1] || 300000);
-const D = 4;
-const W_G = +((args.find(a => a.startsWith('--wg=')) || '').split('=')[1] || 0.3); // peso do custo (frames) no best-first // frames por macro-ação
+// ---------- entradas ----------
+const I = (x, y, jump, dash, grab, use) => ({ x, y, jump: !!jump, dash: !!dash, grab: !!grab, use: !!use }), rep = (n, i) => Array(n).fill(i), IDLE = I(0, 0);
+const BASIC = [], GRAB = [], DASH = [], WAIT = [rep(16, IDLE)], RUN = [], FINE = [], PULL = [];
+for (const x of [-1, 0, 1]) for (const j of [0, 1]) { BASIC.push(rep(D, I(x, 0, j)), rep(D, I(x, 1, j))); for (const y of [-1, 0, 1]) GRAB.push(rep(D, I(x, y, j, 0, 1))); FINE.push([I(x, 0, j)]); }
+for (const x of [-1, 0, 1]) BASIC.push([I(x, 0, 1), ...rep(D - 1, I(x, 0))]);                                            // pulo curto
+for (const dx of [-1, 0, 1]) for (const dy of [-1, 0, 1]) if (dx || dy) DASH.push(rep(D, I(dx, dy, 0, 1)), [I(dx, dy, 0, 1), I(dx, dy, 0, 1), I(dx, 0, 1, 1), I(dx, 0, 1, 1)], rep(D, I(dx, dy, 0, 1, 1)));
+for (const x of [-1, 1]) { WAIT.push(rep(16, I(x, 0, 0, 0, 1))); RUN.push(rep(16, I(x, 0))); PULL.push(rep(8, I(x, 0, 0, 0, 1)), rep(2, I(x, 0, 0, 0, 1))); }
+const USE = [[I(0, 0, 0, 0, 0, 1), IDLE]], USEJ = [-1, 0, 1].map(x => [I(x, 0, 1, 0, 0, 1), I(x, 0, 1)]);
+const rle = a => { const o = []; for (const i of a) { const k = [i.x, i.y, +i.jump, +i.dash, +i.grab, +i.use], l = o[o.length - 1]; if (l && k.every((v, j) => v === l[j])) l[6]++; else o.push([...k, 1]); } return o; };
+const unrle = a => a.flatMap(q => rep(q[6], I(q[0], q[1], q[2], q[3], q[4], q[5])));
 
-// ---------- clonagem de estado ----------
-let ENEM = false; // simular inimigos?
-function snap(room, p) {
-  return {
-    p: Object.assign({}, p), t: room.t, pg: Phys.saveProg(room), tp: room.tp, tz: room.tz, bc: room.bells.map(b => b.cd), pq: room.plates.map(q => q.t), si: room.seals.map(q => q.in), wi: room.wi || 0,
-    cr: Object.keys(room.crumbles).map(k => [room.crumbles[k].state, room.crumbles[k].t]),
-    cy: room.crystals.map(c => c.t), sp: room.springs.map(s => s.t), w: room.words.map(w => w.got), se: room.seals.map(q => q.lit),
-    en: room.enemies.map(e => [e.x, e.y, e.dir, e.alive, e.t])
-  };
-}
-function restore(room, s) {
-  const p = Object.assign({}, s.p);
-  room.t = s.t; Phys.loadProg(room, s.pg); room.tp = s.tp; room.tz = s.tz; room.bells.forEach((b, i) => b.cd = s.bc[i]); room.plates.forEach((q, i) => q.t = s.pq[i]); room.seals.forEach((q, i) => q.in = s.si[i]); room.wi = s.wi; Phys.setMovers(room);
-  Object.keys(room.crumbles).forEach((k, i) => { room.crumbles[k].state = s.cr[i][0]; room.crumbles[k].t = s.cr[i][1]; });
-  room.crystals.forEach((c, i) => c.t = s.cy[i]);
-  room.springs.forEach((sp, i) => sp.t = s.sp[i]);
-  room.words.forEach((w, i) => w.got = s.w[i]);
-  room.enemies.forEach((e, i) => { [e.x, e.y, e.dir, e.alive, e.t] = s.en[i]; });
-  return p;
-}
-let WAY = null; // pontos de passagem (def.way) que guiam a busca nos quebra-cabeças
-let NOWORD = args.includes('--noword');
-let room_rot = false;
-let PERIOD = 0; // período das plataformas móveis (0 = sala sem tempo)
-let COARSE = 0; // 0 = fino, 1 = grosso (menos estados, busca mais rápida)
-function key(s) {
-  const p = s.p, c = COARSE;
-  return [c ? p.x >> 1 : p.x, c ? p.y >> 1 : p.y, Math.round(p.vx * (c ? 1 : 2)), Math.round(p.vy * (c ? 1 : 2)), p.dashes, c ? (p.dashT + 3) >> 2 : p.dashT,
-    c ? (p.wjForce + 2) >> 2 : p.wjForce, p.wjForce ? p.wjDir : 0,
-    Math.min(4, Math.ceil(p.stamina / 28)), p.pj ? 1 : 0, p.pd ? 1 : 0, p.jumpBuf > 0 ? 1 : 0, c ? (p.coyote > 0 ? 1 : 0) : p.coyote, p.climbing ? 1 : 0,
-    p.refillLock > 0 ? 1 : 0,
-    s.cr.map(q => q[0] + (q[0] ? ':' + (q[1] >> (c ? 5 : 3)) : '')).join(''), s.cy.map(t => t > 0 ? (t >> 4) + 1 : 0).join(''),
-    s.w.map(g => g ? 1 : 0).join(''), s.se.map(g => g ? 1 : 0).join(''), (s.wi || 0) + '|' + (s.pg.tog ? 1 : 0) + (s.tp ? 1 : 0) + s.pg.k.map(g => g ? 1 : 0).join('') + s.pg.d.map(g => g ? 1 : 0).join('') + '|' + (s.tz >> 4), PERIOD ? (s.t % PERIOD) >> (c ? (room_rot ? 5 : 4) : 3) : 0,
-    ENEM ? s.en.map(e => e[3] ? (e[0] >> 4) + '/' + (e[1] >> 4) + '/' + e[2] : 'x').join(';') : ''].join(',');
-}
-
-// ---------- heurística: distância (BFS numa grade de 2px, só evitando '#') até o alvo ----------
-const G = 2; let GW = 0, GH = 0;
-const setSize = room => { GW = room.w * T / G; GH = room.h * T / G; };
+// ---------- distância numa grade de 2 px, desviando do que é sempre sólido ----------
+const G = 2;
 function distMap(room, targets) {
-  const dist = new Float32Array(GW * GH).fill(1e9), q = [];
-  const free = (x, y) => room.grid[Math.floor(y * G / T)][Math.floor(x * G / T)] !== '#' && !'^v<>'.includes(room.grid[Math.floor(y * G / T)][Math.floor(x * G / T)]);
-  for (const [tx, ty] of targets) for (let y = ty * T / G; y < (ty + 1) * T / G; y++) for (let x = tx * T / G; x < (tx + 1) * T / G; x++) { dist[y * GW + x] = 0; q.push(y * GW + x); }
+  const GW = room.w * T / G, GH = room.h * T / G, dist = new Float32Array(GW * GH).fill(1e9), q = [];
+  const free = (x, y) => !'#p^v<>'.includes(room.grid[Math.floor(y * G / T)][Math.floor(x * G / T)]);
+  for (const [tx, ty] of targets) for (let y = ty * T / G; y < (ty + 1) * T / G; y++) for (let x = tx * T / G; x < (tx + 1) * T / G; x++) if (y >= 0 && x >= 0 && x < GW && y < GH) { dist[y * GW + x] = 0; q.push(y * GW + x); }
   for (let i = 0; i < q.length; i++) {
     const c = q[i], x = c % GW, y = (c - x) / GW, d = dist[c];
-    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-      const nx = x + dx, ny = y + dy;
-      if (nx < 0 || ny < 0 || nx >= GW || ny >= GH || !free(nx, ny)) continue;
-      if (dist[ny * GW + nx] <= d + G) continue;
-      dist[ny * GW + nx] = d + G; q.push(ny * GW + nx);
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= GW || ny >= GH || !free(nx, ny) || dist[ny * GW + nx] <= d + G) continue; dist[ny * GW + nx] = d + G; q.push(ny * GW + nx); }
+  }
+  return p => { const gx = Math.max(0, Math.min(GW - 1, Math.floor((p.x + 3) / G))), gy = Math.max(0, Math.min(GH - 1, Math.floor((p.y + 6) / G))); return dist[gy * GW + gx]; };
+}
+const doorTiles = (room, d) => { const o = []; for (let i = d.a; i <= d.b; i++) o.push(d.s === 'L' ? [0, i] : d.s === 'R' ? [room.w - 1, i] : d.s === 'U' ? [i, 0] : [i, room.h - 1]); return o; };
+
+// ---------- etapas ----------
+function resolveWay(def, room, way) {
+  const wd = room.words[0], wt = wd && [Math.floor((wd.x + 3) / T), Math.floor((wd.y + 3) / T)], tl = o => [Math.floor((o.x + o.w / 2) / T), Math.floor((o.y + o.h / 2) / T)];
+  let W = way ? way.slice() : room.keyo.length || room.plates.length || room.bells.length || def.order ? room.keyo.map(tl).concat(room.plates.map(tl)) : [];
+  if (!W.includes('W') && wt && !def.noword) W.unshift('W');
+  return W.map(g => g === 'W' ? wt && [...wt, 'W'] : g).filter(Boolean);
+}
+function advance(room, p, ev, way) {
+  while (room.wi < way.length) {
+    const g = way[room.wi]; let ok = false, o;
+    if (g === 'B') ok = ev.some(e => ['mirror', 'torch', 'boaz:come', 'boaz:back'].includes(e));
+    else if (g[0] === 'b') { const b = room.blocks[g[1]]; ok = Math.abs(b.x - g[2] * T) <= (g[4] === undefined ? 3 : g[4]) && (g[3] === undefined || b.y === g[3] * T) && b.vy === 0; }
+    else if (g[0] === 'w') { ok = ++room.wt > g[1]; if (!ok) break; room.wt = 0; }
+    else if (g[0] === 'on') ok = room.grp[g[1]]; else if (g[0] === 'off') ok = !room.grp[g[1]];
+    else {
+      const [x, y] = g, at = q => Math.abs(q.x + q.w / 2 - x * T - 4) < 5 && Math.abs(q.y + q.h / 2 - y * T - 4) < 5;
+      if ((o = room.words.find(at)) || (o = room.keyo.find(at)) || (o = room.gain.find(at))) ok = o.got; else if ((o = room.plates.find(at))) ok = o.t === 6; else if ((o = room.bells.find(at))) ok = ev.includes('swap') && o.cd > 0; else if ((o = room.seals.find(at))) ok = o.lit;
+      else { const plant = way[room.wi + 1] === 'B'; ok = Math.abs(p.x + 3 - x * T - 4) < (typeof g[2] === 'number' ? g[2] : plant ? 5 : 9) && Math.abs(p.y + 6 - y * T - 4) < 10 && (!plant || (p.onGround && !p.climbing)); }
     }
-  }
-  return dist;
-}
-function exitTargets(room) {
-  const t = [];
-  if (room.exit === 'right') for (let y = 0; y < room.h; y++) if (room.grid[y][room.w - 1] !== '#') t.push([room.w - 1, y]);
-  if (room.exit === 'up') for (let x = 0; x < room.w; x++) if (room.grid[0][x] !== '#') t.push([x, 0]);
-  return t;
-}
-function hval(dist, p) {
-  const gx = Math.max(0, Math.min(GW - 1, Math.floor((p.x + 3) / G))), gy = Math.max(0, Math.min(GH - 1, Math.floor((p.y + 6) / G)));
-  return dist[gy * GW + gx];
-}
-
-// ---------- macro-ações ----------
-function I(x, y, jump, dash, grab) { return { x, y, jump: !!jump, dash: !!dash, grab: !!grab }; }
-const BASIC = [], GRAB = [], DASH = [];
-for (const x of [-1, 0, 1]) for (const j of [0, 1]) {
-  BASIC.push(Array(D).fill(I(x, 0, j, 0, 0)));
-  BASIC.push(Array(D).fill(I(x, 1, j, 0, 0)));
-  for (const y of [-1, 0, 1]) GRAB.push(Array(D).fill(I(x, y, j, 0, 1)));
-}
-// pulo curto: aperta 1 frame e solta
-for (const x of [-1, 0, 1]) BASIC.push([I(x, 0, 1, 0, 0), ...Array(D - 1).fill(I(x, 0, 0, 0, 0))]);
-for (const dx of [-1, 0, 1]) for (const dy of [-1, 0, 1]) {
-  if (!dx && !dy) continue;
-  DASH.push([I(dx, dy, 0, 1, 0), ...Array(D - 1).fill(I(dx, dy, 0, 1, 0))]);
-  // super-pulo: dash e pulo logo depois
-  DASH.push([I(dx, dy, 0, 1, 0), I(dx, dy, 0, 1, 0), I(dx, 0, 1, 1, 0), I(dx, 0, 1, 1, 0)]);
-  // dash + grab (para agarrar a parede ao fim)
-  DASH.push([I(dx, dy, 0, 1, 1), ...Array(D - 1).fill(I(dx, dy, 0, 1, 1))]);
-}
-// esperar 16 frames (parado ou agarrado) — necessário para aguardar cristais renascerem
-const WAIT = [Array(16).fill(I(0, 0, 0, 0, 0))];
-for (const x of [-1, 1]) WAIT.push(Array(16).fill(I(x, 0, 0, 0, 1)));
-// variantes curtas (1 frame) para ajuste fino
-const FINE = [];
-for (const x of [-1, 0, 1]) for (const j of [0, 1]) FINE.push([I(x, 0, j, 0, 0)]);
-
-function actionsFor(room, p) {
-  let acts = BASIC.concat(FINE);
-  const nearWall = Phys.solidRect(room, p.x + 1, p.y, p.w, p.h) || Phys.solidRect(room, p.x - 1, p.y, p.w, p.h);
-  if (nearWall || p.climbing) acts = acts.concat(GRAB);
-  if (p.dashes > 0) acts = acts.concat(DASH);
-  if ((PERIOD || room.crystals.some(c => c.t > 0) || (ENEM && room.enemies.length)) && (p.onGround || p.climbing)) acts = acts.concat(WAIT);
-  return acts;
-}
-
-// etapa concluída? cada passo aponta para um objeto (chave, placa, sino, selo, palavra) ou só um lugar
-function advance(room, p, ev) {
-  while (WAY && (room.wi || 0) < WAY.length) {
-    const g = WAY[room.wi || 0], [x, y] = g, at = o => Math.abs(o.x + o.w / 2 - x * T - 4) < 5 && Math.abs(o.y + o.h / 2 - y * T - 4) < 5;
-    let o, ok = false;
-    if ((o = room.words.find(at))) ok = o.got; else if ((o = room.keyo.find(at))) ok = o.got;
-    else if ((o = room.plates.find(at))) ok = o.t === 6; else if ((o = room.bells.find(at))) ok = ev.includes('swap') && o.cd > 0;
-    else if ((o = room.seals.find(at))) ok = o.lit;
-    else ok = Math.abs(p.x + 3 - x * T - 4) < 9 && Math.abs(p.y + 6 - y * T - 4) < 10;
-    if (!ok) break; room.wi = (room.wi || 0) + 1; ev = [];
+    if (!ok) break; room.wi++; ev = [];
   }
 }
-function sim(room, s, acts, onWord) {
-  const p = restore(room, s);
-  let word = false;
-  const ev = [];
-  for (let i = 0; i < acts.length; i++) {
-    ev.length = 0;
-    Phys.step(room, p, acts[i], ev);
-    Phys.stepObjects(room, p, ev, ENEM);
-    advance(room, p, ev);
-    if (ev.some(e => e.startsWith('word:'))) word = true;
-    if (p.dead) return { dead: true };
-    if (p.exited) return { s: snap(room, p), exited: true, used: i + 1, word };
-    if (onWord && word) return { s: snap(room, p), used: i + 1, word };
-  }
-  return { s: snap(room, p), used: acts.length, word };
-}
 
-// ---------- heap ----------
+// ---------- busca ----------
 class Heap {
   constructor() { this.a = []; }
   push(v, k) { const a = this.a; a.push([k, v]); let i = a.length - 1; while (i > 0) { const j = (i - 1) >> 1; if (a[j][0] <= a[i][0]) break; [a[i], a[j]] = [a[j], a[i]]; i = j; } }
   pop() { const a = this.a, top = a[0], last = a.pop(); if (a.length) { a[0] = last; let i = 0; for (;;) { let l = 2 * i + 1, r = l + 1, m = i; if (l < a.length && a[l][0] < a[m][0]) m = l; if (r < a.length && a[r][0] < a[m][0]) m = r; if (m === i) break; [a[i], a[m]] = [a[m], a[i]]; i = m; } } return top[1]; }
   get size() { return this.a.length; }
 }
-
-// busca best-first. hfn(snap) -> estimativa; needWord: só aceita saída com palavra coletada
-function search(room, start, hfn, needWord, limit) {
-  const seen = new Set(), level = s => (s.wi || 0) * 100 + s.w.filter(Boolean).length * 10 + s.pg.s.filter(Boolean).length;
-  const root = { s: start, parent: null, acts: null, g: 0 };
-  // pilha de frentes: ao concluir uma etapa abre-se uma frente nova; se ela emperra, volta à anterior
-  const fresh = (n, lv) => { const h = new Heap(); h.push(n, hfn(n.s)); return { h, lv, n: 0 }; };
-  let st = [fresh(root, level(start))], nodes = 0, best = root, bestH = hfn(start), bl = level(start);
-  const CAP = WAY && WAY.length ? 9000 : 1e9;
-  seen.add(key(start));
+function makeKey(room, enem, per, c) {
+  const rot = room.rotors.length > 0;
+  return s => {
+    const p = s.p, o = [c ? p.x >> 1 : p.x, c ? p.y >> 1 : p.y, Math.round(p.vx * (c ? 1 : 2)), Math.round(p.vy * (c ? 1 : 2)), p.dashes, c ? (p.dashT + 3) >> 2 : p.dashT, c ? (p.wjForce + 2) >> 2 : p.wjForce, p.wjForce ? p.wjDir : 0,
+      Math.min(4, Math.ceil(p.stamina / 28)), (p.pj ? 1 : 0) + (p.pd ? 2 : 0) + (p.pu ? 4 : 0) + (p.jumpBuf > 0 ? 8 : 0) + (p.climbing ? 16 : 0) + (p.refillLock > 0 ? 32 : 0), c ? (p.coyote > 0 ? 1 : 0) : p.coyote, s.wi, s.wt >> 3, s.n, s.g, (s.tog ? 1 : 0) + (s.tp ? 2 : 0) + (s.o ? 4 : 0)];
+    if (s.cr.length) o.push(s.cr.map(q => q[0] + (q[0] ? ':' + (q[1] >> (c ? 5 : 3)) : '')).join('')); if (s.cy.length) o.push(s.cy.map(t => t > 0 ? (t >> 4) + 1 : 0).join(''));
+    if (s.w.length + s.se.length + s.k.length + s.d.length) o.push([s.w, s.se.map(q => q[0]), s.k, s.d].map(q => q.map(g => g ? 1 : 0).join('')).join('/')); if (s.tz) o.push('z' + (s.tz >> 4));
+    if (per) o.push((s.t % per) >> (c ? (rot ? 5 : 4) : 3)); if (room.beat) o.push('r' + (s.bt >> (c ? 4 : 3)));
+    if (s.b.length) o.push(s.b.map(b => c ? (b[0] >> 1) + ':' + (b[1] >> 1) : b[0] + ':' + b[1]).join(';'), Math.round(p.rx * 2)); if (s.mt.length) o.push(s.mt.map(q => q >> 3).join(';'));
+    if (room.hasBoaz) o.push(s.z[0], s.z[0] ? s.z[1] >> 1 : 0, s.z[0] ? s.z[2] : 0, s.z[3] >> 2); if (s.m.length + s.to.length) o.push(s.m.join('') + s.to.map(q => q ? 1 : 0).join('')); if (s.ga.length) o.push(s.ga.map(q => q ? 1 : 0).join(''));
+    if (s.hi) o.push(s.hi.map(q => ((s.t - q[0]) >> 3) + ':' + q[1]).join(';'));
+    if (enem) o.push(s.en.map(e => e[3] ? (e[0] >> 4) + '/' + (e[1] >> 4) + '/' + e[2] : 'x').join(';')); else if (room.enemies.some(e => e.kind === 'pilgrim')) o.push(s.en.map(e => (e[0] >> 3) + '/' + (e[1] >> 3)).join(';'));
+    return o.join(',');
+  };
+}
+function search(room, start, cfg) {                            // busca pelo melhor primeiro, com uma frente nova a cada etapa vencida
+  const { h: hfn, way, enem, per, coarse, to, limit, canUse } = cfg, key = makeKey(room, enem, per, coarse), seen = new Set(), wordN = s => s.w.filter(Boolean).length;
+  const level = s => s.wi * 100 + wordN(s) * 10 + s.se.filter(q => q[0]).length, timed = per || room.beat || room.gates.length || room.crystals.length || room.enemies.length || room.movers.length;
+  const acts = p => {
+    const g = way[room.wi]; if (g && g[0] === 'w') return [rep(8, IDLE)];
+    let a = g === 'B' ? (p.onGround ? USE.concat(BASIC, FINE) : USE.concat(BASIC, USEJ)) : BASIC.concat(FINE); const near = Phys.solidRect(room, p.x + 1, p.y, p.w, p.h) || Phys.solidRect(room, p.x - 1, p.y, p.w, p.h);
+    if (near || p.climbing) a = a.concat(GRAB); if (room.blocks.length && near && p.onGround) a = a.concat(PULL, RUN); if (p.dashes > 0) a = a.concat(DASH); if (timed && (p.onGround || p.climbing)) a = a.concat(WAIT); if (canUse) a = a.concat(USE); return a;
+  };
+  const sim = (s, list) => {
+    const p = Phys.restore(room, s), ev = [];
+    for (let i = 0; i < list.length; i++) {
+      ev.length = 0; Phys.step(room, p, list[i], ev); if (p.dead) return null; Phys.stepObjects(room, p, ev, enem || room.enemies.some(e => e.kind === 'pilgrim')); if (p.dead) return null;
+      advance(room, p, ev, way);
+      if (p.exited) return p.door === to ? { s: Phys.snap(room, p), exited: true, used: i + 1 } : null;
+    }
+    return { s: Phys.snap(room, p), used: list.length };
+  };
+  const root = { s: start, parent: null, acts: null, g: 0 }, fresh = (n, lv) => { const h = new Heap(); h.push(n, hfn(n.s)); return { h, lv, n: 0 }; };
+  let st = [fresh(root, level(start))], nodes = 0, best = root, bestH = hfn(start); const CAP = way.length ? cfg.cap || 9000 : 1e9; seen.add(key(start));
   while (st.length && nodes < limit) {
     const F = st[st.length - 1];
     if (!F.h.size || F.n > CAP) { if (st.length === 1 && F.h.size) F.n = 0; else { F.n = 0; st.pop(); if (F.h.size) st.unshift(F); continue; } }
-    const n = F.h.pop(); nodes++; F.n++;
-    const p = restore(room, n.s);
-    for (const acts of actionsFor(room, p)) {
-      const r = sim(room, n.s, acts, false);
-      if (r.dead) continue;
-      const child = { s: r.s, parent: n, acts: acts.slice(0, r.used), g: n.g + r.used };
-      if (r.exited) { if (!needWord || r.s.w.every(Boolean)) return { ok: true, node: child, nodes }; continue; }
-      const k = key(r.s);
-      if (seen.has(k)) continue;
-      seen.add(k);
-      const h = hfn(r.s), lv = level(r.s);
-      if (h < bestH) { bestH = h; best = child; }
-      if (WAY && WAY.length && lv > F.lv) { st.push(fresh(child, lv)); break; }
-      F.h.push(child, h + child.g * W_G);
+    const n = F.h.pop(); nodes++; F.n++; const p = Phys.restore(room, n.s);
+    for (const a of acts(p)) {
+      const r = sim(n.s, a); if (!r) continue;
+      const child = { s: r.s, parent: n, acts: a.slice(0, r.used), g: n.g + r.used };
+      if (r.exited) { if (r.s.wi >= way.length) return { ok: true, node: child, nodes }; continue; }
+      const k = key(r.s); if (seen.has(k)) continue; seen.add(k);
+      const h = hfn(r.s), lv = level(r.s); if (h < bestH) { bestH = h; best = child; }
+      if (way.length && lv > F.lv) { st.push(fresh(child, lv)); break; }
+      F.h.push(child, h + child.g * WG);
     }
   }
   return { ok: false, node: best, nodes, bestH };
 }
-function pathOf(node) { const out = []; while (node && node.acts) { out.unshift(node.acts); node = node.parent; } return [].concat(...out); }
+const pathOf = n => { const o = []; while (n && n.acts) { o.unshift(n.acts); n = n.parent; } return [].concat(...o); };
 
-// verificação: reexecuta inputs numa sala nova
-function replay(def, inputs, enemies = true, from = null) {
-  const room = Phys.makeRoom(def), p = Phys.makePlayer(room);
-  Phys.resetRoomState(room);
-  if (from) { p.x = from.x; p.y = from.y; Phys.loadProg(room, from.pg); }
-  let word = false;
+// ---------- montar e repetir ----------
+// o: {from: porta ou {x,y,pg,wi,w}, to: porta, pg: progresso ao entrar, way}
+function setup(def, o) {
+  const room = Phys.makeRoom(def); Phys.resetRoomState(room); const st = o.from && typeof o.from === 'object' ? o.from : null, p = Phys.makePlayer(room, st ? 0 : o.from || 0);
+  if (o.dash) p.dashes = p.maxDashes = 1;
+  if (o.pg) Phys.loadProg(room, JSON.parse(JSON.stringify(o.pg)));
+  room.wi = room.wt = 0; if (st) { p.x = st.x; p.y = st.y; if (st.pg) Phys.loadProg(room, JSON.parse(JSON.stringify(st.pg))); room.wi = st.wi || 0; (st.w || []).forEach((g, i) => { room.words[i].got = g; }); }
+  Phys.castLight(room); return { room, p };
+}
+function replay(def, inputs, o, each) {
+  const { room, p } = setup(def, o); let word = false;
   for (let i = 0; i < inputs.length; i++) {
-    const ev = [];
-    Phys.step(room, p, inputs[i], ev); if (!p.dead) Phys.stepObjects(room, p, ev, enemies);
-    if (ev.some(e => e.startsWith('word:'))) word = true;
-    if (p.dead) return { dead: true, frame: i };
-    if (p.exited) return { exited: true, frames: i + 1, word };
+    const ev = []; Phys.step(room, p, inputs[i], ev); if (!p.dead) Phys.stepObjects(room, p, ev, true); if (ev.some(e => e.startsWith('word:'))) word = true;
+    if (each) each(room, p, ev, i);
+    if (p.dead) return { dead: true, frames: i + 1, x: p.x, y: p.y, room };
+    if (p.exited) return { exited: p.door === o.to, door: p.door, frames: i + 1, word, room, p };
   }
-  return { exited: false, word, p };
+  return { exited: false, frames: inputs.length, x: p.x, y: p.y, word, room, p };
 }
-
-function printMap(room, p) {
-  const ptx = Math.floor((p.x + 3) / T), pty = Math.floor((p.y + 6) / T);
-  room.grid.forEach((row, y) => console.log('   ' + row.map((c, x) => (x === ptx && y === pty ? '@' : c)).join('') + ' ' + y));
-}
-
-function setup(def, room) {
-  // etapas: def.way ('W' = palavra); sem ela, chaves e depois placas
-  const wd = room.words[0], wt = wd && [Math.floor((wd.x + 3) / T), Math.floor((wd.y + 3) / T)], tl = o => [Math.floor((o.x + o.w / 2) / T), Math.floor((o.y + o.h / 2) / T)];
-  const puzzle = room.keyo.length || room.plates.length || room.bells.length || def.order;
-  WAY = def.way ? def.way.slice() : puzzle ? room.keyo.map(tl).concat(room.plates.map(tl)) : null;
-  if (WAY && !WAY.includes('W') && wt) WAY.unshift('W');
-  if (WAY) WAY = WAY.map(g => g === 'W' ? wt : g).filter(g => g && !(NOWORD && g === wt));
-  room.wi = 0; room_rot = room.rotors.length > 0;
-}
-function solveRoom(def, from) {
-  const room = Phys.makeRoom(def); setSize(room); Phys.resetRoomState(room);
-  const gcd = (a, b) => b ? gcd(b, a % b) : a;
-  PERIOD = room.movers.concat(room.rotors).reduce((a, m) => a ? a * m.p / gcd(a, m.p) : m.p, 0);
-  if (PERIOD > 1500) PERIOD = Math.max(...room.movers.concat(room.rotors).map(m => m.p));
-  setup(def, room);
-  const p0 = Phys.makePlayer(room);
-  if (from) { p0.x = from.x; p0.y = from.y; Phys.loadProg(room, from.pg); room.wi = from.wi || 0; room.words.forEach((w, i) => { if (from.w[i]) w.got = true; }); }
-  const start = snap(room, p0);
-  const dEx = distMap(room, exitTargets(room));
-  const tile = o => [Math.floor(o.x / T), Math.floor(o.y / T)];
-  const sm = room.seals.map(q => distMap(room, [[Math.floor((q.x + 6) / T), Math.floor((q.y + 6) / T)]])), wm = room.words.map(w => distMap(room, [tile(w)]));
-  const ym = WAY ? WAY.map(w => distMap(room, [w])) : [];
-  const H = needWord => s => {
-    if (WAY && s.wi < WAY.length) return hval(ym[s.wi], s.p) + (room.bells.some(b => Math.abs(b.x + 5 - WAY[s.wi][0] * T - 4) < 5 && Math.abs(b.y + 5 - WAY[s.wi][1] * T - 4) < 5) && !s.p.dashes && s.p.dashT <= 0 ? 70 : 0) + (WAY.length - s.wi + 1) * 600;
-    let best = 1e9, n = 0;
-    s.se.forEach((g, i) => { if (!g) { n++; best = Math.min(best, hval(sm[i], s.p)); } });
-    if (needWord) s.w.forEach((g, i) => { if (!g) { n++; best = Math.min(best, hval(wm[i], s.p)); } });
-    return n ? best + n * 600 : hval(dEx, s.p);
+function solveRoom(def, o = {}) {
+  o = Object.assign({ from: 0, to: 1 }, o); const { room, p } = setup(def, o), gcd = (a, b) => b ? gcd(b, a % b) : a, timers = room.movers.filter(m => m.g === undefined).concat(room.rotors);
+  let per = timers.reduce((a, m) => a ? a * m.p / gcd(a, m.p) : m.p, 0); if (per > 1500) per = Math.max(...timers.map(m => m.p));
+  const way = resolveWay(def, room, o.way); if (o.nowords) for (let i = way.length - 1; i >= 0; i--) if (way[i][2] === 'W') way.splice(i, 1);
+  room.wi = Math.min(room.wi, way.length); const start = Phys.snap(room, p), exit = distMap(room, doorTiles(room, room.doors[o.to])), maps = way.map(g => typeof g[0] === 'number' ? distMap(room, [g]) : null);
+  const nextPos = way.map((g, i) => { for (let k = i; k < way.length; k++) if (maps[k]) return maps[k]; return exit; });
+  const seals = room.seals.map(q => distMap(room, [[Math.floor((q.x + 6) / T), Math.floor((q.y + 6) / T)]]));
+  const H = s => {
+    if (s.wi < way.length) {
+      const g = way[s.wi], left = (way.length - s.wi + 1) * 600;
+      if (maps[s.wi]) return maps[s.wi](s.p) + (room.bells.some(b => Math.abs(b.x + 5 - g[0] * T - 4) < 5 && Math.abs(b.y + 5 - g[1] * T - 4) < 5) && !s.p.dashes && s.p.dashT <= 0 ? 70 : 0) + left;
+      if (g[0] === 'b') { const b = s.b[g[1]], d = g[2] * T - b[0], side = (d > 0) !== (g[4] === 'pull') ? b[0] - 6 : b[0] + 16; return Math.min(560, Math.abs(d) * 2 + (Math.abs(s.p.x - side) + Math.abs(s.p.y + 11 - b[1] - 16) * 1.5) * 0.7) + left; }
+      return left + (g === 'B' ? 20 : 40);
+    }
+    let best = 1e9, n = 0; s.se.forEach((q, i) => { if (!q[0]) { n++; best = Math.min(best, seals[i](s.p)); } }); return n ? best + n * 600 : exit(s.p);
   };
-  const res = { id: def.id, solved: false, frames: 0, word: room.words.length ? false : null, inputs: null };
-  const t0 = Date.now(); let last = null;
-  const en = room.enemies.length ? [false, true] : [false];
-  outer: for (const needWord of NOWORD ? [false] : room.words.length ? [true, false] : [false]) for (const margin of [1, 0]) for (const e of en) for (const coarse of [1, 0]) {
-    if (needWord && !coarse && margin) continue;
-    COARSE = coarse; ENEM = e; Phys.setMargin(margin);
-    const r = search(room, start, H(needWord), needWord, NODE_LIMIT);
+  const res = { id: def.id, solved: false, frames: 0, inputs: null }, t0 = Date.now(); let last = null; const en = room.enemies.some(e => e.kind !== 'pilgrim') ? [false, true] : [false];
+  outer: for (const margin of o.margins || [1, 0]) for (const e of en) for (const coarse of o.fine ? [1, 0] : [1]) {
+    Phys.setMargin(margin); const r = search(room, start, { h: H, way, enem: e, per, coarse, to: o.to, limit: o.nodes || NODES, canUse: o.canUse, cap: o.cap });
     if (r.ok) {
-      Phys.setMargin(0);
-      const inputs = pathOf(r.node), v = replay(def, inputs, true, from);
-      if (v.exited) { Object.assign(res, { solved: true, frames: v.frames, inputs, word: res.word === null ? null : v.word, mode: 'm' + margin + (e ? '+inimigos' : '') + (coarse ? ' grosso' : ' fino') }); break outer; }
+      Phys.setMargin(0); const inputs = pathOf(r.node), v = replay(def, inputs, o);
+      if (v.exited) { Object.assign(res, { solved: true, frames: v.frames, inputs, word: v.word, mode: 'm' + margin + (e ? ' inimigos' : '') + (coarse ? '' : ' fino'), nodes: r.nodes, end: v.room }); break outer; }
       res.replayFail = v; if (!e && en.length > 1) break;
-    } else { last = r; if (args.includes('--fast')) { if (coarse) break outer; } }
+    } else last = r;
   }
-  Phys.setMargin(0);
-  if (!res.solved && last) { res.best = last.node.s.p; res.bestH = last.bestH; res.nodes = last.nodes; res.got = [last.node.s.w, last.node.s.se]; }
-  res.ms = Date.now() - t0;
-  return res;
+  Phys.setMargin(0); if (!res.solved && last) { const s = last.node.s; res.best = s; res.h = last.bestH; res.nodes = last.nodes; res.way = way; res.partial = pathOf(last.node); }
+  res.ms = Date.now() - t0; return res;
 }
+const progOf = room => { const v = Phys.saveProg(room); v.v = true; return v; };
+// quadro a quadro: usado para colocar lâmpadas e conferir a versão em GDScript
+function trace(def, inputs, o = {}) {
+  o = Object.assign({ from: 0, to: 1 }, o); const out = [], way = resolveWay(def, Phys.makeRoom(def), o.way || def.way); const r = replay(def, inputs, o, (room, p, ev) => { advance(room, p, ev, way); out.push({ x: p.x, y: p.y, g: p.onGround && !p.climbing, ev, wi: room.wi, w: room.words.map(w => w.got), pg: Phys.saveProg(room), tz: room.tz }); }); return { room: r.room, out };
+}
+function mapa(room, s) { const p = s.p, px = Math.floor((p.x + 3) / T), py = Math.floor((p.y + 6) / T), g = room.grid.map(r => r.slice()); s.b.forEach((b, i) => { for (const [a, c] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const q = g[Math.floor((b[1] + 4) / T) + c]; if (q) q[Math.floor((b[0] + 4) / T) + a] = String.fromCharCode(945 + i); } }); if (s.z[0]) g[s.z[2] / T - 1][Math.floor(s.z[1] / T)] = 'Z'; if (g[py]) g[py][px] = '@'; return g.map((r, y) => '   ' + r.join('') + ' ' + y).join('\n'); }
+module.exports = { solveRoom, replay, trace, rle, unrle, progOf, setup, mapa, distMap, doorTiles };
+if (require.main !== module) return;
 
-// roda uma solução anotando, a cada quadro, o estado do quebra-cabeça (usado por place_lamps.js)
-function trace(def, inputs) {
-  const room = Phys.makeRoom(def), p = Phys.makePlayer(room), out = []; Phys.resetRoomState(room); setup(def, room);
-  for (const i of inputs) { const ev = []; Phys.step(room, p, i, ev); if (!p.dead) Phys.stepObjects(room, p, ev, true); advance(room, p, ev); out.push({ x: p.x, y: p.y, g: p.onGround && !p.climbing, ev, wi: room.wi, w: room.words.map(w => w.got), pg: Phys.saveProg(room), tz: room.tz }); }
-  return { room, out };
-}
-if (require.main !== module) { module.exports = { solveRoom, trace }; return; }
-if (args.includes('--verify')) {
-  // reexecuta tools/solutions.json contra os mapas atuais (teste de regressão rápido)
-  const sol = JSON.parse(fs.readFileSync(path.join(__dirname, 'solutions.json')));
-  let fail = 0;
-  for (const f of FLOORS) for (const def of f.rooms) {
-    if (def.exit === 'none' || def.boss) continue;
-    const inp = (sol[def.id] || []).map(a => ({ x: a[0], y: a[1], jump: !!a[2], dash: !!a[3], grab: !!a[4] }));
-    const v = replay(def, inp);
-    if (!v.exited) fail++;
-    console.log(`${def.id.padEnd(5)} ${v.exited ? 'OK' : 'FALHOU'} frames=${v.frames || '-'} palavra=${v.word ? 'sim' : 'não'}`);
-  }
-  process.exit(fail ? 1 : 0);
-}
-const results = [];
-const solutions = fs.existsSync(path.join(__dirname, 'solutions.json')) ? JSON.parse(fs.readFileSync(path.join(__dirname, 'solutions.json'))) : {};
+const { FLOORS } = require('./levels.js'), only = args.filter(a => !a.startsWith('--')), OUT = opt('out', ''), FILE = path.join(__dirname, 'solutions.json');
+const SOL = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE)) : {}, dirs = opt('dir', 'ida,volta,re').split(','); let fail = 0;
 for (const f of FLOORS) for (const def of f.rooms) {
-  if (def.exit === 'none' || def.boss) continue;
-  if (only.length && !only.includes(def.id)) continue;
-  const r = solveRoom(def);
-  results.push(r);
-  const wd = r.word === null ? '-' : r.word ? 'sim' : 'não';
-  console.log(`${def.id.padEnd(5)} resolvida=${r.solved ? 'sim' : 'NÃO'} frames=${r.frames} palavra=${wd}${r.mode ? ' [' + r.mode + ']' : ''} (${r.ms}ms)`);
-  if (r.solved) {
-    solutions[def.id] = r.inputs.map(i => [i.x, i.y, i.jump ? 1 : 0, i.dash ? 1 : 0, i.grab ? 1 : 0]);
-  } else {
-    delete solutions[def.id];
-    const room = Phys.makeRoom(def);
-    if (r.best) {
-      console.log(`   mais perto: x=${r.best.x} y=${r.best.y} (tile ${Math.floor(r.best.x / T)},${Math.floor(r.best.y / T)}) h=${r.bestH} nós=${r.nodes}`);
-      console.log('    coletado', JSON.stringify(r.got)); if (!args.includes('--nomap')) printMap(room, r.best);
-    } else console.log('   ', r.replayFail);
-  }
+  if (only.length ? !only.includes(def.id) : false) continue;
+  if (def.boss || def.final || def.doors.length < 2) continue;
+  const file = OUT && path.join(OUT, def.id + '.json'), S = file && fs.existsSync(file) ? JSON.parse(fs.readFileSync(file)) : SOL[def.id] || {};
+  const run = (k, name, o) => {
+    if (args.includes('--verify')) { const v = S[k] ? replay(def, unrle(S[k]), o) : {}; if (!v.exited) { fail++; console.log(def.id.padEnd(6), name.padEnd(6), 'FALHOU', S[k] ? (v.dead ? 'morreu' : 'parou') + ` em ${v.x},${v.y} quadro ${v.frames}` : 'sem solução'); } return v.exited ? v : null; }
+    if (!dirs.includes(name)) { if (!S[k]) return null; const v = replay(def, unrle(S[k]), o); return v.exited ? v : null; }
+    const r = solveRoom(def, Object.assign({ fine: !args.includes('--fast') }, o)); console.log(def.id.padEnd(6), name.padEnd(6), r.solved ? `ok ${r.frames}q [${r.mode}] nós ${r.nodes}${r.word ? ' palavra' : ''}` : 'NÃO', `(${r.ms}ms)`);
+    if (r.solved) { S[k] = rle(r.inputs); return { room: r.end }; }
+    fail++; delete S[k]; if (r.best) { console.log(`   parou na etapa ${r.best.wi}/${r.way.length} ${JSON.stringify(r.way[r.best.wi] || 'saída')} em ${r.best.p.x},${r.best.p.y}, h=${Math.round(r.h)}`); if (!args.includes('--nomap')) console.log(mapa(Phys.makeRoom(def), r.best)); } else console.log('   repetição falhou', JSON.stringify({ ...r.replayFail, room: 0, p: 0 })); return null;
+  };
+  const ida = run('i', 'ida', { from: 0, to: 1, way: def.way }); if (ida) { const pg = progOf(ida.room); run('v', 'volta', { from: 1, to: 0, pg, way: def.vway || [], nowords: 1, dash: def.gain }); run('r', 're', { from: 1, to: 1, pg, way: [], nowords: 1 }); }
+  if (file) fs.writeFileSync(file, JSON.stringify(S)); else if (!args.includes('--verify')) SOL[def.id] = S;
 }
-const OUT = (args.find(a => a.startsWith('--out=')) || '').split('=')[1];
-if (OUT) { for (const k of only) if (solutions[k]) fs.writeFileSync(path.join(OUT, k + '.json'), JSON.stringify(solutions[k])); }
-else fs.writeFileSync(path.join(__dirname, 'solutions.json'), '{\n' + Object.keys(solutions).map(k => `  ${JSON.stringify(k)}: ${JSON.stringify(solutions[k])}`).join(',\n') + '\n}\n');
-process.exitCode = results.some(r => !r.solved) ? 1 : 0;
+if (!OUT && !args.includes('--verify')) fs.writeFileSync(FILE, '{\n' + Object.keys(SOL).map(k => JSON.stringify(k) + ':' + JSON.stringify(SOL[k])).join(',\n') + '\n}\n');
+if (args.includes('--verify')) console.log(fail ? fail + ' falhas' : 'todas as rotas conferem');
+process.exitCode = fail ? 1 : 0;
