@@ -84,7 +84,7 @@ func menus() -> void:
 	g.has_dash = true; g.mem = {"4-1": {"s": true, "pg": null}, "3-2": {"s": true, "pg": null}}; await go("3-3"); await tap(KEY_ESCAPE); ok("Esc pausa", g.state == "pause"); await shot("m_pausa")
 	await tap(KEY_DOWN); await tap(KEY_ENTER); await wait(2); ok("mapa do andar", g.state == "diary" and g.diary_pg == 0); await shot("m_mapa"); await tap(KEY_RIGHT); await wait(2); await shot("m_mural"); await tap(KEY_RIGHT); await wait(2); await shot("m_gente"); await tap(KEY_ESCAPE); ok("mapa fecha na pausa", g.state == "pause")
 	g.do_menu("floors"); await wait(2); ok("lista de andares", g.state == "list" and g.lst.rows.size() >= 6); await shot("m_andares"); await tap(KEY_DOWN); await tap(KEY_DOWN); await tap(KEY_ENTER); await until(func(): return here() == "2-1" and g.state == "play" and g.fade_dir == 0, 120); ok("viajou para o andar 2", here() == "2-1")
-	await tap(KEY_ESCAPE); g.do_menu("options"); await wait(2); await shot("m_opcoes"); var v: int = g.mus_vol; await tap(KEY_RIGHT); ok("volume da música sobe", g.mus_vol == v + 1)
+	await tap(KEY_ESCAPE); g.do_menu("options"); await wait(2); await shot("m_opcoes"); g.mus_vol = 6; var v: int = g.mus_vol; await tap(KEY_RIGHT); ok("volume da música sobe", g.mus_vol == v + 1)
 	for q in [0.3, 0.7, 0.8, 0.95, 1.0]: mot(1, q)
 	await wait(3); ok("um empurrão no analógico anda uma linha", g.lst.i == 1); mot(1, 0.0); await wait(3)
 	joy(JOY_BUTTON_DPAD_DOWN, true); await wait(3); ok("direcional anda uma linha", g.lst.i == 2); joy(JOY_BUTTON_DPAD_DOWN, false); await wait(3); ok("reconheceu que está no controle", g.using_pad)

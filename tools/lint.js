@@ -1,6 +1,6 @@
-// Verificador de mapas: espinho preso em algo, gente e lâmpada em chão firme, uma entrada só, portas costuradas, palavras e murais no lugar.
+// Verificador de mapas e de texto: espinho preso em algo, gente e lâmpada em chão firme, uma entrada só, portas costuradas, palavras e murais no lugar, pouca gente falando.
 // Uso: node tools/lint.js   (sai com 1 se achar problema)
-const { FLOORS, problems } = require('./levels.js'), LAMPS = require('./lamps.json'), ST = require('./story.js'); let bad = 0, n = 0, area = 0, lamps = 0, words = 0; const ids = new Set(), murals = new Set();
+const { FLOORS, BY, problems } = require('./levels.js'), LAMPS = require('./lamps.json'), ST = require('./story.js'); let bad = 0, n = 0, area = 0, lamps = 0, words = 0; const ids = new Set(), murals = new Set();
 for (const f of FLOORS) for (const r of f.rooms) {
   const m = r.map, W = m[0].length, H = m.length, at = (x, y) => (m[y] || '')[x] || '#', firm = c => '#p=ABCHZ12'.includes(c), B = (k, x, y) => { bad++; console.log(r.id, k, x + ',' + y); }; n++; area += W * H / 920;
   if (ids.has(r.id)) B('sala repetida', 0, 0); ids.add(r.id); if (m.some(l => l.length !== W)) B('linha de outra largura', 0, 0); if (W < 40 || H < 23) B('menor que a tela', W, H);
@@ -16,7 +16,21 @@ for (const f of FLOORS) for (const r of f.rooms) {
      if (!firm(at(x, y + 1))) B(w[0] + ' sem chão', x, y); if ('#p'.includes(at(x, y)) || '#p'.includes(at(x, y - 1))) B(w[0] + ' dentro da parede', x, y); }
   if (r.mural) { murals.add(r.mural.n); for (let y = r.mural.y; y < r.mural.y + 7; y++) for (let x = r.mural.x; x < r.mural.x + 12; x++) if ('#p'.includes(at(x, y))) { B('mural atrás de parede', x, y); y = 99; break; } }
 }
+// portas em par, do mesmo tamanho e encostadas; salas do andar sem uma em cima da outra no mapa
+for (const f of FLOORS) f.rooms.forEach((r, i) => {
+  const cai = (x, y) => { bad++; console.log(r.id, x, y); }, W = r.map[0].length, H = r.map.length;
+  r.doors.forEach((d, k) => { const o = d.to && BY[d.to], q = o && o.doors[d.d]; if (!d.to) return; if (!q || q.to !== r.id || o.doors[d.d] === d) return cai('porta sem par para', d.to);
+    if ('LR'.includes(d.s)) { if (r.at[1] + d.b !== o.at[1] + q.b) cai('degrau na porta para', d.to); if ((d.s === 'R' ? r.at[0] + W : r.at[0]) !== (d.s === 'R' ? o.at[0] : o.at[0] + o.map[0].length)) cai('vão entre a sala e', d.to); } });
+  for (const o of f.rooms.slice(i + 1)) if (Math.min(r.at[0] + W, o.at[0] + o.map[0].length) > Math.max(r.at[0], o.at[0]) && Math.min(r.at[1] + H, o.at[1] + o.map.length) > Math.max(r.at[1], o.at[1])) cai('em cima de', o.id);
+});
 for (let k = 1; k <= 8; k++) if (!murals.has(k)) { bad++; console.log('falta o mural', k); }
 for (const k in LAMPS) if (!ids.has(k)) { bad++; console.log('lâmpada em sala que não existe', k); }
+// texto: cinco pessoas além de Dag, pouca fala antes da torre, só quatro cenas abrem sozinhas, ninguém cita quem saiu da história
+const pal = t => t.split(/\s+/).filter(Boolean).length, falam = new Set(), regra = (ok, ...k) => { if (!ok) { bad++; console.log('texto:', ...k); } }; let txt = 0;
+const conta = l => l.forEach(q => { if (q[0] === '?') q[2].forEach(o => { txt += pal(o[0]); conta(o[1]); }); else { falam.add(q[0]); txt += pal(q[1]); } });
+Object.values(ST.DIALOGS).forEach(conta); falam.delete('DAG'); const falas = txt, dicas = pal(Object.values(ST.HINTS).join(' ')), tudo = JSON.stringify([ST.DIALOGS, ST.HINTS, ST.PEOPLE.map(q => [q.name, q.steps]), ST.ENDING, ST.ENDING_ALL, ST.ENDING_SOME]);
+regra([...falam].sort().join() === 'BOAZ,ICABODE,LIA,NOA,SEM', 'quem fala mudou:', [...falam].join()); regra(ST.DIALOGS.acordar.length <= 12, 'caixas demais antes da torre:', ST.DIALOGS.acordar.length);
+regra(falas + dicas <= 1100, 'palavras demais:', falas + dicas); regra(ST.AUTO.join() === 'acordar,luta,rende,cume', 'cenas que abrem sozinhas:', ST.AUTO.join());
+for (const nome of ['Hadassa', 'Zimri', 'Tirza', 'Ofer', 'Judite', 'Abner', 'Jubal']) regra(!new RegExp('\\b' + nome + '\\b', 'i').test(tudo), 'ainda cita', nome);
 if (ST.WORDS && ST.WORDS.length < words) { bad++; console.log('palavras no mapa', words, 'mas só', ST.WORDS.length, 'na lista'); }
-bad += problems.length; problems.forEach(q => console.log(q)); console.log(n, 'salas, área =', area.toFixed(1), 'telas,', lamps, 'lâmpadas,', words, 'palavras, problemas:', bad); process.exit(bad ? 1 : 0);
+bad += problems.length; problems.forEach(q => console.log(q)); console.log(n, 'salas, área =', area.toFixed(1), 'telas,', lamps, 'lâmpadas,', words, 'palavras perdidas,', falas, 'palavras de conversa, problemas:', bad); process.exit(bad ? 1 : 0);

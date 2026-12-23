@@ -20,11 +20,11 @@ function places(r, tr) {                                       // onde a rota pi
   };
   tr.forEach((q, i) => { if (!q.g || q.tz > 0) return; const x = Math.floor((q.x + 3) / T), y = Math.floor((q.y + 10) / T), k = x + ',' + y; if (!bad(x, y)) { if (seen[k]) seen[k].i = i; else out.push(seen[k] = { x, y, i }); } }); return out;
 }
-function proof(r, tr, q) {
+function proof(r, tr, q, nos = NOS) {
   let best = 0; const d = s => Math.hypot(s.x + 3 - q.x * T - 4, s.y + 6 - q.y * T - 4); tr.forEach((s, i) => { if (d(s) <= d(tr[best]) + 0.01) best = i; }); const s = tr[best];
-  const o = { from: { x: q.x * T + 1, y: (q.y + 1) * T - 11, pg: s.pg, wi: s.wi, w: s.w }, to: 1, way: r.way, dash: r.gain && best > tr.findIndex(e => e.ev.includes('gain')) ? 1 : 0, nodes: NOS || (folga ? 20000 : 16000), fine: false };
+  const o = { from: { x: q.x * T + 1, y: (q.y + 1) * T - 11, pg: s.pg, wi: s.wi, w: s.w }, to: 1, way: r.way, dash: r.gain && best > tr.findIndex(e => e.ev.includes('gain')) ? 1 : 0, nodes: nos || (folga ? 20000 : 16000), fine: false };
   if (!r.segs) return Sv.solveRoom(r, o);
-  let pre = []; o.adv = 1; o.nodes = NOS || 40000;                    // sala longa: um trecho de cada vez, como na prova da sala
+  let pre = []; o.adv = 1; o.nodes = nos || 40000;                    // sala longa: um trecho de cada vez, como na prova da sala
   for (const stop of r.segs.filter(k => k > s.wi)) { const z = Sv.solveRoom(r, Object.assign({}, o, { pre, stop })); if (!z.solved) return z; pre = z.inputs; }
   return Sv.solveRoom(r, Object.assign({}, o, { pre }));
 }
@@ -32,7 +32,8 @@ const old = fs.existsSync(F) ? JSON.parse(fs.readFileSync(F)) : {}, out = {}; le
 for (const f of FLOORS) for (const r of f.rooms) {
   if (only.length && !only.includes(r.id)) continue; if (!r.doors[1] || r.boss || r.final || r.safe || !SOL[r.id]) { out[r.id] = []; continue; }
   const W = r.map[0].length, H = r.map.length, flip = f.flip && r.flip0 !== 0, X = x => flip ? W - 1 - x : x, tr = Sv.trace(r, Sv.unrle(SOL[r.id].i), { way: r.way }).out, n = tr.length; out[r.id] = [];
-  if (check || TENTAR) { for (const [x, y] of TENTAR ? TENTAR.split(';').map(q => q.split(',').map(Number)) : old[r.id] || []) { const s = proof(r, tr, { x: X(x), y }); if (!s.solved) bad++; console.log(r.id.padEnd(6), `lâmpada ${x},${y}`.padEnd(16), s.solved ? `termina em ${s.frames}q` : 'SEM SAÍDA'); } continue; }
+  if (check || TENTAR) { for (const [x, y] of TENTAR ? TENTAR.split(';').map(q => q.split(',').map(Number)) : old[r.id] || []) { let s = proof(r, tr, { x: X(x), y }); if (!s.solved && !NOS) s = proof(r, tr, { x: X(x), y }, 80000); if (!s.solved) bad++;      // antes de reprovar, procura com mais fôlego
+    console.log(r.id.padEnd(6), `lâmpada ${x},${y}`.padEnd(16), s.solved ? `termina em ${s.frames}q` : 'SEM SAÍDA'); } continue; }
   if (W * H < 1200 || n < 300) continue;
   const want = Math.min(4, Math.max(1, Math.round(n / 270) - 1)); let got = [], C = [], no = 0;
   for (folga = 0; folga < (n >= 400 ? 2 : 1) && !got.length; folga++) {

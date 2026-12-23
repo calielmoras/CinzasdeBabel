@@ -149,6 +149,7 @@ func cine() -> void:
 # aperta comandos ao acaso em cada sala, com Boaz junto, e confere que nada sai do lugar nem trava
 func fuzz() -> void:
 	var R := RandomNumberGenerator.new(); R.seed = int(args.fuzz); var bad := 0; var modes := {}; var worst := 0; g.no_talk = false; g.muted = true; g.music.stop()
+	RenderingServer.render_loop_enabled = args.has("desenha")         # sem pôr na tela anda cinco vezes mais depressa; as contas de desenho rodam do mesmo jeito
 	for id in rooms_arg("rooms"):
 		var i: int = g.room_index(id); story_until(i); g.enter_room(i, R.randi() % g.ROOMS[i].def.doors.size(), false); var f := [0, 0, 0, 0, 0, 0]
 		for n in 560:

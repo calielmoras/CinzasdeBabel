@@ -6,7 +6,7 @@
   // {k:acao} vira a tecla ou o botão que a pessoa configurou
   const HINTS = {
     '0-1': '{k:left} {k:right}  andar      {k:jump}  pular',
-    '0-3': 'Dá para subir nos telhados. {k:down} desce por eles',
+    '0-2': 'Dá para subir nos telhados pelos toldos. {k:down} desce por eles',
     '1-1': '{k:jump}  pular. Segure para pular mais alto',
     '1-2': 'Segure {k:grab} para se agarrar à parede   {k:up} {k:down} escalar',
     '1-3': 'Pule contra uma parede para saltar de novo',

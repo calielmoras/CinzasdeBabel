@@ -19,7 +19,7 @@ Abra `project.godot` no Godot 4.5 e aperte F5. Para gerar os executáveis: Proje
 | Andar, mirar, escalar | Setas / WASD | Direcional / analógico |
 | Pular, passar a fala | C / Espaço / K | A |
 | Pular a conversa inteira | segurar o botão de pular | segurar A |
-| Conversar, girar, acender, chamar e mandar Boaz | E | B |
+| Conversar, girar, acender, chamar e mandar Boaz | E / F | B |
 | Impulso de luz (a partir do andar 3) | X / J / Shift | X |
 | Agarrar | Z / L / V | RB / LB / RT |
 | Pausa, mapa do andar, diário | Esc / P | Start |
@@ -34,6 +34,7 @@ O jogo reconhece controles de Xbox, PlayStation, Switch e genéricos e mostra os
 - `tools/salas/`: fonte das salas, um arquivo por andar; `tools/levels.js` junta e liga as portas
 - `tools/story.js`: falas, palavras e dicas
 - `tools/phys.js`, `tools/solve.js`: a mesma física em JavaScript e o robô que prova que cada sala tem saída
+- `tools/atalhos.js`: tira uma peça da sala e procura um jeito de sair sem ela
 - `tools/lampadas.js`: escolhe os pontos de retorno e prova que dá para terminar a sala a partir de cada um
 - `tools/art_*.py`: geradores da arte
 - `tools/musica/`: a trilha. `baixar_amostras.py` baixa os instrumentos (CC0), `preparar.py` afina, `compor.py` compõe e grava os `.ogg`, `conferir.py` confere emendas e volume
@@ -44,6 +45,7 @@ O jogo reconhece controles de Xbox, PlayStation, Switch e genéricos e mostra os
 ```
 node tools/lint.js                              # regras das salas
 node tools/solve.js 3-7 --out=rotas             # procura a ida, a volta, a segunda ida e a retomada
+node tools/atalhos.js 3-7                       # dá para sair sem o tijolo, sem Boaz, sem girar o espelho?
 node tools/export.js                            # grava data/
 python3 tools/art_tiles.py 3-7                  # pinta a sala
 ```
@@ -55,8 +57,10 @@ node tools/test_phys.js                         # casos da física
 node tools/paridade.js casos.json               # grava entradas e o resumo de cada quadro
 godot --headless --path . -s tools/replay.gd -- casos.json     # a física do jogo dá o mesmo resultado, quadro a quadro?
 node tools/lampadas.js --so-conferir            # toda lâmpada tem saída
+node tools/atalhos.js --prova                   # a busca de atalhos acusa um atalho posto de propósito?
 godot --path . --fixed-fps 60 -- --autotest=PASTA                    # atravessa a torre toda pelas portas (--rooms=1-1..3-4 para um trecho)
 godot --path . --fixed-fps 60 -- --autotest=PASTA --volta            # desce do cume até a cidade
+godot --path . --fixed-fps 60 -- --autotest=PASTA --denovo           # sobe outra vez, com tudo já resolvido
 godot --path . --fixed-fps 60 -- --autotest=PASTA --flow             # do título aos créditos: menus, conversas, gravação, chefe
 godot --path . --fixed-fps 60 -- --autotest=PASTA --fuzz=1           # comandos ao acaso
 ```

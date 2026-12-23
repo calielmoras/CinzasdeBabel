@@ -634,7 +634,7 @@ func _setup_ui() -> void:
 	# cartão do andar
 	card = Control.new(); card.set_anchors_preset(Control.PRESET_FULL_RECT); card.mouse_filter = Control.MOUSE_FILTER_IGNORE; ui.add_child(card)
 	var cbg = ColorRect.new(); cbg.color = Color(0, 0, 0, 0.72); cbg.position = Vector2(0, 40); cbg.size = Vector2(W, 72); card.add_child(cbg)
-	card_n = _lbl("", font_px, 7, DIM); card_n.position = Vector2(0, 48); card_n.size = Vector2(W, 10); card.add_child(card_n)
+	card_n = _lbl("", font_vt, 11, DIM); card_n.position = Vector2(0, 46); card_n.size = Vector2(W, 12); card.add_child(card_n)      # números só na fonte do placar: na outra, 5 parece S
 	card_t_lbl = _lbl("", font_px, 28, GOLD); card_t_lbl.position = Vector2(0, 58); card_t_lbl.size = Vector2(W, 32); card.add_child(card_t_lbl)
 	card_t_lbl.add_theme_color_override("font_shadow_color", Color("#3a1a10")); card_t_lbl.add_theme_constant_override("shadow_offset_y", 2)
 	card_s = _lbl("", font_px, 9, INK); card_s.position = Vector2(0, 92); card_s.size = Vector2(W, 12); card.add_child(card_s)
@@ -972,7 +972,9 @@ func enter_room(i: int, door := 0, show_card = null, sliding := false) -> void:
 	for k in room.words.size():
 		var w = room.words[k]; w.info = R.words[k] if k < R.words.size() else ["?", "?"]
 		if words.has(w.id): w.got = true
-	Phys.reset_room(room); _remember(); _new_dag()
+	Phys.reset_room(room); _remember()
+	if entry == 1 and not room.solved and not room.boss: Phys.solve(room)      # quem chega pela saída já passou por aqui: a grade não fecha em cima de Dag
+	_new_dag()
 	_set_people(R.def)
 	if not (sliding and boaz.follows() and room.has_boaz): boaz.setup(room.has_boaz, room, p)
 	_set_pal(R.floor.pal); title_room = false
@@ -1227,9 +1229,8 @@ func end_draw() -> void:
 	var ink = Color("#fff4dc")
 	if l == "STATS":
 		var h = _lbl("Fim", font_px, 30, GOLD); end_box.add_child(h)
-		pass
 		for s in ["Palavras recuperadas: %d de %d" % [words.size(), TOTAL_WORDS], "Quedas: %d" % deaths, "Tempo: " + fmt_time(frames)]:
-			var x = _lbl(s, font_px, 9, ink); end_box.add_child(x)
+			var x = _lbl(s, font_vt, 12, ink); end_box.add_child(x)
 	else:
 		var x = _lbl(l, font_vt, 15, ink); x.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		x.custom_minimum_size = Vector2(W - 60, 0); end_box.add_child(x)

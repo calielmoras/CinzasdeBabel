@@ -99,7 +99,7 @@ function makeKey(room, enem, per, c) {
   };
 }
 function search(room, start, cfg) {                            // busca pelo melhor primeiro, com uma frente nova a cada etapa vencida
-  const { h: hfn, way, enem, per, coarse, to, limit, canUse } = cfg, key = makeKey(room, enem, per, coarse), seen = new Set(), wordN = s => s.w.filter(Boolean).length;
+  const { h: hfn, way, enem, per, coarse, to, limit, canUse } = cfg, wg = cfg.wg === undefined ? WG : cfg.wg, key = makeKey(room, enem, per, coarse), seen = new Set(), wordN = s => s.w.filter(Boolean).length;
   const level = s => s.wi * 100 + wordN(s) * 10 + s.se.filter(q => q[0]).length, timed = per || room.beat || room.echo || room.gates.length || room.crystals.length || room.enemies.length || room.movers.length;
   const acts = p => {
     const g = way[room.wi]; if (g && g[0] === 'w') return [rep(8, IDLE)];
@@ -130,7 +130,7 @@ function search(room, start, cfg) {                            // busca pelo mel
       const k = key(r.s); if (seen.has(k)) continue; seen.add(k);
       const h = hfn(r.s), lv = level(r.s); if (h < bestH) { bestH = h; best = child; }
       if (way.length && lv > F.lv) { if (args.includes('--etapas')) console.log('   etapa', r.s.wi, JSON.stringify(way[r.s.wi] || 'saída'), 'nós', nodes, 'quadro', child.q, 'em', r.s.p.x + ',' + r.s.p.y); st.push(fresh(child, lv)); break; }
-      F.h.push(child, h + child.g * WG);
+      F.h.push(child, h + child.g * wg);
     }
   }
   return { ok: false, node: best, nodes, bestH };
@@ -201,7 +201,7 @@ function solveRoom(def, o = {}) {
   };
   const res = { id: def.id, solved: false, frames: 0, inputs: null }, t0 = Date.now(); let last = null; const en = room.enemies.some(e => e.kind !== 'pilgrim') ? [false, true] : [false];
   outer: for (const margin of o.margins || [1, 0]) for (const e of en) for (const coarse of o.fine ? [1, 0] : [1]) {
-    Phys.setMargin(margin); const r = search(room, start, { h: H, way, enem: e, per, coarse, to: o.to, limit: o.nodes || NODES, canUse: o.canUse, cap: o.cap, stop: o.stop });
+    Phys.setMargin(margin); const r = search(room, start, { h: H, way, enem: e, per, coarse, to: o.to, limit: o.nodes || NODES, canUse: o.canUse, cap: o.cap, stop: o.stop, wg: o.wg });
     if (r.ok && o.stop) { Phys.setMargin(0); const inputs = (o.pre || []).concat(pathOf(r.node)); if (replay(def, inputs, o).dead) continue; Object.assign(res, { solved: true, inputs, nodes: r.nodes }); break outer; }
     if (r.ok) {
       Phys.setMargin(0); const inputs = (o.pre || []).concat(pathOf(r.node)), v = replay(def, inputs, o);
