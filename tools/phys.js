@@ -266,9 +266,18 @@ function doUse(room, p, ev) {
 const firm = (room, x, y) => y % T === 0 && '#p='.includes(tileAt(room, Math.floor(x / T), y / T));
 
 // ---------- luz ----------
+// o desenho dos raios só depende do que pode barrá-los: guarda por estado, porque o robô repete os mesmos milhares de vezes
+function lightKey(room) {
+  let k = (room.tog ? 1 : 0) + (room.solved ? 2 : 0) + (room.tz > 0 ? 4 : 0) + (room.open ? 8 : 0) + ';';
+  for (const b of room.blocks) k += b.x + ',' + b.y + ';'; if (room.boaz.m === 2) k += 'z' + room.boaz.x + ',' + room.boaz.y;
+  for (const q of room.mirrors) k += q.r; k += '/'; for (const q of room.gates) k += q.solid ? 1 : 0; k += '/'; for (const q of room.shade) k += q.solid ? 1 : 0; for (const q of room.locks) k += q.open ? 'o' : 'f'; for (const g of room.grp) k += g ? 1 : 0;
+  for (const i in room.crumbles) k += room.crumbles[i].state === 2 ? 'c' : '_'; return k;
+}
 function castLight(room) {
   if (!room.emit.length) return;
-  room.beams.length = 0; for (const q of room.eyes) q.lit = false;
+  const key = lightKey(room), memo = room.rays || (room.rays = new Map()), old = memo.get(key);
+  if (old) { room.beams = old.beams; room.eyes.forEach((q, i) => q.lit = old.lit[i]); return; }
+  room.beams = []; for (const q of room.eyes) q.lit = false;
   const bz = room.boaz.m === 2 ? boazRect(room) : null;
   for (const e of room.emit) {
     if (e.g >= 0 && !room.grp[e.g] && !room.solved) continue;
@@ -288,6 +297,11 @@ function castLight(room) {
     }
     close();
   }
+  if (memo.size > 4000) memo.clear(); memo.set(key, { beams: room.beams, lit: room.eyes.map(q => q.lit) });
+}
+function litNow(room) {                                        // claro ou escuro em cada tijolo de sombra, guardado por conjunto de tochas acesas
+  let k = 0; room.torches.forEach((q, i) => { if (q.on) k |= 1 << i; }); const m = room.litOf || (room.litOf = {});
+  return m[k] || (m[k] = room.shade.map(q => isLit(room, q.x, q.y)));
 }
 function isLit(room, tx, ty) { for (const q of room.torches) if (q.on && (q.x - tx) * (q.x - tx) + (q.y - ty) * (q.y - ty) <= q.r * q.r) return true; return false; }
 
@@ -513,8 +527,8 @@ function stepPieces(room, p, ev) {
       if (on !== q.on) { q.on = on; ev.push(on ? 'press' : 'release'); }
     });
   }
-  if (room.torches.length) for (const q of room.shade) {
-    const want = isLit(room, q.x, q.y) === q.lit;
+  if (room.torches.length) for (let i = 0, L = litNow(room); i < room.shade.length; i++) {
+    const q = room.shade[i], want = L[i] === q.lit;
     if (want !== q.solid && !(want && bodyIn(room, p, q.x * T, q.y * T, T, T))) q.solid = want;
   }
   castLight(room);

@@ -1,6 +1,6 @@
 // BABEL — o robô. Prova, com a própria física do jogo, que cada sala tem ida (entrada -> saída), volta (saída -> entrada, já resolvida)
 // e retomada (voltou e quer seguir de novo). Uso: node tools/solve.js [ids] [--dir=ida,volta,re] [--nodes=N] [--out=pasta] [--verify]
-// Passos de def.way: [x,y] lugar ou objeto ([x,y,'ar']: sem precisar de chão) · 'W' palavra · 'B' chamar ou soltar Boaz · 'M' girar espelho · 'A' acender ou apagar · ['b',i,x,y?] tijolo i na coluna x · ['p',i,x,y?] peregrino i na coluna x · ['f',i] peregrino i solto · ['m',i] em cima da balsa i · ['w',n] esperar n quadros · ['on',g] / ['off',g] grupo
+// Passos de def.way: [x,y] lugar ou objeto ([x,y,'ar']: sem precisar de chão; [x,y,'chão']: só parado em cima de algo, como um raio; [x,y,'imp']: no ar, ainda com o impulso) · 'W' palavra · 'B' chamar ou soltar Boaz · 'M' girar espelho · 'A' acender ou apagar · ['b',i,x,y?] tijolo i na coluna x · ['p',i,x,y?] peregrino i na coluna x · ['f',i] peregrino i solto · ['m',i] em cima da balsa i · ['w',n] esperar n quadros · ['on',g] / ['off',g] grupo
 const path = require('path'), fs = require('fs'), Phys = require('./phys.js'), { T } = Phys;
 const args = process.argv.slice(2), opt = (k, d) => { const a = args.find(q => q.startsWith('--' + k + '=')); return a ? a.slice(k.length + 3) : d; };
 const NODES = +opt('nodes', 60000), WG = +opt('wg', 0.3), D = 4;
@@ -70,7 +70,7 @@ function advance(room, p, ev, way) {
     else {
       const [x, y] = g, at = q => Math.abs(q.x + q.w / 2 - x * T - 4) < 5 && Math.abs(q.y + q.h / 2 - y * T - 4) < 5;
       if ((o = room.words.find(at)) || (o = room.keyo.find(at)) || (o = room.gain.find(at))) ok = o.got; else if ((o = room.plates.find(at))) ok = o.t === 6; else if ((o = room.bells.find(at))) ok = ev.includes('swap') && o.cd > 0; else if ((o = room.seals.find(at))) ok = o.lit;
-      else { const nx = way[room.wi + 1], plant = g[2] !== 'ar' && nx && (USES[nx] || nx[0] === 'w'); ok = Math.abs(p.x + 3 - x * T - 4) < (typeof g[2] === 'number' ? g[2] : plant ? 5 : 9) && Math.abs(p.y + 6 - y * T - 4) < 10 && (!plant || (p.onGround && !p.climbing && p.dashT <= 0 && p.vy >= 0 && (USES[nx] || Math.abs(p.vx) < 0.8))) && (p.onGround || g[2] === 'ar' || !'#p=ABC12'.includes((room.grid[y + 1] || '')[x] || '.')); }
+      else { const nx = way[room.wi + 1], plant = g[2] !== 'ar' && g[2] !== 'imp' && nx && (USES[nx] || nx[0] === 'w'); ok = Math.abs(p.x + 3 - x * T - 4) < (typeof g[2] === 'number' ? g[2] : plant ? 5 : 9) && Math.abs(p.y + 6 - y * T - 4) < 10 && (!plant || (p.onGround && !p.climbing && p.dashT <= 0 && p.vy >= 0 && (USES[nx] || Math.abs(p.vx) < 0.8))) && (g[2] !== 'imp' || p.dashes > 0 && p.dashT <= 0) && (p.onGround || g[2] === 'ar' || g[2] === 'imp' || g[2] !== 'chão' && !'#p=ABC12'.includes((room.grid[y + 1] || '')[x] || '.')); }
     }
     if (!ok) break; room.wi++; ev = [];
   }
