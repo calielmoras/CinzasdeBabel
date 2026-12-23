@@ -182,7 +182,7 @@
     ['SOD', 'segredo'], ['PACHAD', 'medo'], ['KOACH', 'força'], ['SIPUR', 'história'], ['SHEELAH', 'pergunta'], ['ZIKARON', 'lembrança'], ['OT', 'letra'],
     ['SABA', 'avô'], ['SAVTA', 'avó'], ['SHAKHEN', 'vizinho'], ['OREACH', 'visita'], ['MAQOM', 'lugar'], ['SHENAH', 'sono'], ['SHEQET', 'silêncio'],
     ['MIGDAL', 'torre'], ['TSAAD', 'passo'], ['NESHIMAH', 'respiração'], ['CHIBUQ', 'abraço'], ['MATANAH', 'presente'], ['SIMCHAH', 'alegria'], ['CHERUT', 'liberdade'],
-    ['YACHAD', 'junto'], ['MACHAR', 'amanhã']
+    ['YACHAD', 'junto'], ['MACHAR', 'amanhã'], ['MISHKAL', 'peso'], ['EDER', 'rebanho'], ['KANAF', 'asa'], ['NESHER', 'águia'], ['SHAON', 'relógio']
   ];
   const ENDING = [
     'Seguraram. Boaz numa ponta da toalha, e nas outras gente que nunca tinha se falado.',

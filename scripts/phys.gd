@@ -309,6 +309,7 @@ static func tile_at(r: Room, tx: int, ty: int) -> String:
 	var s := "L" if tx < 0 else ("R" if tx >= r.w else ("U" if ty < 0 else "D"))      # fora do mapa só se passa diante de uma porta
 	var k := ty if tx < 0 or tx >= r.w else tx
 	for d in r.doors: if d.s == s and k >= d.a and k <= d.b: return "."
+	if s == "D" and k >= 0 and k < r.w and r.grid[r.h - 1][k] == ".": return "."                   # poço sem fundo
 	return "#"
 
 static func is_solid_tile(r: Room, tx: int, ty: int) -> bool:
@@ -473,7 +474,9 @@ static func step_blocks(r: Room, p: Player, ev: Array) -> void:
 			b.y += 1
 			if _held(r, b, p): ev.append("thud"); b.vy = 0.0; b.ry = 0.0; break
 			m -= 1
-		if b.y >= r.h * T: b.x = b.x0; b.y = b.y0; b.vy = 0.0; b.ry = 0.0; ev.append("blockback")
+		if b.y >= r.h * T:                                      # caiu para fora: volta ao lugar de origem
+			b.y = r.h * T
+			if not overlap(b.x0, b.y0, BLOCK, BLOCK, p.x, p.y, p.w, p.h): b.x = b.x0; b.y = b.y0; b.vy = 0.0; b.ry = 0.0; ev.append("blockback")
 
 # ---------- interagir: espelho, tocha, Boaz ----------
 static func near_piece(p: Player, q: Dictionary) -> bool:
@@ -858,7 +861,7 @@ static func _wall(r: Room, x: float, y: float, w: float, h: float) -> bool:
 static func step_enemies(r: Room, p: Player, ev: Array) -> void:
 	for e in r.enemies:
 		if not e.alive:                                        # outro peregrino chega ao mesmo lugar, tempos depois
-			if e.kind == "pilgrim" and not r.solved:
+			if e.kind == "pilgrim":
 				e.t += 1
 				if e.t >= 0 and not (absf(p.x - e.x0) < 24 and absf(p.y - e.y0) < 24): e.x = e.x0; e.y = e.y0; e.vy = 0.0; e.t = 0; e.alive = true; ev.append("pilgrim")
 			continue

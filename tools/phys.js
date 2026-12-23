@@ -118,7 +118,7 @@ function tileAt(room, tx, ty) {
   if (tx >= 0 && ty >= 0 && tx < room.w && ty < room.h) return room.grid[ty][tx];
   const s = tx < 0 ? 'L' : tx >= room.w ? 'R' : ty < 0 ? 'U' : 'D', k = tx < 0 || tx >= room.w ? ty : tx;   // fora do mapa só se passa diante de uma porta
   for (const d of room.doors) if (d.s === s && k >= d.a && k <= d.b) return '.';
-  return '#';
+  return s === 'D' && k >= 0 && k < room.w && room.grid[room.h - 1][k] === '.' ? '.' : '#';                  // poço sem fundo
 }
 function isSolidTile(room, tx, ty) {
   const c = tileAt(room, tx, ty);
@@ -247,7 +247,7 @@ function stepBlocks(room, p, ev) {
     if (held()) { b.vy = 0; continue; }
     b.vy = Math.min(K.MAX_FALL, b.vy + K.GRAV); b.ry = (b.ry || 0) + b.vy; let m = Math.round(b.ry); b.ry -= m;
     for (; m > 0; m--) { b.y++; if (held()) { ev.push('thud'); b.vy = 0; b.ry = 0; break; } }
-    if (b.y >= room.h * T) { b.x = b.x0; b.y = b.y0; b.vy = 0; b.ry = 0; ev.push('blockback'); }
+    if (b.y >= room.h * T) { b.y = room.h * T; if (!overlap({ x: b.x0, y: b.y0, w: b.w, h: b.h }, p)) { b.x = b.x0; b.y = b.y0; b.vy = 0; b.ry = 0; ev.push('blockback'); } }   // caiu para fora: volta ao lugar de origem
   }
 }
 
@@ -560,7 +560,7 @@ function stepEnemies(room, p, ev) {
   const wall = (x, y, w, h) => solidRect(room, x, y, w, h) || !!(bz && overlap({ x, y, w, h }, bz));
   for (const e of room.enemies) {
     if (!e.alive) {                                          // outro peregrino chega ao mesmo lugar, tempos depois
-      if (e.kind === 'pilgrim' && !room.solved && ++e.t >= 0 && !(Math.abs(p.x - e.x0) < 24 && Math.abs(p.y - e.y0) < 24)) { e.x = e.x0; e.y = e.y0; e.vy = 0; e.t = 0; e.alive = true; ev.push('pilgrim'); }
+      if (e.kind === 'pilgrim' && ++e.t >= 0 && !(Math.abs(p.x - e.x0) < 24 && Math.abs(p.y - e.y0) < 24)) { e.x = e.x0; e.y = e.y0; e.vy = 0; e.t = 0; e.alive = true; ev.push('pilgrim'); }
       continue;
     }
     e.t++;

@@ -14,6 +14,7 @@ const salas = {
   eco: { map: chao('#......................................#', '#.............C.C.C....................#', '#..P............S......................#', '#......................................#'), echo: 90, plates: [[6, 14, 2, 0], [12, 14, 2, 1], [26, 14, 2, 1]], gates: [{ x: 18, y: 5, w: 1, h: 10, g: 0 }, { x: 28, y: 9, w: 4, h: 1, g: 1, inv: 1 }] },
   sombra: { map: chao('#......1111......2222.......11.........#', '#..............................D.......#', '#..P......111....222...................#', '#......................................#'), torches: [[8, 14, 0, 7], [20, 14, 1, 6]], blocks: [[12, 13]], boaz: 1 },
   peso: { map: chao('#..........................T...........#', '#..............................pppp....#', '#..P................AAA...BBB..........#', '#......................................#'), plates: [[8, 14, 2, 0]], movers: [{ x: 10, y: 12, w: 3, dx: 8, p: 160, g: 0 }, { x: 30, y: 12, w: 3, dy: -6, p: 200 }], winds: [{ x: 22, y: 3, w: 3, h: 12, up: 1, g: 0 }, { x: 34, y: 3, w: 4, h: 12, fx: -0.6, g: 0, inv: 1 }], blocks: [[6, 13]], rotors: [{ x: 25, y: 6, r: 3, n: 2, p: 200, d: -1 }] },
+  poco: { map: [L, ...Array(10).fill(V), '#..P...................................#', ...Array(5).fill('#########..#####..#################..###')], blocks: [[5, 10], [13, 10], [22, 10]], plates: [[12, 11, 2, 0]], gates: [{ x: 30, y: 6, w: 1, h: 6, g: 0 }], boaz: 1 },
   andar: { map: [L, V, V, V, V, V, '#...................................####', '#...................................#...', '#..P..........................H.....#...', '#.........k...................H.....G...', '#..Q............Z....K........H.....G...', '#############################..#########', '#############################..#########'], doors: [{ s: 'L', a: 8, b: 10, p: [3, 8], to: 'x', d: 0 }, { s: 'R', a: 7, b: 10, p: [37, 10], to: 'x', d: 0 }, { s: 'D', a: 29, b: 30, p: [28, 10], to: 'y', d: 0 }], tz: 120 }
 };
 const rng = s => () => { s = (s * 1103515245 + 12345) % M; return s / M; };
@@ -28,10 +29,10 @@ for (const [id, def] of Object.entries(salas)) for (let k = 0; k < 6; k++) {
 // ---------- rotas gravadas das salas da torre: ida, volta, retomada, palavra deixada para depois, desvio para a sala escondida ----------
 const F = path.join(__dirname, 'solutions.json'), SOL = fs.existsSync(F) ? JSON.parse(fs.readFileSync(F)) : {}, { FLOORS } = require('./levels.js');
 for (const f of FLOORS) for (const def of f.rooms) {
-  const S = SOL[def.id]; if (!S || !S.i) continue; let pg = null;
-  const rotas = def.sec ? [['i', { from: 0, to: 0, dash: def.late }]] : [['i', { from: 0, to: 1 }], ['v', { from: 1, to: 0, dash: def.gain }], ['r', { from: 1, to: 1 }], ['p', { from: 0, to: 1, dash: 1 }], ['s', { from: 0, to: 2, dash: 1 }]];
+  const S = SOL[def.id]; if (!S || !S.i) continue; let pg = null, pv = null;
+  const rotas = def.sec ? [['i', { from: 0, to: 0, dash: def.late }]] : [['i', { from: 0, to: 1 }], ['v', { from: 1, to: 0, dash: def.gain }], ['n', { from: 0, to: 1, dash: def.gain }], ['r', { from: 1, to: 1 }], ['p', { from: 0, to: 1, dash: 1 }], ['s', { from: 0, to: 2, dash: 1 }]];
   for (const [k, o] of rotas) {
-    if (!S[k]) continue; if (k !== 'i') o.pg = pg; let h = 7; const v = replay(def, unrle(S[k]), o, (room, p) => { h = mix(h, Phys.sig(room, p)); }); if (k === 'i') { if (!v.exited) break; pg = progOf(v.room); }
+    if (!S[k]) continue; if (k !== 'i') o.pg = k === 'n' ? pv : pg; let h = 7; const v = replay(def, unrle(S[k]), o, (room, p) => { h = mix(h, Phys.sig(room, p)); }); if (k === 'i') { if (!v.exited) break; pg = progOf(v.room); } if (k === 'v') pv = progOf(v.room);
     cases.push({ id: def.id + ' ' + k, room: def.id, i: S[k], hf: h, door: o.from, pg: o.pg || null, dash: def.dash === 0 && !o.dash ? 0 : 1, ok: !!v.exited });
   }
 }

@@ -1,6 +1,6 @@
 // BABEL — o robô. Prova, com a própria física do jogo, que cada sala tem ida (entrada -> saída), volta (saída -> entrada, já resolvida)
-// e retomada (voltou e quer seguir de novo). Uso: node tools/solve.js [ids] [--dir=ida,volta,re] [--nodes=N] [--out=pasta] [--verify]
-// Passos de def.way: [x,y] lugar ou objeto ([x,y,'ar']: sem precisar de chão; [x,y,'chão']: só parado em cima de algo, como um raio; [x,y,'imp']: no ar, ainda com o impulso) · 'W' palavra · 'B' chamar ou soltar Boaz · 'M' girar espelho · 'A' acender ou apagar · ['b',i,x,y?] tijolo i na coluna x · ['p',i,x,y?] peregrino i na coluna x · ['f',i] peregrino i solto · ['m',i] em cima da balsa i · ['w',n] esperar n quadros · ['on',g] / ['off',g] grupo
+// (depois de voltar) a travessia de novo, com a sala já resolvida, e a retomada (entrou pela saída e saiu por ela). Uso: node tools/solve.js [ids] [--dir=ida,volta,re] [--nodes=N] [--out=pasta] [--verify]
+// Passos de def.way: [x,y] lugar ou objeto ([x,y,'ar']: sem precisar de chão; [x,y,'chão']: só parado em cima de algo, como um raio; [x,y,'imp']: no ar, ainda com o impulso) · 'W' palavra · 'B' chamar ou soltar Boaz · 'M' girar espelho · 'A' acender ou apagar · ['b',i,x,y?] tijolo i na coluna x · ['p',i,x,y?] peregrino i na coluna x · ['f',i] peregrino i solto · ['m',i] em cima da balsa i · ['w',n] esperar n quadros · ['on',g] / ['off',g] grupo · ['tog',0|1] compasso com os blocos A ou B sólidos
 const path = require('path'), fs = require('fs'), Phys = require('./phys.js'), { T } = Phys;
 const args = process.argv.slice(2), opt = (k, d) => { const a = args.find(q => q.startsWith('--' + k + '=')); return a ? a.slice(k.length + 3) : d; };
 const NODES = +opt('nodes', 60000), WG = +opt('wg', 0.3), D = 4;
@@ -66,7 +66,7 @@ function advance(room, p, ev, way) {
     else if (g[0] === 'm') { const m = room.movers[g[1]]; ok = p.onGround && p.dashT <= 0 && Math.abs(p.y + p.h - m.py) < 3 && p.x + 6 > m.px && p.x < m.px + m.w * T; }
     else if (g[0] === 'f') ok = !room.enemies.filter(q => q.kind === 'pilgrim')[g[1]].alive;
     else if (g[0] === 'w') { ok = ++room.wt > g[1]; if (!ok) break; room.wt = 0; }
-    else if (g[0] === 'on') ok = room.grp[g[1]]; else if (g[0] === 'off') ok = !room.grp[g[1]];
+    else if (g[0] === 'on') ok = room.grp[g[1]]; else if (g[0] === 'off') ok = !room.grp[g[1]]; else if (g[0] === 'tog') ok = room.tog === !!g[1];
     else {
       const [x, y] = g, at = q => Math.abs(q.x + q.w / 2 - x * T - 4) < 5 && Math.abs(q.y + q.h / 2 - y * T - 4) < 5;
       if ((o = room.words.find(at)) || (o = room.keyo.find(at)) || (o = room.gain.find(at))) ok = o.got; else if ((o = room.plates.find(at))) ok = o.t === 6; else if ((o = room.bells.find(at))) ok = ev.includes('swap') && o.cd > 0; else if ((o = room.seals.find(at))) ok = o.lit;
@@ -188,6 +188,7 @@ function solveRoom(def, o = {}) {
       if (g[0] === 'p') { const e = s.en[pil[g[1]]], tx = g[2] * T + 8; return left + (e[3] ? Math.min(500, Math.abs(e[0] + 3 - tx) * 1.2 + Math.abs(s.p.x + 3 - tx) * 0.2 + (g[3] === undefined ? 0 : Math.abs(e[1] + 7 - (g[3] + 1) * T) * 0.5)) : 420 + Math.min(140, -e[4] * 0.45)); }
       if (g[0] === 'm') { const [mx, my] = Phys.moverPos(room.movers[g[1]], room.movers[g[1]].g === undefined ? s.t : s.mt[g[1]]), w = room.movers[g[1]].w * T; return left + Math.min(500, Math.max(0, mx - s.p.x, s.p.x + 6 - mx - w) + Math.abs(my - s.p.y - 11) + (s.p.y + 11 > my + 4 ? 24 : 0)); }
       if (g[0] === 'f') { const e = s.en[pil[g[1]]]; return left + Math.min(500, Math.abs(e[0] - s.p.x) + Math.abs(e[1] - s.p.y - 2) + (s.p.dashes || s.p.dashT > 0 ? 0 : 60)); }
+      if (g[0] === 'tog') return left + (s.tog === !!g[1] ? 0 : (room.beat - s.bt) * 0.6);
       if (g[0] === 'on' && (pil.length || s.hi)) {              // falta peso: quanto tempo até o eco pisar ali, ou quão longe está o peregrino
         let d = 0; room.wplates.forEach((q, i) => {
           if (q.g !== g[1] || s.wp[i]) return; let e = 240; if (s.hi) for (const [t0, m] of s.hi) if (m >> i & 1 && t0 + room.echo > s.t) e = Math.min(e, (t0 + room.echo - s.t) * 0.9);
@@ -221,7 +222,7 @@ module.exports = { solveRoom, replay, trace, rle, unrle, progOf, setup, mapa, di
 if (require.main !== module) return;
 
 const { FLOORS } = require('./levels.js'), only = args.filter(a => !a.startsWith('--')), OUT = opt('out', ''), FILE = path.join(__dirname, 'solutions.json');
-const SOL = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE)) : {}, dirs = opt('dir', 'ida,volta,re,palavra').split(','); let fail = 0;
+const SOL = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE)) : {}, dirs = opt('dir', 'ida,volta,denovo,re,palavra').split(','); let fail = 0;
 for (const f of FLOORS) for (const def of f.rooms) {
   if (only.length ? !only.includes(def.id) : false) continue;
   if (def.boss || def.final) continue;
@@ -229,14 +230,15 @@ for (const f of FLOORS) for (const def of f.rooms) {
   const run = (k, name, o) => {
     if (args.includes('--verify')) { const v = S[k] ? replay(def, unrle(S[k]), o) : {}; if (!v.exited) { fail++; console.log(def.id.padEnd(6), name.padEnd(6), 'FALHOU', S[k] ? (v.dead ? 'morreu' : 'parou') + ` em ${v.x},${v.y} quadro ${v.frames}` : 'sem solução'); } return v.exited ? v : null; }
     if (!dirs.includes(name)) { if (!S[k]) return null; const v = replay(def, unrle(S[k]), o); return v.exited ? v : null; }
+    if (k === 'n' && S.i) { const v = replay(def, unrle(S.i), o); if (v.exited) { S.n = S.i; console.log(def.id.padEnd(6), name.padEnd(6), `ok ${v.frames}q, a mesma rota da ida`); return v; } }
     // sala longa (segs: etapas em que Dag já está em chão firme): prova um trecho de cada vez, sempre a partir de onde o anterior parou
-    if (k === 'i' && def.segs) { let pre = [], bad = 0; for (const stop of def.segs) { const q = solveRoom(def, Object.assign({ fine: false }, o, { pre, stop, adv: 1 })); if (!q.solved) { bad = stop; break; } pre = q.inputs; if (args.includes('--etapas')) console.log('   trecho até', stop, pre.length + 'q', 'nós', q.nodes); } if (bad) console.log('   trecho que faltou: até a etapa', bad); else o = Object.assign({}, o, { pre, adv: 1 }); }
+    const segs = k === 'i' ? def.segs : k === 'n' ? def.nsegs : null; if (segs) { let pre = [], bad = 0; for (const stop of segs) { const q = solveRoom(def, Object.assign({ fine: false }, o, { pre, stop, adv: 1 })); if (!q.solved) { bad = stop; break; } pre = q.inputs; if (args.includes('--etapas')) console.log('   trecho até', stop, pre.length + 'q', 'nós', q.nodes); } if (bad) console.log('   trecho que faltou: até a etapa', bad); else o = Object.assign({}, o, { pre, adv: 1 }); }
     const r = solveRoom(def, Object.assign({ fine: !args.includes('--fast') }, o)); console.log(def.id.padEnd(6), name.padEnd(6), r.solved ? `ok ${r.frames}q [${r.mode}] nós ${r.nodes}${r.word ? ' palavra' : ''}` : 'NÃO', `(${r.ms}ms)`);
     if (r.solved) { S[k] = rle(r.inputs); return { room: r.end }; }
     fail++; if (S[k] && !replay(def, unrle(S[k]), o).exited) delete S[k]; if (r.best) { console.log(`   parou na etapa ${r.best.wi}/${r.way.length} ${JSON.stringify(r.way[r.best.wi] || 'saída')} em ${r.best.p.x},${r.best.p.y}, h=${Math.round(r.h)}`); if (!args.includes('--nomap')) console.log(mapa(Phys.makeRoom(def), r.best)); } else console.log('   repetição falhou', JSON.stringify({ ...r.replayFail, room: 0, p: 0 })); return null;
   };
   if (def.sec) { run('i', 'ida', { from: 0, to: 0, way: def.way, dash: def.late }); if (file) fs.writeFileSync(file, JSON.stringify(S)); else if (!args.includes('--verify')) SOL[def.id] = S; continue; }   // sala escondida: entra, acha as palavras e sai por onde entrou
-  const ida = run('i', 'ida', { from: 0, to: 1, way: def.way }); if (ida) { const pg = progOf(ida.room); if (def.doors[0].s) run('v', 'volta', { from: 1, to: 0, pg, way: def.vway || [], nowords: 1, dash: def.gain }); run('r', 're', { from: 1, to: 1, pg, way: [], nowords: 1 }); if (def.late) run('p', 'palavra', { from: 0, to: 1, pg, way: ['W'], dash: 1 }); if (def.doors[2]) run('s', 'lado', { from: 0, to: 2, pg, way: def.sway || [], nowords: 1, dash: 1, pre: def.spre ? unrle(S.i).slice(0, def.spre) : null }); }   // palavra que só se alcança depois de aprender o impulso
+  const ida = run('i', 'ida', { from: 0, to: 1, way: def.way }); if (ida) { const pg = progOf(ida.room); if (def.doors[0].s) { const volta = run('v', 'volta', { from: 1, to: 0, pg, way: def.vway || [], nowords: 1, dash: def.gain }); if (volta) run('n', 'denovo', { from: 0, to: 1, pg: progOf(volta.room), way: def.nway || (def.way || []).filter(g => typeof g[0] === 'number' || g === 'B' || g[0] === 'm'), nowords: 1, dash: def.gain }); } run('r', 're', { from: 1, to: 1, pg, way: [], nowords: 1 }); if (def.late) run('p', 'palavra', { from: 0, to: 1, pg, way: ['W'], dash: 1 }); if (def.doors[2]) run('s', 'lado', { from: 0, to: 2, pg, way: def.sway || [], nowords: 1, dash: 1, pre: def.spre ? unrle(S.i).slice(0, def.spre) : null }); }   // palavra que só se alcança depois de aprender o impulso
   if (file) fs.writeFileSync(file, JSON.stringify(S)); else if (!args.includes('--verify')) SOL[def.id] = S;
 }
 if (!OUT && !args.includes('--verify')) fs.writeFileSync(FILE, '{\n' + Object.keys(SOL).map(k => JSON.stringify(k) + ':' + JSON.stringify(SOL[k])).join(',\n') + '\n}\n');
