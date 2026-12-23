@@ -177,16 +177,21 @@ function solveRoom(def, o = {}) {
   const H = s => {
     if (s.wi < way.length) {
       const g = way[s.wi], left = (way.length - s.wi + 1) * 600;
-      if (maps[s.wi]) return rhythm(s.wi, s, goal(s.wi, s, [g], maps[s.wi])) + (room.bells.some(b => Math.abs(b.x + 5 - g[0] * T - 4) < 5 && Math.abs(b.y + 5 - g[1] * T - 4) < 5) && !s.p.dashes && s.p.dashT <= 0 ? 70 : 0) + left;
+      if (maps[s.wi]) return rhythm(s.wi, s, goal(s.wi, s, [g], maps[s.wi])) + (!s.p.dashes && (g[2] === 'imp' || s.p.dashT <= 0 && room.bells.some(b => Math.abs(b.x + 5 - g[0] * T - 4) < 5 && Math.abs(b.y + 5 - g[1] * T - 4) < 5)) ? 70 : 0) + left;
       if (g[0] === 'b') {                                      // empurra pelo lado de trás; se não dá para chegar lá, puxa
         const b = s.b[g[1]], d = g[2] * T - b[0], y = b[1] + 10, L = [b[0] - 3, y], Rr = [b[0] + 18, y], push = d > 0 ? L : Rr, pull = d > 0 ? Rr : L, a = around('b' + g[1] + (d > 0), s, [], [push]);
         return Math.min(595, Math.abs(d) * 1.2 + Math.max(0, restY(room, g, b) - b[1]) * 1.5 + 0.5 * (b[2] ? 0 : a < 1e8 ? a : ((c) => c < 1e8 ? c + 60 : 160)(around('p' + g[1] + (d > 0), s, [], [pull])))) + left;
       }
       const back = maps[s.wi - 1] ? maps[s.wi - 1](s.p) : 0;
-      if (g[0] === 'p') { const e = s.en[pil[g[1]]], tx = g[2] * T + 8; return left + (e[3] ? Math.min(500, Math.abs(e[0] + 3 - tx) * 1.2 + Math.abs(s.p.x + 3 - tx) * 0.2 + (g[3] === undefined ? 0 : Math.abs(e[1] + 7 - (g[3] + 1) * T) * 0.5)) : 560); }
+      if (g[0] === 'p') { const e = s.en[pil[g[1]]], tx = g[2] * T + 8; return left + (e[3] ? Math.min(500, Math.abs(e[0] + 3 - tx) * 1.2 + Math.abs(s.p.x + 3 - tx) * 0.2 + (g[3] === undefined ? 0 : Math.abs(e[1] + 7 - (g[3] + 1) * T) * 0.5)) : 420 + Math.min(140, -e[4] * 0.45)); }
       if (g[0] === 'm') { const [mx, my] = Phys.moverPos(room.movers[g[1]], room.movers[g[1]].g === undefined ? s.t : s.mt[g[1]]), w = room.movers[g[1]].w * T; return left + Math.min(500, Math.max(0, mx - s.p.x, s.p.x + 6 - mx - w) + Math.abs(my - s.p.y - 11) + (s.p.y + 11 > my + 4 ? 24 : 0)); }
       if (g[0] === 'f') { const e = s.en[pil[g[1]]]; return left + Math.min(500, Math.abs(e[0] - s.p.x) + Math.abs(e[1] - s.p.y - 2) + (s.p.dashes || s.p.dashT > 0 ? 0 : 60)); }
-      if (g[0] === 'on' && pil.length) { let d = 0; room.wplates.forEach((q, i) => { if (q.g === g[1] && !s.wp[i]) d += Math.min(200, ...pil.map(k => Math.abs(s.en[k][0] + 3 - q.x - q.w / 2))); }); return left + Math.min(500, d + back * 0.2); }
+      if (g[0] === 'on' && (pil.length || s.hi)) {              // falta peso: quanto tempo até o eco pisar ali, ou quão longe está o peregrino
+        let d = 0; room.wplates.forEach((q, i) => {
+          if (q.g !== g[1] || s.wp[i]) return; let e = 240; if (s.hi) for (const [t0, m] of s.hi) if (m >> i & 1 && t0 + room.echo > s.t) e = Math.min(e, (t0 + room.echo - s.t) * 0.9);
+          d += e < 240 ? e : pil.length ? Math.min(200, ...pil.map(k => Math.abs(s.en[k][0] + 3 - q.x - q.w / 2))) : e;
+        }); return left + Math.min(560, d + back * 0.2);
+      }
       return left + (USES[g] ? 20 + (maps[s.wi - 1] ? maps[s.wi - 1](s.p) : 0) : 40);
     }
     let best = 1e9, n = 0; s.se.forEach((q, i) => { if (!q[0]) { n++; best = Math.min(best, seals[i](s.p)); } }); return n ? best + n * 600 : rhythm(way.length, s, goal('x', s, doorT, exit));
