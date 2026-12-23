@@ -110,6 +110,7 @@ func _refeitas(L: Array, sols: Dictionary, modo: String) -> void:
 func torre() -> void:
 	var sols := routes(); var L := rooms_arg("rooms").filter(func(id): return g.room_index(id) >= 0 and not g.ROOMS[g.room_index(id)].def.get("sec", 0)); var back := args.has("volta"); var modo := "v" if back else ("n" if args.has("denovo") else "i"); if back: L.reverse()
 	var bs = JSON.parse_string(FileAccess.get_file_as_string(args.get("sols", "res://tools") + "/boss_solution.json")); g.bot_seed = int(bs.seed)
+	RenderingServer.render_loop_enabled = false             # desenhar cada quadro só atrasa a prova
 	g.no_talk = true; g.muted = true; g.music.stop(); var shots: int = int(args.get("fotos", "1")); var slides := 0; var t0 := 0
 	var i0: int = g.room_index(L[0]); story_until(i0); _refeitas(L, sols, modo)
 	g.enter_room(i0, 1 if back and g.ROOMS[i0].def.doors.size() > 1 else 0, false)
