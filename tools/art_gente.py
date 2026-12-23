@@ -66,7 +66,7 @@ DO = {'a':'#6b3f2a','A':'#96603a','L':'#c08a50','d':'#43241e','g':'#ffc850','k':
 DOOR = ["dLLLLLLLLLLd","dAaAAaAAaAAd","dAaAAaAAaAAd","dddddddddddd","dAaAAaAAaAAd","dAaAAaAAaAAd","dAaAAaAAgAAd","dAaAAaAgkgAd","dAaAAaAAgAAd","dAaAAaAAaAAd","dAaAAaAAaAAd","dddddddddddd","dAaAAaAAaAAd","dAaAAaAAaAAd","dAaqAaAAaqAd","dqaqqaAqaqqd","dqqqqqqqqqqd"]
 def door_back(im, k, ty): st(im, DOOR, 6 if k < 10 else 5, ty-7+(1 if k in (4, 7) else 0), DO)
 boaz = dict(head=BH, headb=BHB, tor=BT, pal=BP, back=door_back, sit=BSIT, sitback=lambda im: st(im, DOOR, 5, 15, DO))
-sheet('boaz', person(boaz)); b2 = {k: v for k, v in boaz.items() if k not in ('back', 'sitback')}; sheet('boaz2', person(b2))
+sheet('boaz', person(boaz))
 
 # ---------------------------------------------------------------- NOA
 NP = {'t':'#a8306a','T':'#e05a90','y':'#ffc850','Y':'#fff0a0','h':'#1f1626','s':'#8a4f36','S':'#b87450','d':'#653626','e':'#1a0f1e','w':'#ffffff','v':'#2f6a6a','V':'#4fa098','c':'#e8c890','C':'#fff0cf','m':'#8a2a3a','p':'#7a3a20','P':'#b8602e','o':'#2f2030','r':'#d84a3a','g':'#8fd0c0'}
@@ -83,7 +83,6 @@ CL_ = {'r':'#d8434a','R':'#ff8a7a','w':'#f6e6bc','W':'#fffbe8','d':'#8a2a3a'}
 def roll(im, k, ty):                                          # pano listrado enrolado nas costas
     st(im, [".rrwwrrww.","rRRWWRRWWr","rRRWWRRWWr",".ddwwddww."], 9, ty-1, CL_)
 noa = dict(head=NH, headb=NHB, tor=ntor(True), pal=NP, sit=nsit(True)); sheet('noa', person(noa))
-sheet('noa2', person(dict(head=NH, headb=NHB, tor=ntor(False), pal=NP, sit=nsit(False), back=roll, sitback=lambda im: st(im, [".rrwwrr.","rRRWWRRr","rRRWWRRr",".ddwwdd."], 7, 27, CL_))))
 
 # ---------------------------------------------------------------- ICABODE
 IP = {'h':'#8d8898','H':'#c5c0cc','s':'#c4997c','S':'#e6c3a2','d':'#947058','e':'#1a0f1e','r':'#262446','R':'#3d3a6a','l':'#5c5892','y':'#c98a2a','Y':'#ffd860','b':'#5a2430','B':'#8a3a40','q':'#e8d8b0','k':'#8a8aa0','o':'#4a3428','w':'#efe6d0'}
@@ -95,7 +94,7 @@ def itor(bk):
       'run': [[".rRwwwRr.","rRRRwRRRr","rR"+B1+"RR","sR"+B2+"Rs","S."+B3+".S",".rRklRRr.",".rRRkRRr.",".yYyyyYy.",".rRRRRRr."],[".rRwwwRr.",".rRRwRRr.",".r"+B1+"Rr",".s"+B2+"sS",".r"+B3+"r.",".rRklRRr.",".rRRkRRr.",".yYyyyYy.",".rRRRRRr."]],
       'air': ["SrRwwwRrS","sRRRwRRRs",".R"+B1+"R.",".r"+B2+"r.",".r"+B3+"r.",".rRklRRr.",".rRRkRRr.",".yYyyyYy.",".rRRRRRr."], 'climb': [".rRRRRRsS",".rRRRRRRS",".rRRRRRr.",".sRRRRRsS",".SrRRRrS.",".rRRRRRr.",".rRRRRRr.",".yYyyyYy.",".rRRRRRr."]}
 def isit(bk): return itor(bk)['idle'][:6]+[".yYyyyYyr.","rRRRRRRRRr","rrRRRRRRoo"]
-for n, bk in (('icabode', True), ('icabode2', False)): sheet(n, person(dict(head=IH, headb=IHB, tor=itor(bk), pal=IP, robe=True, sit=isit(bk))))
+for n, bk in (('icabode', True),): sheet(n, person(dict(head=IH, headb=IHB, tor=itor(bk), pal=IP, robe=True, sit=isit(bk))))
 
 # ---------------------------------------------------------------- MORADORES (2 quadros parados)
 def still(name, rows, pal, dx=0, extra=None, br=.6):
@@ -143,11 +142,6 @@ def fire(f):
     F = [["....r.....","...ro.....","...royr...","..royyo...","..oywyor..",".roywwyor.",".oywwwyor.","..oywwyo.."],["......r...",".....or...","...ryor...","..royyo...","..oywyor..",".roywwyor.",".oywwwyo..","..oywwyo.."],["..........","...r..r...","...ror....","..oyyor...",".roywyo...",".oywwyor..",".oywwwyor.","..oywwyo.."],[".....r....","....r.....","....oyr...","..royyo...","..oywyo...",".roywwyor.",".oywwwyor.","..oywwyo.."]][f]
     st(im, F, 7, 12, P); st(im, ["..LKk....kKL..","...LKKkkKKL...","gG.kKLKKLKk.gG","GgG.kk..kk.GgG"], 5, 20, P); return outline(im)
 sheet('fogueira', [fire(f) for f in range(4)])
-im = cv(24, 32); P = {'a':'#5a4a4e','A':'#86747a','L':'#b8a6a4','d':'#3a2c34','g':'#f0d8a0'}
-st(im, ["...LLLLLLLL...","..LAAAAAAAAd..",".LAAAAAAAAAAd.",".LAggAgAggAAd.",".LAAAAAAAAAAd.",".LAgAggAgAgAd.",".LAAAAAAAAAAd.",".LAggAggAAgAd.",".LAAAAAAAAAad.",".LAgAgAggAAad.",".LAAAAAAAAaad.",".LAggAAgAgAad.",".LAAAAAAAaaad.",".LAAAaAAAaaad.",".aaaaaaaaaaad.","LAAAAAAAAAAAad","aaaaaaaaaaaaad"], 5, 14, P); sheet('tabua', [outline(im)])
-im = cv(36, 12); P = {'a':'#7a4a30','A':'#b07a4a','r':'#d8434a','y':'#ffc850'}
-for i, (x, s) in enumerate(((2,1),(8,1),(15,1),(21,1),(27,0),(31,0))): st(im, [".r..","aAAa","aaaa"] if s else ["r..","aAa"], x, 8 if s else 9, P)
-st(im, ["y","y","r"], 13, 7, P); sheet('sandalias', [outline(im)])
 # Dag deitado e sentando (acordar), 24x20
 DP = {'h':'#4a2a35','H':'#7d4a44','k':'#2f1a2a','s':'#f0b98d','S':'#ffd9b0','d':'#c98468','e':'#2a1230','b':'#2f68b8','B':'#5fa0e6','n':'#1f3f80','g':'#ffc850','G':'#ffe9a0','p':'#3a2c50','P':'#54426e','o':'#8a4a34'}
 im = cv(24, 20); st(im, [".hhHHhh...............","hHHhhhhh..............","hhhhsSSs.gBBBb........","khhsdSSdggBBBbbPPpp.o.",".khsSSSsgsbbbbbPPPPpoo"], 1, 14, DP); a = outline(im)
@@ -211,39 +205,7 @@ def f_sem():
     base(d, C, ('#a8704e','#d8a478','#7e4c3a'), '#a08a70', '#e0d0b0', 11, 6); d.polygon([(6,26),(6,12),(12,4),(26,3),(34,11),(34,26),(31,17),(26,9),(14,10),(9,17)], fill=C('#cfc4d8')); d.line([(9,12),(14,6),(24,5)], fill=C('#fbf6ee'), width=2)
     d.polygon([(8,23),(13,26),(17,28),(24,28),(28,26),(33,23),(32,36),(26,40),(14,40),(9,36)], fill=C('#cfc4d8')); d.polygon([(12,28),(29,28),(27,38),(20,40),(14,38)], fill=C('#fbf6ee')); d.line((17,30,23,30), fill=C('#7a3434')); [d.line((x,32,x+(x-20)//5,38), fill=C('#cfc4d8')) for x in (15,18,22,25)]
     eyes(d, C, '#8a5a1a', '#fbf6ee', 19, 1, 0, sad=1); d.line((13,25,16,26), fill=C('#a8704e')); d.line((25,26,28,25), fill=C('#a8704e')); d.point((21,25), fill=C('#7e4c3a')); d.point((22,25), fill=C('#7e4c3a')); return I
-def f_tirza():
-    I, d, C = bgp('#34404e'); d.polygon([(6,40),(5,16),(12,5),(27,4),(35,14),(35,40)], fill=C('#5a3a34')); base(d, C, ('#c28a68','#e6b590','#94614a'), '#8b8794', '#c6c2c8', 10, 7); d.polygon([(8,30),(8,12),(14,5),(20,5),(13,14),(11,30)], fill=C('#5a3a34')); d.polygon([(20,5),(29,6),(33,14),(32,28),(29,14)], fill=C('#5a3a34')); d.line([(11,12),(16,7)], fill=C('#8a5c4a'), width=2)
-    eyes(d, C, '#4a5a7a', '#5a3a34', 20, 1, 1, sad=1); [d.line((x,26,x+3,26), fill=C('#b87a70')) for x in (14,24)]; nose(d, C, '#94614a', w=3, my=30); d.rounded_rectangle((13,33,20,40), 2, fill=C('#e6a090')); d.rounded_rectangle((21,33,28,40), 2, fill=C('#e6b590')); [d.line((x,34,x,38), fill=C('#94614a')) for x in (15,18,23,26)]; d.point((17,33), fill=C('#bfe6ff')); d.point((25,34), fill=C('#bfe6ff')); return I
-def f_ofer():
-    I, d, C = bgp('#40403a'); base(d, C, ('#c28a68','#e6b590','#94614a'), '#54503f', '#79745a', 12, 7); d.polygon([(7,18),(8,9),(15,4),(27,4),(33,10),(33,18),(29,11),(18,10),(11,14)], fill=C('#6a5a50')); d.polygon([(8,25),(14,28),(26,28),(32,24),(30,33),(20,36),(10,33)], fill=C('#6a5a50')); d.line((17,30,23,30), fill=C('#7a3434')); eyes(d, C, '#4a4a3a', '#6a5a50', 20, 1, 1, sad=1); d.point((21,26), fill=C('#94614a')); d.point((22,26), fill=C('#94614a'))
-    d.line((2,33,38,37), fill=C('#b08a50'), width=2)
-    for x, y, r in ((4,34,5),(35,33,5),(14,38,4),(26,39,5)): d.ellipse((x-r,y-r+1,x+r,y+r), fill=C('#4a4650')); d.ellipse((x-r+1,y-r+2,x+r-1,y+r-1), fill=C('#98949c')); d.line((x-2,y-2,x,y-3), fill=C('#d8d4d6'))
-    return I
-def f_judite():
-    I, d, C = bgp('#5a3a34'); base(d, C, ('#c28a68','#e6b590','#94614a'), '#6b3038', '#994a48', 12, 7, 34); d.polygon([(5,28),(6,11),(13,3),(27,3),(34,11),(35,28),(31,15),(9,15)], fill=C('#6a5a7a')); d.line([(9,11),(15,6),(25,6)], fill=C('#94849e'), width=2); d.line((9,15,31,15), fill=C('#94849e')); eyes(d, C, '#5a3a2a', '#5a4a4a', 21, 0, 0); nose(d, C, '#94614a', w=4, y=27, my=31); d.line((13,27,15,27), fill=C('#e09a80')); d.line((25,27,28,27), fill=C('#e09a80')); d.polygon([(14,36),(27,36),(30,40),(11,40)], fill=C('#e6dcc8')); return I
-def f_abner():
-    I, d, C = bgp('#2a2236'); base(d, C, ('#b98a70','#dcb494','#8a604c'), '#2f2438', '#4e3c58', 10, 9, 34); d.rectangle((9,0,31,11), fill=C('#2f2438')); d.rectangle((11,0,29,9), fill=C('#4e3c58')); d.rectangle((7,11,33,14), fill=C('#2f2438')); d.line((11,9,29,9), fill=C('#c98a2a')); d.polygon([(12,28),(28,28),(26,37),(20,40),(14,37)], fill=C('#ece8ee')); d.line((17,30,23,30), fill=C('#7a3434')); [d.line((x,32,x,37), fill=C('#a9a2b0')) for x in (16,20,24)]; eyes(d, C, '#3a3a4a', '#cfc8d2', 21, 1); d.point((21,26), fill=C('#8a604c')); d.point((22,26), fill=C('#8a604c')); return I
-def f_jubal():
-    I, d, C = bgp('#2f3a34'); base(d, C, ('#c28a68','#e2b592','#94614a'), '#3f4a3a', '#5f6e52', 11, 6); d.polygon([(5,24),(4,12),(8,13),(10,3),(16,6),(20,1),(26,5),(33,3),(32,10),(37,13),(33,24),(31,14),(25,11),(20,13),(14,11),(10,15)], fill=C('#7a5a3a')); d.line([(11,8),(17,8)], fill=C('#a88458'), width=2); d.line([(24,7),(30,7)], fill=C('#a88458')); eyes(d, C, '#5a4a4a', '#7a5a3a', 19, 1, 2, white='#f0d8d0', sad=1); [d.line((x,25,x+4,25), fill=C('#a06a70')) for x in (14,23)]; [d.line((x+1,26,x+3,26), fill=C('#b88070')) for x in (14,23)]; nose(d, C, '#94614a', w=3, y=27, my=31); d.ellipse((3,33,13,43), fill=C('#b87a24')); d.ellipse((4,34,11,42), fill=C('#ffcf50')); return I
 def f_lia():
     I, d, C = bgp('#2f5a7a'); [d.ellipse(b, fill=C('#a8442e')) for b in ((1,2,13,14),(27,2,39,14))]; [d.ellipse(b, fill=C('#e07a4a')) for b in ((3,3,9,9),(29,3,35,9))]; base(d, C, ('#e0a884','#ffd6b4','#b87a5c'), '#3f6f8a', '#6aa6c0', 12, 8, 34); d.polygon([(7,22),(7,12),(14,5),(26,5),(33,12),(33,22),(30,15),(25,12),(22,16),(18,12),(14,16),(10,17)], fill=C('#a8442e')); d.line([(12,9),(18,7),(25,8)], fill=C('#e07a4a'), width=2)
     eyes(d, C, '#3a6a4a', '#a8442e', 20, 0); [d.rectangle((x+1,20,x+3,25), fill=C('#3a6a4a')) for x in (15,23)]; [d.point((x,21), fill=(255,255,255,255)) for x in (17,25)]; nose(d, C, '#b87a5c', '#a03a3a', 4, 27, 30, 1); [d.point(p, fill=C('#c98060')) for p in ((12,26),(14,27),(27,27),(29,26))]; return I
-def f_zimri():
-    I, d, C = bgp('#3a2f34'); [d.line((0,y,39,y), fill=C('#5a464a')) for y in range(4,40,7)]; [d.line((x+(y//7%2)*5,y,x+(y//7%2)*5,y+7), fill=C('#5a464a')) for y in range(4,40,7) for x in range(3,40,10)]
-    base(d, C, ('#c28a68','#e6b590','#94614a'), '#6a4a3a', '#946a52', 11, 7); d.polygon([(7,22),(7,10),(14,3),(27,3),(34,11),(33,20),(29,11),(23,14),(18,10),(12,17),(9,24)], fill=C('#3a3448')); d.line([(11,9),(17,6),(24,6)], fill=C('#5c5470'), width=2); eyes(d, C, '#4a3a5a', '#3a3448', 20, 1, 0, sad=1)
-    d.rounded_rectangle((14,27,29,34), 3, fill=C('#94614a')); d.rounded_rectangle((14,27,28,33), 3, fill=C('#e6b590')); [d.line((x,27,x,32), fill=C('#c28a68')) for x in (17,21,25)]; return I
-def f_hadassa():
-    I, d, C = bgp('#2a3a6a'); [d.line((20,14,20+int(26*math.cos(a)),14+int(26*math.sin(a))), fill=C('#4a5c94')) for a in np.arange(0,6.3,.39)]; d.polygon([(4,40),(5,14),(12,3),(28,3),(35,14),(36,40)], fill=C('#b8b0c8')); d.polygon([(7,40),(7,15),(13,5),(27,5),(33,15),(33,40)], fill=C('#efeaf4')); base(d, C, ('#c28a68','#e6b590','#94614a'), '#3a4a7a', '#5a70a8', 9, 9, 33); d.polygon([(4,40),(7,14),(11,16),(12,40)], fill=C('#efeaf4')); d.polygon([(29,16),(33,14),(36,40),(28,40)], fill=C('#efeaf4')); d.line([(12,17),(12,38)], fill=C('#b8b0c8')); d.line([(28,17),(28,38)], fill=C('#b8b0c8')); eyes(d, C, '#3a5a9a', '#6a4a3a', 20, 1, 0, sad=1); nose(d, C, '#94614a', '#a03a3a', 3, 26, 30); d.rectangle((19,30,22,31), fill=C('#5a1f24')); d.line((20,35,20,40), fill=C('#ffd860')); return I
-def f_nata():
-    I, d, C = bgp('#3a2c30'); d.ellipse((5,30,34,52), fill=C('#5c3e44')); d.ellipse((7,6,32,34), fill=C(INK)); d.ellipse((8,7,31,33), fill=C('#8a6458')); d.ellipse((9,8,27,28), fill=C('#b98a70')); d.ellipse((11,9,20,17), fill=C('#e0b890'))
-    for x in (13, 23): d.rectangle((x-1,17,x+4,24), fill=C('#3a2430')); d.rectangle((x,18,x+3,23), fill=C('#ffd070')); d.rectangle((x+1,19,x+2,21), fill=(255,255,255,255))
-    d.line([(21,27),(25,32)], fill=C('#5a1f24'), width=1); d.line([(12,10),(10,16),(13,20)], fill=C('#5c3e44')); d.line([(28,12),(26,16)], fill=C('#5c3e44')); d.line((17,28,21,28), fill=C('#3a2430')); return I
-def f_tabua():
-    I, d, C = bgp('#2e262e'); d.polygon([(6,38),(6,9),(10,4),(30,4),(34,9),(34,38)], fill=C('#5a4a4e')); d.polygon([(8,38),(8,10),(11,6),(29,6),(32,10),(32,38)], fill=C('#86747a')); d.line([(8,10),(11,6),(29,6)], fill=C('#c8b6b4')); r = np.random.default_rng(4)
-    for y in range(11, 36, 5):
-        x = 11
-        while x < 28: w = int(r.integers(2, 6)); d.line((x,y,min(29,x+w),y), fill=C('#f0d8a0')); r.random() < .5 and d.line((x,y,x,y+2), fill=C('#f0d8a0')); x += w+2
-    d.line([(24,6),(22,13),(25,19)], fill=C('#4a3a40')); return I
-for n in ('boaz','noa','icabode','sem','tirza','ofer','judite','abner','jubal','lia','zimri','hadassa','nata','tabua'): globals()['f_'+n]().save(f'{OUT}/face_{n}.png')
-# a porta de Boaz, que fica aberta com Natã (sala 5-6)
-im = cv(14, 20); st(im, DOOR, 1, 2, DO); sheet('boaz_porta', [outline(im)])
+for n in ('boaz','noa','icabode','sem','lia'): globals()['f_'+n]().save(f'{OUT}/face_{n}.png')

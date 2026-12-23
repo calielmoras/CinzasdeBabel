@@ -1,0 +1,143 @@
+# Provas automáticas, só com: -- --autotest=DIR. Não entram no jogo de quem joga.
+#   (nada)            atravessa a torre pelas portas com as rotas do robô · --rooms=1-1..3-4 trecho · --volta desce em vez de subir
+#   --ver=1-1,2-3     fotografa cada sala inteira · --flow --part=N menus, conversas, cenas · --fuzz=N comandos ao acaso
+extends Node
+
+var g
+var dir := ""
+var args := {}
+const ACTS := ["left", "right", "up", "down", "jump", "dash", "grab", "use"]
+
+func _init(game) -> void:
+	g = game
+	for a in OS.get_cmdline_user_args(): var k := a.trim_prefix("--").split("=", true, 1); args[k[0]] = k[1] if k.size() > 1 else ""
+	dir = args.autotest
+
+func _ready() -> void:
+	g.testing = true; await wait(20); seed(5)
+	if args.has("ver"): await ver()
+	elif args.has("flow"): await load("res://scripts/teste_fluxo.gd").new(self).run()
+	elif args.has("fuzz"): await fuzz()
+	elif args.has("cena"): await cena()
+	else: await torre()
+	get_tree().quit()
+
+func wait(n: int) -> void: for i in n: await get_tree().physics_frame
+
+func shot(name: String) -> void:
+	g.hold = true; RenderingServer.render_loop_enabled = true    # nos testes só se desenha na hora da foto
+	for k in 2: await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(dir + "/" + name + ".png")
+	RenderingServer.render_loop_enabled = false
+	await get_tree().physics_frame
+	g.hold = false
+
+# f: [x, y, pular, impulso, agarrar, usar]
+func press(f: Array) -> void:
+	for a in ACTS: Input.action_release(a)
+	if f[0] < 0: Input.action_press("left")
+	if f[0] > 0: Input.action_press("right")
+	if f[1] < 0: Input.action_press("up")
+	if f[1] > 0: Input.action_press("down")
+	for k in 4: if f.size() > k + 2 and f[k + 2] == 1: Input.action_press(ACTS[k + 4])
+func free_keys() -> void: press([0, 0, 0, 0, 0, 0])
+
+func rooms_arg(key: String) -> Array:
+	var v: String = args.get(key, ""); var all: Array = g.ROOMS.map(func(q): return q.def.id)
+	if v == "": return all
+	if v.contains(".."): return all.slice(all.find(v.split("..")[0]), all.find(v.split("..")[1]) + 1)
+	return Array(v.split(","))
+
+# tudo o que a história já teria dado a quem está nesta sala
+func story_until(i: int) -> void:
+	g.top = maxi(g.top, i); var n: int = g._floor_n(i)
+	for k in [["boaz2", 2], ["nata5", 6], ["fica", 6], ["boaz7", 7]]: if n > k[1] or (n == k[1] and k[1] in [6]): g.talked[k[0]] = true
+	g.has_dash = n > 3 or (n == 3 and not g.ROOMS[i].def.id == "3-1")
+
+# fotografa a sala inteira, em pedaços de uma tela
+func ver() -> void:
+	g.no_talk = true; g.muted = true; g.music.stop()
+	for id in rooms_arg("ver"):
+		var i: int = g.room_index(id); if i < 0: print("sala desconhecida ", id); continue
+		story_until(i); g.talked["boaz2"] = true; g.mem = {}; g.enter_room(i, 0, false); g.fade = 0; g.fade_dir = 0; await wait(int(args.get("quadros", "20")))
+		if args.has("resolvida"): Phys.solve(g.room); g.mural_t = 60
+		var nx := ceili(g.room.w / 40.0); var ny := ceili(g.room.h / 23.0)
+		for y in ny: for x in nx:
+			g.cam = Vector2(minf(x * 320.0, g.room.w * 8 - 320), minf(y * 184.0, g.room.h * 8 - 184)); g.hud_l.visible = false; g.hud_r.visible = false; g.hint_t = 0; g.hint_panel.modulate.a = 0
+			await shot("ver_%s_%d_%d" % [id, x, y])
+	print("VER OK")
+
+# as rotas do robô: {sala: {i: ida, v: volta, r: retomada}}, cada passo [x, y, pular, impulso, agarrar, usar, quadros]
+func routes() -> Dictionary:
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(args.get("sols", "res://tools") + "/solutions.json")); return d
+func unroll(q) -> Array:
+	var o := []
+	if q != null: for s in q: for k in int(s[6]): o.append(s)
+	return o
+
+func torre() -> void:
+	var sols := routes(); var L := rooms_arg("rooms").filter(func(id): return g.room_index(id) >= 0 and not g.ROOMS[g.room_index(id)].def.get("sec", 0)); var back := args.has("volta"); if back: L.reverse()
+	var bs = JSON.parse_string(FileAccess.get_file_as_string(args.get("sols", "res://tools") + "/boss_solution.json")); g.bot_seed = int(bs.seed)
+	g.no_talk = true; g.muted = true; g.music.stop(); var shots: int = int(args.get("fotos", "1")); var slides := 0; var t0 := 0
+	var i0: int = g.room_index(L[0]); story_until(i0); if back: for id in L: g.mem[id] = {"s": true, "pg": null}; if back: g.talked["boss"] = true
+	g.enter_room(i0, 1 if back and g.ROOMS[i0].def.doors.size() > 1 else 0, false)
+	for n in L.size():
+		var id: String = L[n]; var i: int = g.room_index(id); var guard := 0
+		while guard < 400 and (g.idx != i or g.state != "play" or g.fade_dir == 1):
+			guard += 1; await get_tree().physics_frame; if g.state == "slide": slides += 1
+		if g.idx != i: print("TRAVOU antes de ", id, " em ", g.ROOMS[g.idx].def.id, " estado=", g.state, " p=", g.p.x, ",", g.p.y, " morto=", g.p.dead); return
+		if g.room.final: break
+		story_until(i); g.freeze = 0; g.room.has_boaz = g.with_boaz(); var bossy: bool = g.room.boss
+		g._new_dag(); if g.boaz.on != g.room.has_boaz: g.boaz.setup(g.room.has_boaz, g.room, g.p)
+		if not back: Phys.reset_room(g.room)
+		var seq: Array = unroll(sols.get(id, {}).get("v" if back else "i")) if not bossy else (bs.inputs if not back else []); var k := 0
+		if bossy and back: g.cross_to(0) if g.has_method("cross_to") else null
+		for f in seq:
+			press(f if not bossy else [f[0], f[1], f[2], f[3], f[4], 0]); k += 1; await get_tree().physics_frame
+			if shots and ((not bossy and k == seq.size() / 2) or (bossy and k % 130 == 0)): await shot("%s_%04d" % [id, k])
+			if g.idx != i or g.fade_dir == 1 or g.state == "slide": break
+		free_keys()
+		if bossy and not back:
+			print("chefe: modo=", g.boss.mode, " quedas=", g.deaths); await wait(170); guard = 0
+			while g.idx == i and guard < 900: guard += 1; press([signi(int(160 - g.p.x - 3)), 0, 0, 0, 0, 0]); await get_tree().physics_frame
+			free_keys()
+		print("sala ", id, " quadros ", seq.size(), " quedas ", g.deaths, " palavras ", g.words.size())
+	await wait(40); await shot("fim"); print("FINAL em ", g.ROOMS[g.idx].def.id, " quedas=", g.deaths, " palavras=", g.words.size(), " quadros deslizando=", slides)
+
+# --cena=sala;porta;fala(0/1);[x,y,j,d,g,u,n],...;foto a cada n quadros
+func cena() -> void:
+	var a: PackedStringArray = args.cena.split(";"); var i: int = g.room_index(a[0]); story_until(i); g.muted = true; g.music.stop(); g.no_talk = a[2] == "0"
+	g.enter_room(i, int(a[1]), false); await wait(12); g.freeze = 0; var k := 0; var every := int(a[4])
+	for f in unroll(JSON.parse_string("[" + a[3] + "]")):
+		press(f); await get_tree().physics_frame; k += 1
+		if k % every == 0: await shot("cena_%s_%04d" % [a[0], k])
+	free_keys(); print("CENA OK sala=", g.ROOMS[g.idx].def.id, " p=", g.p.x, ",", g.p.y, " estado=", g.state)
+
+# aperta comandos ao acaso em cada sala, com Boaz junto, e confere que nada sai do lugar nem trava
+func fuzz() -> void:
+	var R := RandomNumberGenerator.new(); R.seed = int(args.fuzz); var bad := 0; var modes := {}; var worst := 0; g.no_talk = false; g.muted = true; g.music.stop()
+	for id in rooms_arg("rooms"):
+		var i: int = g.room_index(id); story_until(i); g.enter_room(i, R.randi() % g.ROOMS[i].def.doors.size(), false); var f := [0, 0, 0, 0, 0, 0]
+		for n in 560:
+			if n % 9 == 0: f = [[-1, 0, 1, 1][R.randi() % 4], R.randi_range(-1, 1), int(R.randf() < 0.5), int(R.randf() < 0.3), int(R.randf() < 0.35), int(R.randf() < 0.12)]
+			press(f); await get_tree().physics_frame; modes[g.state] = true
+			if R.randf() < 0.012: g.act(["back", "start", "ok", "up", "down", "left", "right"][R.randi() % 7])
+			if g.state in ["dialog", "pause", "list", "ctrl", "diary"] and R.randf() < 0.2:
+				var a: String = ["ok", "back", "up", "down", "left", "right"][R.randi() % 6]
+				if g.state == "pause" and a == "ok" and g.menu_buttons("pause")[g.sel.pause].get_meta("a") == "quit": a = "down"
+				if g.state == "list" and g.lst.rows[g.lst.i][0] == "fs": a = "down"
+				if g.capture != null: g.capture = null; g.ctrl_draw()
+				g.act(a)
+			worst = maxi(worst, g.parts.size())
+			if g.state == "title" or g.room == null: break
+			if g.state == "cine": g.cine.t = g.cine.end - 1
+			if g.p.x < -14 or g.p.x > g.room.w * 8 + 14 or g.p.y < -40 or g.p.y > g.room.h * 8 + 60 or is_nan(g.p.x): bad += 1; print("FORA em ", g.ROOMS[g.idx].def.id, " ", g.p.x, ",", g.p.y, " ", g.state)
+			if g.state == "play" and not g.p.dead and Phys.solid_rect(g.room, g.p.x, g.p.y, g.p.w, g.p.h): bad += 1; print("DENTRO DA PAREDE em ", g.ROOMS[g.idx].def.id, " ", g.p.x, ",", g.p.y)
+			if g.boaz.on and (is_nan(g.boaz.x) or absf(g.boaz.x - g.p.x) > 1200): bad += 1; print("BOAZ PERDIDO em ", id, " ", g.boaz.x, ",", g.boaz.y)
+			if bad > 5: break
+		free_keys(); var w := 0                               # solta tudo: o jogo precisa voltar sozinho a responder
+		while g.state != "play" and g.state != "title" and w < 400: w += 1; g.act("ok" if g.state in ["dialog", "cine", "end", "credits"] else "back"); await wait(2)
+		if w >= 400: bad += 1; print("PRESO em ", id, " estado=", g.state)
+		for q in ["pause", "list", "ctrl", "diary", "title", "end", "credits"]: g.show_scr(q, false)
+		g.list_back = []; g._default_binds(); g._apply_binds()
+	print("ACASO problemas=", bad, " estados=", modes.keys(), " partículas máx=", worst)

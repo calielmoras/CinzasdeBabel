@@ -92,6 +92,8 @@ function loadProg(room, v) {
   setMovers(room);
 }
 // sala resolvida: tudo o que barrava o caminho fica aberto para sempre
+// vento ligado a um grupo: sopra com peso (inv: sopra sem peso, e se cala quando a sala está resolvida)
+function windOn(room, w) { return w.g === undefined || (room.solved ? !w.inv : room.grp[w.g] !== !!w.inv); }
 function solve(room) { room.solved = true; room.open = true; room.locks.forEach(d => d.open = true); room.gates.forEach(q => q.solid = q.s); }
 
 function resetRoomState(room) {
@@ -391,7 +393,7 @@ function step(room, p, inp, ev) {
   if (p.dashT <= 0 && !p.climbing) {
     const cx = p.x + 3, cy = p.y + 6;
     for (const w of room.winds) {
-      if (w.g !== undefined && !room.solved && room.grp[w.g] === !!w.inv) continue;
+      if (!windOn(room, w)) continue;
       if (cx < w.x * T || cx >= (w.x + w.w) * T || cy < w.y * T || cy >= (w.y + w.h) * T) continue;
       if (w.up) { if (p.vy > K.UP_MAX) p.vy = Math.max(K.UP_MAX, p.vy - K.UP_ACC); }
       else if (!sheltered(room, p, w)) push += w.fx;

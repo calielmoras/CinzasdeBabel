@@ -1,4 +1,4 @@
-// Gera os efeitos e as músicas em WAV (síntese offline), espelhando o synth da versão web.
+// Gera os efeitos sonoros em WAV, por síntese. Uso: node tools/gen_audio.js [nomes...]. A música vem de tools/musica.
 const fs = require('fs'), path = require('path');
 const SR = 32000, OUT = path.join(__dirname, '..', 'audio');
 fs.mkdirSync(OUT, { recursive: true });
@@ -13,6 +13,7 @@ function writeWav(name, buf) {
   for (let i = 0; i < n; i++) b.writeInt16LE(Math.round(Math.max(-1, Math.min(1, buf[i] * g)) * 32767), 44 + i * 2);
   fs.writeFileSync(path.join(OUT, name + '.wav'), b);
 }
+let seed = 1; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;      // ruído sempre igual
 const osc = (type, ph) => {
   const p = ph - Math.floor(ph);
   if (type === 'sine') return Math.sin(p * 2 * Math.PI);
@@ -37,7 +38,7 @@ function noise(buf, t0, dur, vol, freq, q) {
   const b0 = al / a0, b2 = -al / a0, a1 = -2 * Math.cos(w) / a0, a2 = (1 - al) / a0;
   let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
   for (let i = 0; i < n; i++) {
-    const x = Math.random() * 2 - 1, y = b0 * x + b2 * x2 - a1 * y1 - a2 * y2; x2 = x1; x1 = x; y2 = y1; y1 = y;
+    const x = rnd() * 2 - 1, y = b0 * x + b2 * x2 - a1 * y1 - a2 * y2; x2 = x1; x1 = x; y2 = y1; y1 = y;
     buf[s0 + i] += y * vol * Math.pow(0.0001 / vol, i / n) * 2;
   }
 }
@@ -75,55 +76,18 @@ const SFX = {
   plate: b => { noise(b, 0, 0.08, 0.6, 500); tone(b, 0.03, 392, 0.2, 'square', 0.2, 784); },
   tick: b => tone(b, 0, 1200, 0.03, 'square', 0.14),
   wrong: b => { tone(b, 0, 196, 0.4, 'sawtooth', 0.3, 98); tone(b, 0, 208, 0.4, 'sawtooth', 0.3, 104); },
-  tired: b => tone(b, 0, 200, 0.2, 'triangle', 0.25, 150)
+  tired: b => tone(b, 0, 200, 0.2, 'triangle', 0.25, 150),
+  // peças da versão 5
+  push: b => { noise(b, 0, 0.26, 0.5, 210, 1.4); noise(b, 0.05, 0.16, 0.22, 620, 1.2); },
+  thud: b => { noise(b, 0, 0.22, 1.1, 140, 0.9); tone(b, 0, 96, 0.22, 'sine', 0.6, 44); noise(b, 0, 0.05, 0.4, 1500); },
+  press: b => { noise(b, 0, 0.05, 0.6, 700); tone(b, 0.01, 262, 0.16, 'triangle', 0.35, 330); tone(b, 0.06, 524, 0.2, 'sine', 0.16); },
+  bars: b => { for (let i = 0; i < 5; i++) noise(b, i * 0.045, 0.07, 0.55, 1900 - i * 160, 3); tone(b, 0, 150, 0.3, 'square', 0.16, 90); noise(b, 0.22, 0.14, 0.8, 200, 1); },
+  mirror: b => { tone(b, 0, 1480, 0.28, 'sine', 0.22, 1865); tone(b, 0.03, 2217, 0.3, 'sine', 0.12); noise(b, 0, 0.05, 0.3, 3200); },
+  eye: b => { [659, 988, 1319].forEach((f, i) => tone(b, i * 0.05, f, 0.5, 'sine', 0.24)); tone(b, 0, 330, 0.35, 'triangle', 0.18); },
+  torch: b => { noise(b, 0, 0.34, 0.7, 900, 0.6); noise(b, 0.04, 0.3, 0.4, 2600, 0.8); tone(b, 0, 220, 0.25, 'triangle', 0.18, 440); },
+  hold: b => { noise(b, 0, 0.1, 0.8, 260, 1.2); tone(b, 0, 130, 0.18, 'square', 0.22, 92); tone(b, 0.07, 196, 0.22, 'triangle', 0.24); },
+  gain: b => { [262, 392, 523, 784, 1047, 1319, 1568].forEach((f, i) => { tone(b, i * 0.09, f, 0.9, 'triangle', 0.22); tone(b, i * 0.09, f * 1.003, 0.9, 'sine', 0.16); }); noise(b, 0, 0.9, 0.35, 1600, 0.5); },
+  mural: b => { [196, 294, 392, 587].forEach((f, i) => { tone(b, i * 0.16, f, 1.7 - i * 0.16, 'sine', 0.22, 0, 0.25); tone(b, i * 0.16, f * 1.004, 1.7 - i * 0.16, 'triangle', 0.1, 0, 0.3); }); [1175, 1568, 1760].forEach((f, i) => tone(b, 0.7 + i * 0.14, f, 0.9, 'sine', 0.09)); }
 };
-for (const k in SFX) { const b = sfxBuf(0.9); SFX[k](b); let e = b.length; while (e > 100 && Math.abs(b[e - 1]) < 1e-4) e--; writeWav('sfx_' + k, b.slice(0, e + 50)); }
-
-// ---------- música ----------
-const SC = { minor: [0, 2, 3, 5, 7, 8, 10], dorian: [0, 2, 3, 5, 7, 9, 10], phryg: [0, 1, 3, 5, 7, 8, 10], major: [0, 2, 4, 7, 9], lydian: [0, 2, 4, 6, 7, 9, 11] };
-const THEMES = {
-  title: { root: 110, sc: 'minor', bpm: 70, lead: 'sine', dens: 0.25 }, sand: { root: 110, sc: 'dorian', bpm: 92, lead: 'triangle', dens: 0.45 },
-  kiln: { root: 98, sc: 'phryg', bpm: 100, lead: 'square', dens: 0.4 }, aqua: { root: 123.5, sc: 'dorian', bpm: 96, lead: 'triangle', dens: 0.5 },
-  wood: { root: 110, sc: 'minor', bpm: 104, lead: 'triangle', dens: 0.5 }, city: { root: 92.5, sc: 'phryg', bpm: 88, lead: 'square', dens: 0.35 },
-  split: { root: 103.8, sc: 'minor', bpm: 110, lead: 'sawtooth', dens: 0.45 }, market: { root: 116.5, sc: 'phryg', bpm: 112, lead: 'triangle', dens: 0.55 },
-  garden: { root: 130.8, sc: 'lydian', bpm: 96, lead: 'sine', dens: 0.5 }, dark: { root: 82.4, sc: 'minor', bpm: 66, lead: 'sine', dens: 0.2 },
-  summit: { root: 130.8, sc: 'major', bpm: 84, lead: 'triangle', dens: 0.45 }, ending: { root: 130.8, sc: 'lydian', bpm: 60, lead: 'sine', dens: 0.3 }
-};
-Object.assign(THEMES, { boss: { root: 87.3, sc: 'phryg', bpm: 138, lead: 'square', dens: 0.6, drums: 2 }, heart: { root: 146.8, sc: 'major', bpm: 58, lead: 'sine', dens: 0.3 } });
-const DR = { sand: 1, kiln: 1, aqua: 1, wood: 1, city: 1, split: 2, market: 2, garden: 1 };
-const PROGS = { minor: [0, 5, 2, 6, 0, 5, 3, 4], dorian: [0, 3, 0, 6, 0, 3, 5, 4], phryg: [0, 1, 0, 6, 0, 1, 3, 1], major: [0, 3, 1, 4, 0, 2, 3, 4], lydian: [0, 1, 0, 4, 5, 1, 3, 4] };
-// piano elétrico / kalimba: harmônicos com quedas diferentes
-function pluck(buf, t0, f, dur, vol, br) { [[1, 1, 1], [2, .45 * br, .6], [3, .22 * br, .4], [4.02, .16 * br, .25], [6.8, .08 * br, .08]].forEach(([m, v, d]) => f * m < SR / 2.2 && tone(buf, t0, f * m, dur * d, 'sine', vol * v, 0, 0.004)); }
-function pad(buf, t0, f, dur, vol) { for (const d of [-.35, 0, .4]) { const s0 = Math.floor(t0 * SR), n = Math.floor(dur * 1.25 * SR); let p = d, lp = 0; for (let i = 0; i < n && s0 + i < buf.length; i++) { p += (f + d) / SR; const x = i / n, e = Math.min(1, x * 4) * Math.min(1, (1 - x) * 4); lp += (osc('sawtooth', p) - lp) * .09; buf[s0 + i] += lp * e * vol; } } }
-for (const name in THEMES) {
-  const th = THEMES[name], sp = 60 / th.bpm / 4, bars = 16, L = bars * 16 * sp, dr = th.drums || DR[name] || 0, prog = PROGS[th.sc];
-  const buf = new Float32Array(Math.ceil((L + 5) * SR)), dry = new Float32Array(buf.length);
-  let seed = name.length * 977 + name.charCodeAt(0) * 131 + 3; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const S = SC[th.sc], note = (deg, oct) => { const n = S.length, o = Math.floor(deg / n), i = ((deg % n) + n) % n; return th.root * Math.pow(2, (S[i] + 12 * (o + oct)) / 12); };
-  // motivo de 2 compassos, repetido e variado (A A' B A)
-  const motif = () => { const m = []; let d = 7 + Math.floor(rnd() * 3); for (let k = 0; k < 32; k += 2) if (rnd() < th.dens * (k % 8 === 0 ? 1.7 : k % 4 === 0 ? 1.1 : .7)) { d += Math.floor(rnd() * 5) - 2; d = Math.max(5, Math.min(13, d)); m.push([k, d, rnd() < .4 ? 6 : 3]); } return m; };
-  const A = motif(), Bm = motif(), arp = [0, 2, 4, 7, 4, 2, 4, 2];
-  for (let bar = 0; bar < bars; bar++) {
-    const t = bar * 16 * sp, ch = prog[Math.floor(bar / 2) % 8 === 7 && bar % 2 ? 4 : bar % 8], sec = Math.floor(bar / 4);
-    [0, 2, 4].forEach(d => pad(buf, t, note(ch + d, 1), sp * 16, .085));
-    const bass = name === 'boss' ? [0, 2, 3, 6, 8, 10, 11, 14] : dr ? [0, 6, 8, 14] : [0, 8];
-    bass.forEach((s, k) => { tone(dry, t + s * sp, note(ch + (k % 4 === 3 ? 4 : 0), 0) , sp * (dr ? 3 : 7), 'triangle', .2, 0, .01); tone(dry, t + s * sp, note(ch, 0), sp * 2, 'square', dr > 1 ? .05 : .02, 0, .01); });
-    if (sec > 0 || !dr) for (let s = 0; s < 16; s += dr ? 2 : 4) pluck(buf, t + s * sp, note(ch + arp[(s / 2 + bar) % 8], 2), sp * 5, .045, .6);
-    const src = sec === 2 ? Bm : A;
-    for (const [k, d, l] of src) if (Math.floor(k / 16) === bar % 2) { const q = d + (sec === 1 && k > 24 ? 2 : 0) + (sec === 2 ? 1 : 0), f = note(q, 1); pluck(buf, t + (k % 16) * sp, f, sp * l * 2.2, .15, 1); if (th.lead !== 'sine') tone(buf, t + (k % 16) * sp, f, sp * l, th.lead, .028, 0, .02); }
-    if (dr) for (let s = 0; s < 16; s++) {
-      if (dr > 1 ? s % 4 === 0 : s === 0 || s === 10) tone(dry, t + s * sp, 130, .16, 'sine', .42, 42);
-      if (s === 4 || s === 12) noise(dry, t + s * sp, .13, dr > 1 ? .3 : .17, dr > 1 ? 1300 : 700, .8);
-      if (s % 2 === 0 || (dr > 1 && rnd() < .3)) noise(dry, t + s * sp, .035, s % 4 === 2 ? .15 : .08, 6500, .9);
-      if (name === 'boss' && bar % 4 === 3 && s > 11) noise(dry, t + s * sp, .16, .5, 240, 1);
-    }
-  }
-  const out = Float32Array.from(buf);                       // eco + reverberação curta
-  for (const [ds, fb] of [[sp * 3, .36], [.113, .22], [.071, .2]]) { const D = Math.floor(ds * SR); let lp = 0; for (let i = D; i < out.length; i++) { lp += (out[i - D] - lp) * .45; out[i] += lp * fb; } }
-  for (let i = 0; i < out.length; i++) out[i] = (out[i] + dry[i]) * .9;
-  const n = Math.floor(L * SR), loop = out.slice(0, n);
-  for (let i = n; i < out.length; i++) loop[i - n] += out[i];
-  let pk = 0; for (const v of loop) pk = Math.max(pk, Math.abs(v)); const g = .8 / pk; for (let i = 0; i < n; i++) loop[i] *= g;
-  writeWav('music_' + name, loop);
-}
-console.log('ok', fs.readdirSync(OUT).filter(f => f.endsWith('.wav')).length, 'arquivos');
+const only = process.argv.slice(2);
+for (const k in SFX) { if (only.length && !only.includes(k)) continue; seed = k.length * 977 + k.charCodeAt(0) * 131 + 3; const b = sfxBuf(2); SFX[k](b); let e = b.length; while (e > 100 && Math.abs(b[e - 1]) < 1e-4) e--; writeWav('sfx_' + k, b.slice(0, e + 50)); }

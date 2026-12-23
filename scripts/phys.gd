@@ -637,8 +637,7 @@ static func step(r: Room, p: Player, inp: Dictionary, ev: Array) -> void:
 		var cx := p.x + 3
 		var cy := p.y + 6
 		for q in r.winds:
-			if q.has("g") and not r.solved and r.grp[int(q.g)] == (int(q.get("inv", 0)) == 1): continue
-			if cx < q.x * T or cx >= (q.x + q.w) * T or cy < q.y * T or cy >= (q.y + q.h) * T: continue
+			if not wind_on(r, q) or cx < q.x * T or cx >= (q.x + q.w) * T or cy < q.y * T or cy >= (q.y + q.h) * T: continue
 			if q.get("up", 0):
 				if p.vy > UP_MAX: p.vy = maxf(UP_MAX, p.vy - UP_ACC)
 			elif not sheltered(r, p, q): push += q.fx
@@ -660,6 +659,12 @@ static func step(r: Room, p: Player, inp: Dictionary, ev: Array) -> void:
 			var d = r.doors[i]
 			if d.s == s and k >= d.a - 1 and k <= d.b + 1 and p.door < 0: p.exited = true; p.door = i
 		if not p.exited and s == "D" and p.y > r.h * T + 4: p.dead = true; ev.append("die")
+
+# vento ligado a um grupo: sopra com peso (inv: sopra sem peso, e se cala quando a sala está resolvida)
+static func wind_on(r: Room, q: Dictionary) -> bool:
+	if not q.has("g"): return true
+	var inv: bool = int(q.get("inv", 0)) == 1
+	return not inv if r.solved else r.grp[int(q.g)] != inv
 
 # Boaz parado com a porta às costas faz abrigo: 6 blocos atrás dele o vento deitado não empurra
 static func sheltered(r: Room, p: Player, q: Dictionary) -> bool:
