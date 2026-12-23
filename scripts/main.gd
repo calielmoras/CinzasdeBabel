@@ -1707,11 +1707,11 @@ func _draw_puzzle() -> void:
 	for q in room.plates: spr("placa", 1 if q.t > 0 or room.tz > 0 else 0, 16, q.x - 2, q.y - 5)
 	var cl = ROOMS[idx].def.get("clue")
 	if cl != null and room.order != null:                  # mural com a ordem dos selos
-		var n = room.order.size(); var x = cl[0] * T; var y = cl[1] * T
+		var n = room.order.size(); var x = cl[0] * T; var y = cl[1] * T; var rev = int(ROOMS[idx].def.get("rev", 0)) == 1      # cartaz de Noa: de trás para a frente
 		_rect(world, x - 5, y - 5, n * 17 + 8, 24, Color("#1a0f1e")); _rect(world, x - 4, y - 4, n * 17 + 6, 22, Color("#8a5434")); _rect(world, x - 4, y - 4, n * 17 + 6, 1, Color("#e0a868")); _rect(world, x - 2, y - 2, n * 17 + 2, 18, Color("#4a2a30"))
 		for i in n:
-			var on = room.prog > i or room.open
-			spr("glifos", int(room.order[i]), 12, x + 1 + i * 17, y + 1, false, Color("#ffe08a") if on else Color("#d8b898"))
+			var k = n - 1 - i if rev else i; var on = room.prog > k or room.open
+			spr("glifos", int(room.order[k]), 12, x + 1 + i * 17, y + 1, false, Color("#ffe08a") if on else Color("#d8b898"))
 			if i < n - 1: _rect(world, x + 14 + i * 17, y + 7, 2, 1, Color("#e0a868"))
 	if room.tz > 0:                                        # tempo que falta para a grade fechar
 		var k = room.tz / float(room.tzmax); _rect(world, p.x - 6, p.y - 9, 18, 3, Color("#1a0f1e")); _rect(world, p.x - 5, p.y - 8, 16 * k, 1, Color("#ffd860") if k > 0.3 else Color("#ff6a4a"))

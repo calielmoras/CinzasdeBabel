@@ -47,7 +47,8 @@ path.forEach((r, i) => {
   const s = OPP[SIDE[prev.exit]], o = opening(prev, SIDE[prev.exit]); if (!o) { problems.push(prev.id + ': sem saída'); return; }
   if (s === 'L' || s === 'R') {
     const n = Math.min(o[1] - o[0] + 1, py - 1); if (!r.safe) carve(r, s === 'L' ? 0 : r.map[0].length - 2, py - n + 1, 2, n);
-    r.doors[0] = { s, a: r.safe ? 0 : py - n + 1, b: py, p: [px, py] };
+    const W = r.map[0].length, far = s === 'L' ? px > 4 : px < W - 5, by = [...Array(W).keys()].map(k => s === 'L' ? k + 1 : W - 2 - k).find(x => stand(r, x, py));
+    r.doors[0] = { s, a: r.safe ? 0 : py - n + 1, b: py, p: [far && by !== undefined && !r.boss ? by : px, py] };     // quem entra aparece junto da porta
   } else {
     const W = r.holew || 3, hx = r.hole === undefined ? (px < r.map[0].length / 2 ? 2 : r.map[0].length - 2 - W) : r.hole; carve(r, hx, py + 1, W, r.map.length - py - 1);
     const side = px < r.map[0].length / 2, near = [2, 1, 3, 4, 5, 6].map(k => side ? hx + W - 1 + k : hx - k).find(x => stand(r, x, py)); if (near === undefined) problems.push(r.id + ': sem chão ao lado do vão');
