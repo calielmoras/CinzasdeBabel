@@ -7,10 +7,13 @@ for (let n = 0; n <= 10; n++) {
   const main = f.ordem.split(' ').map(find), side = f.rooms.filter(r => r.sec); f.rooms = main.concat(side); delete f.ordem;
   for (const r of f.rooms) {
     dropLamps(r);
-    const g = r.map.map(l => (LAMPS[r.id] ? l.replace(/L/g, r.dark ? 'o' : '.') : l).split('')); for (const [x, y] of LAMPS[r.id] || []) g[y][x] = 'L'; r.map = g.map(l => l.join(''));
+    // o L desenhado no mapa é só rascunho: as lâmpadas de verdade saem de lamps.json (tools/lampadas.js)
+    const g = r.map.map(l => l.replace(/L/g, r.dark ? 'o' : '.').split(''));
+    for (const [x, y] of LAMPS[r.id] || []) g[y][x] = 'L';
+    r.map = g.map(l => l.join(''));
     if (f.dash === 0 && r.dash === undefined) r.dash = 0;
     if (f.boaz && r.boaz === undefined && !r.boss && !r.final) r.boaz = 1; if (r.boaz === 0) delete r.boaz;
-    if (f.flip && r.flip !== 0) flip(r); delete r.flip; BY[r.id] = r;
+    if (f.flip && r.flip !== 0) flip(r); else if (f.flip) r.flip0 = 0; delete r.flip; BY[r.id] = r;
   }
   FLOORS.push(f);
 }

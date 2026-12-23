@@ -1,0 +1,224 @@
+# Prova do que não é sala: abertura, menus, controles, gravação, conversas, portas, segredos, chefe e final. Só com -- --autotest=DIR --flow --part=N
+extends RefCounted
+
+var m                        # teste.gd
+var g                        # main.gd
+var fails := 0
+
+func _init(t) -> void: m = t; g = t.g
+
+func ok(what: String, cond: bool) -> void:
+	print("  ok     " if cond else "  FALHOU ", what)
+	if not cond: fails += 1
+func wait(n: int) -> void: await m.wait(n)
+func shot(n: String) -> void: await m.shot(n)
+func key(k: int, down: bool) -> void: var e := InputEventKey.new(); e.physical_keycode = k; e.pressed = down; Input.parse_input_event(e)
+func joy(b: int, down: bool) -> void: var e := InputEventJoypadButton.new(); e.button_index = b; e.pressed = down; Input.parse_input_event(e)
+func mot(a: int, v: float) -> void: var e := InputEventJoypadMotion.new(); e.axis = a; e.axis_value = v; Input.parse_input_event(e)
+func tap(k: int) -> void: key(k, true); await wait(2); key(k, false); await wait(3)
+func jtap(b: int) -> void: joy(b, true); await wait(2); joy(b, false); await wait(3)
+func here() -> String: return g.ROOMS[g.idx].def.id if g.room != null else "-"
+func go(id: String, door := 0) -> void: g.enter_room(g.room_index(id), door, false); g.fade = 0.0; g.fade_dir = 0; await wait(6); g.freeze = 0
+# põe Dag em pé na coluna x, no chão da linha y
+func put(x: float, y: float) -> void: g.p.x = x * 8.0 + 1.0; g.p.y = (y + 1) * 8.0 - 11.0; g.p.vx = 0.0; g.p.vy = 0.0; await wait(3)
+func until(f: Callable, n: int) -> bool:
+	var k := 0
+	while not f.call() and k < n: k += 1; await m.get_tree().physics_frame
+	return f.call()
+# anda até a condição valer, pulando quando emperra
+func walk(dx: int, f: Callable, n: int) -> bool:
+	var k := 0; var still := 0; var lx: float = g.p.x
+	while not f.call() and k < n and g.p != null:
+		k += 1; still = still + 1 if absf(g.p.x - lx) < 0.5 else 0; lx = g.p.x
+		m.press([dx, 0, 1 if still > 4 and k % 24 < 14 else 0, 0, 0, 0]); await m.get_tree().physics_frame
+	m.free_keys(); return f.call()
+# conversa inteira; devolve quantos passos levou
+func talk(pick := 0) -> int:
+	var k := 0
+	while g.state == "dialog" and k < 160:
+		k += 1
+		if g.dlg.has("ch_i"): g.dlg.ch_i = pick % g.dlg.opts.size(); g.choice_draw()
+		await wait(1)
+		if g.dlg_txt.get_line_count() > 3: ok("texto cabe na caixa: %s: %s" % [g.dlg.id, g.dlg_txt.text], false)
+		g.act("ok"); g.ok_hold = 0; await wait(1)
+	return k
+func wipe() -> void: for f in [g.SAVE_PATH, g.SAVE_PATH + ".bak", g.SETTINGS_PATH]: if FileAccess.file_exists(f): DirAccess.remove_absolute(ProjectSettings.globalize_path(f))
+func fresh() -> void: g.talked = {}; g.mem = {}; g.seen = {}; g.murals = {}; g.words = {}; g.picks = {}; g.top = 0; g.has_dash = false; g.done = false; g.deaths = 0
+
+func run() -> void:
+	g.no_talk = false; g.muted = true; wipe(); var part := int(m.args.get("part", "0"))
+	var P := {1: abertura, 2: menus, 3: gravacao, 4: conversas, 5: portas, 6: segredos, 7: final}
+	for k in P: if part in [0, k]: await P[k].call()
+	print("FLUXO parte ", part, " falhas=", fails)
+
+# ---------- da queda ao portão ----------
+func abertura() -> void:
+	print("ABERTURA"); g.to_title(); await wait(10); ok("sem jornada salva, o menu começa em Nova jornada", g.menu_buttons("title")[0].get_meta("a") == "new"); await shot("a_titulo")
+	await tap(KEY_ENTER); ok("cena da queda começou", g.state == "cine" and g.cine.kind == "fall")
+	await until(func(): return g.state != "cine", 600); ok("a queda dura 480 quadros (8 s)", Cine.FALL == 480 and g.state == "wake"); await shot("a_impacto")
+	await until(func(): return g.wake_t >= 180, 300); await shot("a_acorda"); await until(func(): return g.state == "dialog", 300); await wait(40); await shot("a_dialogo"); ok("acorda conversando", g.state == "dialog" and g.dlg.id == "acordar")
+	# A passa a fala, B não faz nada; segurar A pula a conversa inteira
+	var i0: int = g.dlg.i; await jtap(JOY_BUTTON_B); await jtap(JOY_BUTTON_B); ok("B não passa a fala", g.dlg.i == i0)
+	await jtap(JOY_BUTTON_A); await jtap(JOY_BUTTON_A); ok("A passa a fala", g.dlg.i > i0); joy(JOY_BUTTON_A, true); await wait(20); await shot("a_segurando"); await wait(26); joy(JOY_BUTTON_A, false); await wait(3)
+	ok("segurar A pula a conversa inteira", g.state == "play" and g.talked.has("acordar")); await wait(70); await shot("a_cartao"); await wait(160)
+	ok("ninguém acompanha Dag na cidade", not g.boaz.on)
+	print("CIDADE"); var boxes: int = g.S.DIALOGS.acordar.size(); var auto := 0; var k := 0
+	while g._floor_n(g.idx) == 0 and k < 60:
+		k += 1; var i: int = g.idx; var done := await walk(1, func(): return g.idx != i or g.state == "dialog", 2400)
+		if g.state == "dialog": auto += 1; await talk()
+		elif not done: ok("atravessar " + here() + " andando (parou em %d,%d)" % [g.p.x, g.p.y], false); break
+		await until(func(): return g.state == "play" and g.fade_dir == 0, 200)
+	ok("a cidade se atravessa sem nenhuma conversa abrir sozinha", auto == 0); ok("chegou ao andar 1", here() == "1-1"); ok("até a torre, só %d falas" % boxes, boxes <= 12); await wait(60); await shot("a_andar1")
+	# conversar é com B
+	fresh(); g.talked["acordar"] = true; await go("0-1"); var L: Array = g.people.filter(func(n): return n.id == "lia"); ok("Lia está na cratera", L.size() == 1)
+	if L.size() == 1:
+		g.p.x = L[0].x - 14; g.p.y = L[0].feet - 11.0; await wait(12); ok("aparece o convite para conversar", g.prompt.visible and g.near_who != null); g._set_pad(true); g.pad.forced = 0; await wait(3); await shot("a_convite")
+		await jtap(JOY_BUTTON_A); ok("A só pula", g.state == "play"); await until(func(): return g.p.on_ground, 60); g.p.x = L[0].x - 14; await wait(4); await jtap(JOY_BUTTON_B); ok("B começa a conversa", g.state == "dialog" and g.dlg.id == "lia0"); await wait(50); await shot("a_lia"); await talk()
+		ok("terminar a conversa não faz Dag pular nem agir", g.state == "play" and g.p.on_ground)
+	g.pad.forced = -1
+
+# ---------- menus e botões ----------
+func menus() -> void:
+	print("MENUS"); fresh(); for i in g.ROOMS.size(): if g._floor_n(i) <= 4 and not g.ROOMS[i].def.get("sec", 0): g.seen[g.ROOMS[i].def.id] = true
+	g.top = g.room_index("4-2"); g.murals = {1: true, 2: true, 3: true}; for q in ["acordar", "boaz0", "boaz2", "lia4", "sem4"]: g.talked[q] = true
+	g.has_dash = true; g.mem = {"4-1": {"s": true, "pg": null}, "3-2": {"s": true, "pg": null}}; await go("3-3"); await tap(KEY_ESCAPE); ok("Esc pausa", g.state == "pause"); await shot("m_pausa")
+	await tap(KEY_DOWN); await tap(KEY_ENTER); await wait(2); ok("mapa do andar", g.state == "diary" and g.diary_pg == 0); await shot("m_mapa"); await tap(KEY_RIGHT); await wait(2); await shot("m_mural"); await tap(KEY_RIGHT); await wait(2); await shot("m_gente"); await tap(KEY_ESCAPE); ok("mapa fecha na pausa", g.state == "pause")
+	g.do_menu("floors"); await wait(2); ok("lista de andares", g.state == "list" and g.lst.rows.size() >= 6); await shot("m_andares"); await tap(KEY_DOWN); await tap(KEY_DOWN); await tap(KEY_ENTER); await until(func(): return here() == "2-1" and g.state == "play" and g.fade_dir == 0, 120); ok("viajou para o andar 2", here() == "2-1")
+	await tap(KEY_ESCAPE); g.do_menu("options"); await wait(2); await shot("m_opcoes"); var v: int = g.mus_vol; await tap(KEY_RIGHT); ok("volume da música sobe", g.mus_vol == v + 1)
+	for q in [0.3, 0.7, 0.8, 0.95, 1.0]: mot(1, q)
+	await wait(3); ok("um empurrão no analógico anda uma linha", g.lst.i == 1); mot(1, 0.0); await wait(3)
+	joy(JOY_BUTTON_DPAD_DOWN, true); await wait(3); ok("direcional anda uma linha", g.lst.i == 2); joy(JOY_BUTTON_DPAD_DOWN, false); await wait(3); ok("reconheceu que está no controle", g.using_pad)
+	for q in 4: g.pad.forced = q; g.refresh_prompts(); g.do_menu("ctrl"); await wait(3); await shot("m_ctrl_%d" % q); g.act("back")
+	g.pad.forced = 2; await jtap(JOY_BUTTON_A); ok("Switch: o botão de baixo (B) volta", g.state == "pause"); g.pad.forced = 0
+	ok("nomes dos controles", Pad.detect("PS4 Controller", 0) == 1 and Pad.detect("DualSense Wireless Controller", 0x054c) == 1 and Pad.detect("Nintendo Switch Pro Controller", 0) == 2 and Pad.detect("Xbox Series X Controller", 0x045e) == 0 and Pad.detect("USB Gamepad", 0x0079) == 3)
+	ok("todo botão tem símbolo", range(4).all(func(st): g.pad.forced = st; return ["b0", "b1", "b2", "b3", "b4", "b5", "b6", "b7", "b8", "b9", "b10", "b11", "b12", "b13", "b14", "b15", "b20", "a0-", "a1+", "a2-", "a3+", "a4+", "a5+"].all(func(c): return not g.pad.glyph(c).begins_with("[")))); g.pad.forced = -1
+	await tap(KEY_ESCAPE); ok("Esc fecha a pausa", g.state == "play")
+	print("PADRÃO"); g._default_binds(); g._apply_binds(); ok("A pula, X impulso, B conversa e age", g.binds.jump.j == ["b0"] and g.binds.dash.j == ["b2"] and g.binds.use.j == ["b1"]); ok("no teclado, E conversa e age", g.binds.use.k[0] == KEY_E)
+	print("TECLAS"); await tap(KEY_ESCAPE); g.do_menu("ctrl"); await wait(2); for q in 4: await tap(KEY_DOWN)
+	await tap(KEY_ENTER); var cap: bool = g.capture != null; await tap(KEY_X); await wait(16); ok("Pular foi para X e Impulso ficou com a antiga", cap and g.binds.jump.k == [KEY_X] and not g.binds.dash.k.has(KEY_X) and not g.binds.dash.k.is_empty())
+	await tap(KEY_RIGHT); await tap(KEY_ENTER); await jtap(JOY_BUTTON_Y); await wait(16); ok("controle: Pular foi para o botão de cima", g.binds.jump.j == ["b3"])
+	for a in g.binds.keys(): g.rebind(a, "k", KEY_Q)
+	ok("nenhum comando fica vazio", g.binds.values().all(func(q): return not q.k.is_empty()) and g.binds.values().filter(func(q): return q.k.has(KEY_Q)).size() == 1)
+	var sv := JSON.stringify(g.binds); g._default_binds(); g._load_settings(); ok("teclas salvas e recarregadas", JSON.stringify(g.binds) == sv); g._default_binds(); g._apply_binds(); g._save_settings(); g.act("back"); g.act("back"); ok("de volta ao jogo", g.state == "play")
+
+# ---------- jornada salva, lâmpadas, recomeçar ----------
+func gravacao() -> void:
+	print("JORNADA SALVA"); fresh(); g.has_dash = true; await go("3-1"); g.write_save(); await go("3-2"); var d = g.load_save(); ok("salvou a sala 3-2", d.room == "3-2" and g.SAVE_PATH.ends_with("save5.json"))
+	var bad := func(txt: String): var f := FileAccess.open(g.SAVE_PATH, FileAccess.WRITE); f.store_string(txt); f.close()
+	bad.call('{"room":"3-'); d = g.load_save(); ok("arquivo cortado ao meio: usa a reserva", d != null and d.room.begins_with("3-"))
+	bad.call('{"room":"99-9","words":5}'); ok("sala inexistente: usa a reserva", g.load_save() != null)
+	bad.call('{"room":"2-3","words":[1,null,"x"],"talked":{"a":1},"deaths":"muitas","picks":[],"mem":{"1-1":5,"1-2":{"s":true,"pg":{"b":"x"}},"zz":{}},"murals":["a",2.0]}'); d = g.load_save(); g._use_save(d); ok("campos estragados não derrubam o jogo", g.idx == g.room_index("2-3") and g.words.is_empty() and g.deaths == 0 and g.mem.has("1-2") and g.murals.has(2)); await go("1-2"); ok("sala com progresso estragado abre assim mesmo", g.state == "play" and g.room.solved)
+	bad.call("["); var fb := FileAccess.open(g.SAVE_PATH + ".bak", FileAccess.WRITE); fb.store_string("lixo"); fb.close(); ok("tudo estragado: começa do zero", g.load_save() == null)
+	var fs := FileAccess.open(g.SETTINGS_PATH, FileAccess.WRITE); fs.store_string('{"binds":{"jump":{"k":["a"],"j":["zz",3]}},"music":"alto","sfx":99}'); fs.close(); g._load_settings(); g._apply_binds(); ok("opções estragadas são ignoradas", g.mus_vol >= 0 and g.sfx_vol == 10 and g.binds.jump.j == ["b0"]); g._default_binds(); g._apply_binds(); g.mus_vol = 7; g.sfx_vol = 8; g._save_settings()
+	print("LÂMPADAS"); fresh(); for q in ["acordar", "boaz2", "boaz7", "fica"]: g.talked[q] = true
+	g.has_dash = true; var n := 0; var wrong := []
+	for i in g.ROOMS.size():
+		var def: Dictionary = g.ROOMS[i].def
+		if not "L" in "".join(def.map): continue
+		await go(def.id)
+		for k in g.room.lamps.size():
+			if g.room.lamps[k].has("torch"): continue
+			var l = g.room.lamps[k]; g.p.x = l.x - 3; g.p.y = l.y + 4 - g.p.h; g.p.vx = 0.0; g.p.vy = 0.0; await wait(3); n += 1
+			if g.check == null: wrong.append(def.id + " não marcou"); continue
+			var c := Vector2(g.check.x, g.check.y); g.die(); await until(func(): return g.dead_t == 0, 80); await wait(2)
+			if Vector2(g.p.x, g.p.y).distance_to(c) > 3 or g.p.dead: wrong.append("%s volta em %d,%d e não em %d,%d" % [def.id, g.p.x, g.p.y, c.x, c.y])
+	ok("%d lâmpadas: quem cai volta a elas %s" % [n, wrong], wrong.is_empty() and n > 40)
+	print("RECOMEÇAR"); g.mem = {}; await go("2-3"); var b0 = g.room.blocks.map(func(b): return Vector2(b.x, b.y)) if not g.room.blocks.is_empty() else []
+	g.p.x += 24; g.act("back"); g.do_menu("retry"); await until(func(): return g.dead_t == 0 and g.state == "play", 90); ok("recomeçar devolve à porta de entrada", g.p.x < 60 or g.p.x > g.room.w * 8 - 60)
+
+# ---------- conversas ----------
+func conversas() -> void:
+	print("CONVERSAS"); fresh(); g.has_dash = true; var n := 0; var total := 0
+	for i in g.ROOMS.size():
+		var def: Dictionary = g.ROOMS[i].def
+		for w in def.get("who", []):
+			var id: String = w[0]
+			if not g.S.TALK.has(id): continue
+			for lv in g.S.TALK[id]:
+				fresh(); g.has_dash = true; g.top = maxi(i, g.ROOMS.find_custom(func(q): return int(q.floor.n) == int(lv[0]))) if int(lv[0]) > 0 else i; g.murals[8] = true
+				if (int(id.right(1)) >= 2 and id != "boaz2") or id in ["nata", "noa", "icabode"]: g.talked["boaz2"] = true
+				if id == "boaz7": g.talked["fica"] = true
+				if id in ["noa", "icabode"]: g.talked["fica"] = true; g.talked["boaz7"] = true
+				await go(def.id); var who: Array = g.people.filter(func(q): return q.id == id)
+				if who.is_empty(): ok(id + " está em " + def.id, false); continue
+				for pick in 2:
+					if g.people.filter(func(q): return q.id == id and q.go == 0).is_empty(): break     # Boaz já se juntou a Dag, ou já desceu
+					var side := -14.0                                    # do lado que não tem espinho
+					for q in [int(who[0].x - 14) >> 3, int(who[0].x - 9) >> 3]: if Phys.tile_at(g.room, q, (int(who[0].feet) >> 3) - 1) == "^": side = 8.0
+					g.p.x = who[0].x + side; g.p.y = who[0].feet - 11.0; g.p.vx = 0.0; g.p.vy = 0.0; await wait(8)
+					if g.state == "play" and g.near_who == null: g.p.x = who[0].x + 8; g.p.y = who[0].feet - 11.0; await wait(8)
+					await tap(KEY_E); if g.state != "dialog": ok("E conversa com %s em %s (Dag em %d,%d, gente em %d,%d)" % [id, def.id, g.p.x, g.p.y, who[0].x, who[0].feet], false); break
+					await wait(50); if pick == 0: await shot("f_%s_%s" % [def.id, g.dlg.id])
+					var steps := await talk(pick); total += steps; n += 1; if steps >= 160: ok("conversa sem fim em " + def.id, false)
+	ok("%d conversas, cada uma aberta com E e com as duas respostas" % n, g.state == "play" and n >= 20)
+	# uma pessoa de cada vez: nunca mais de duas caras novas por andar
+	var by := {}
+	for i in g.ROOMS.size():
+		for w in g.ROOMS[i].def.get("who", []): if g.S.TALK.has(w[0]): var f: int = g._floor_n(i); by[f] = by.get(f, []) + [w[0]]
+	print("    quem fala em cada andar: ", by); ok("no máximo duas pessoas que falam por andar", by.values().all(func(q): return q.size() <= 2))
+	print("BOAZ"); fresh(); g.has_dash = false; g.top = g.room_index("2-1"); await go("2-1"); ok("antes de conversar, sobe-se sem companhia", not g.boaz.on); var bz: Dictionary = g.people[0]; g.p.x = bz.x - 14; g.p.y = bz.feet - 11.0; await wait(8); await tap(KEY_E); await talk(); await wait(20); ok("Boaz se junta a Dag", g.boaz.on and g.with_boaz()); await shot("f_boaz_junto")
+	await go("2-2"); ok("e segue para a sala seguinte", g.boaz.on); g.talked["fica"] = true; await go("6-2"); ok("no andar 6, Dag sobe sem companhia", not g.boaz.on); g.talked["boaz7"] = true; await go("7-4"); ok("no 7, Boaz volta", g.boaz.on or int(g.ROOMS[g.idx].def.get("solo", 0)) == 1)
+
+# ---------- portas: as salas estão ligadas ----------
+func portas() -> void:
+	print("PORTAS"); fresh(); for q in ["acordar", "boaz2", "fica", "boaz7", "boss"]: g.talked[q] = true
+	g.has_dash = true; var bad := []; var n := 0; var slides := 0
+	for i in g.ROOMS.size():
+		var def: Dictionary = g.ROOMS[i].def
+		for k in def.doors.size():
+			var d: Dictionary = def.doors[k]
+			if d.s == "" or d.to == "" or g.room_index(d.to) < 0: continue
+			g.no_talk = true; g.mem = {}; g.enter_room(i, k, false); g.fade = 0.0; g.fade_dir = 0; Phys.solve(g.room); await wait(1); g.freeze = 0; n += 1
+			var o: Dictionary = g.ROOMS[g.room_index(d.to)].def.doors[int(d.d)]
+			if o.to != def.id or int(o.d) != k: bad.append("%s porta %d não casa com %s porta %d" % [def.id, k, d.to, int(d.d)])
+			g.p.door = k; g.p.exited = true; g.cross(); if g.state == "slide": slides += 1
+			await until(func(): return here() == d.to and g.state == "play" and g.fade_dir == 0, 120); g.freeze = 0; await wait(4)
+			if here() != d.to: bad.append("%s porta %d não chegou a %s (está em %s)" % [def.id, k, d.to, here()]); continue
+			if Phys.solid_rect(g.room, g.p.x, g.p.y, g.p.w, g.p.h): bad.append("%s porta %d põe Dag dentro da parede de %s" % [def.id, k, d.to])
+			if g.p.dead: bad.append("%s porta %d mata em %s" % [def.id, k, d.to])
+	g.no_talk = false; for q in bad: print("    ", q)
+	ok("%d passagens, nos dois sentidos, %d com a câmera deslizando" % [n, slides], bad.is_empty() and n > 250)
+	print("VINTE VEZES"); g.mem = {}; await go("1-1", 1); Phys.solve(g.room); g.mem["1-1"] = {"s": true, "pg": Phys.save_prog(g.room)}; var c := 0
+	for q in 20:
+		var dir := 1 if here() == "1-1" else -1; var from := here(); var dr: Dictionary = g.room.doors[1 if from == "1-1" else 0]
+		var go_dir: int = {"L": -1, "R": 1}.get(dr.s, dir); if await walk(go_dir, func(): return here() != from, 200): c += 1
+		await until(func(): return g.state == "play", 80)
+	ok("a mesma porta atravessada %d vezes seguidas, a pé" % c, c == 20 and not g.p.dead)
+	print("O QUE FICA"); g.mem = {}; await go("1-1"); g.p.door = 1; g.p.exited = true; g.cross(); await until(func(): return here() != "1-1" and g.state == "play", 100); ok("sala vencida fica vencida", g.room_done("1-1")); var second := here(); g.p.door = 0; g.p.exited = true; g.cross(); await until(func(): return here() == "1-1" and g.state == "play", 100); ok("voltar deixa a sala resolvida e Dag do lado da porta", g.room.solved and not g.room_done(second) and g.entry == 1)
+	ok("o nome do andar só aparece na primeira vez", g.card_t == 0 or g.card_t < 210)
+
+# ---------- salas escondidas e palavras que ficam para trás ----------
+func segredos() -> void:
+	print("SEGREDOS"); fresh(); g.has_dash = false; var S: Array = g.ROOMS.filter(func(q): return q.def.get("sec", 0) == 1); var hid := true
+	ok("%d salas escondidas" % S.size(), S.size() >= 6)
+	for q in S:
+		var host: int = g.room_index(q.def.doors[0].to); g.seen[g.ROOMS[host].def.id] = true; await go(g.ROOMS[host].def.id); g.act("back"); g.do_menu("map"); await wait(1); hid = hid and not g.seen.has(q.def.id); g.act("back"); g.act("back")
+	ok("o mapa não entrega a sala antes de ela ser achada", hid)
+	var id: String = S[0].def.id; await go(id); ok("entrar nela não conta como avanço", g.top < g.room_index(id) or not g.ROOMS[g.top].def.get("sec", 0)); for w in g.room.words: g.words[w.id] = true; w.got = true
+	g.p.door = 0; g.p.exited = true; g.cross(); await until(func(): return here() != id and g.state == "play", 100); ok("achada, aparece no mapa como vencida", g.seen.has(id) and g.room_done(id)); g.act("back"); g.do_menu("map"); await wait(2); await shot("s_mapa"); g.act("back"); g.act("back")
+	print("IMPULSO"); fresh(); await go("3-1"); ok("antes da chama, sem impulso", g.p.max_dashes == 0); g.has_dash = true; await go("1-1"); ok("depois dela, o impulso vale também embaixo", g.p.max_dashes == 1)
+	print("MURAL"); fresh(); g.has_dash = true; for q in ["boaz2", "fica", "boaz7"]: g.talked[q] = true
+	for i in g.ROOMS.size():
+		var def: Dictionary = g.ROOMS[i].def
+		if not def.has("mural"): continue
+		await go(def.id); var k := int(def.mural.n); var before: bool = g.murals.has(k); Phys.solve(g.room); await wait(70); ok("mural %d acende em %s só depois da sala resolvida" % [k, def.id], not before and g.murals.has(k) and g.mural_t == 60)
+
+# ---------- chefe, cume, desabamento, créditos ----------
+func final() -> void:
+	print("CHEFE E FINAL"); fresh(); for q in ["acordar", "boaz2", "fica", "boaz7", "boaz10"]: g.talked[q] = true
+	g.has_dash = true; await go("10-5"); await until(func(): return g.state == "dialog", 60); ok("Sem fala antes da luta", g.state == "dialog" and g.dlg.id == "luta"); await wait(40); await shot("z_intro"); await talk(); ok("a luta começa", g.state == "play" and g.boss.mode == "idle" and g.cur_music == "boss")
+	g.boss.phase = 1; g.boss.restart_phase(); g.die(); await wait(60); ok("morrer mantém a parte da luta", g.boss.phase == 1)
+	g.p.x = 40; g.p.y = 141; g.boss.phase = 2; g.boss.hits = 1; var ev := []; g.boss._hit(g.p, ev); for e in ev: g.handle_event(e)
+	await wait(80); await shot("z_vitoria"); await until(func(): return g.state == "dialog", 400); ok("Sem se rende", g.state == "dialog" and g.dlg.id == "rende"); await wait(40); await shot("z_rendicao"); await talk(1)
+	var k := 0
+	while g.room != null and g.room.boss and k < 900: k += 1; m.press([signi(int(160 - g.p.x - 3)), 0, 0, 0, 0, 0]); await m.get_tree().physics_frame
+	m.free_keys(); ok("sobe ao cume", here() == "10-6"); await wait(60); await shot("z_cume"); k = 0
+	while g.state == "play" and k < 600: k += 1; m.press([1, 0, 0, 0, 0, 0]); await m.get_tree().physics_frame
+	m.free_keys(); await wait(50); await shot("z_ninguem"); await talk(); ok("a torre desaba", g.state == "cine" and g.cine.kind == "collapse")
+	for q in [150, 330, 520, 700, 900, 1060, 1150, 1204, 1260, 1420]: await until(func(): return g.cine == null or g.cine.t >= q, 1600); await shot("z_torre_%04d" % q)
+	await until(func(): return g.state != "cine", 400); await wait(30); ok("final", g.state == "end"); await shot("z_final"); k = 0
+	while g.state == "end" and k < 40:
+		g.act("ok"); k += 1; await wait(3)
+		if g.state == "end" and g.end_lines[g.end_i] == "STATS": await shot("z_numeros")
+	ok("créditos", g.state == "credits"); await wait(260); await shot("z_creditos"); await until(func(): return g.state != "credits", 6000); ok("volta ao título", g.state == "title"); ok("a jornada fica guardada", g.load_save() != null and g.load_save().done == true)
+	await tap(KEY_ENTER); await wait(40); ok("Continuar depois do final abre a cidade de antes", g.state == "play" and g._floor_n(g.idx) == 0); await shot("z_depois"); g.act("back"); g.do_menu("quit"); g.sel.title = 1; g.act("ok"); ok("Nova jornada pede confirmação", g.state == "list"); await wait(3); await shot("m_confirma"); g.act("back"); ok("cancelar não apaga", g.state == "title" and g.load_save() != null)

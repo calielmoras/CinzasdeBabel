@@ -25,12 +25,13 @@ for (const [id, def] of Object.entries(salas)) for (let k = 0; k < 6; k++) {
   }
   cases.push({ id: id + '#' + k, def: d, i: rle(inputs), h: hs, door: d.doors.length ? 0 : -1, dash: d.dash === 0 ? 0 : 1, last: Phys.sig(room, p) });
 }
-// ---------- rotas gravadas das salas da torre: ida, volta e retomada ----------
+// ---------- rotas gravadas das salas da torre: ida, volta, retomada, palavra deixada para depois, desvio para a sala escondida ----------
 const F = path.join(__dirname, 'solutions.json'), SOL = fs.existsSync(F) ? JSON.parse(fs.readFileSync(F)) : {}, { FLOORS } = require('./levels.js');
 for (const f of FLOORS) for (const def of f.rooms) {
   const S = SOL[def.id]; if (!S || !S.i) continue; let pg = null;
-  for (const [k, o] of [['i', { from: 0, to: 1 }], ['v', { from: 1, to: 0 }], ['r', { from: 1, to: 1 }]]) {
-    if (!S[k]) continue; if (k !== 'i') { o.pg = pg; o.dash = k === 'v' && def.gain; } let h = 7; const v = replay(def, unrle(S[k]), o, (room, p) => { h = mix(h, Phys.sig(room, p)); }); if (k === 'i') { if (!v.exited) break; pg = progOf(v.room); }
+  const rotas = def.sec ? [['i', { from: 0, to: 0, dash: def.late }]] : [['i', { from: 0, to: 1 }], ['v', { from: 1, to: 0, dash: def.gain }], ['r', { from: 1, to: 1 }], ['p', { from: 0, to: 1, dash: 1 }], ['s', { from: 0, to: 2, dash: 1 }]];
+  for (const [k, o] of rotas) {
+    if (!S[k]) continue; if (k !== 'i') o.pg = pg; let h = 7; const v = replay(def, unrle(S[k]), o, (room, p) => { h = mix(h, Phys.sig(room, p)); }); if (k === 'i') { if (!v.exited) break; pg = progOf(v.room); }
     cases.push({ id: def.id + ' ' + k, room: def.id, i: S[k], hf: h, door: o.from, pg: o.pg || null, dash: def.dash === 0 && !o.dash ? 0 : 1, ok: !!v.exited });
   }
 }

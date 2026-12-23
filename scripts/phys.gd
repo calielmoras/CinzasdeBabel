@@ -836,7 +836,7 @@ static func step_pieces(r: Room, p: Player, ev: Array) -> void:
 		q.solid = want; ev.append("gshut" if want else "gopen")
 
 static func body_in(r: Room, p: Player, x, y, w, h) -> bool:
-	if overlap(p.x, p.y, p.w, p.h, x, y, w, h) or _hit_boaz(r, x, y, w, h): return true
+	if overlap(p.x, p.y, p.w, p.h, x, y, w, h) or (r.boaz.m > 0 and overlap(x, y, w, h, r.boaz.x - 5, r.boaz.y - 18, 10, 18)): return true      # a grade já espera por Boaz enquanto ele vem
 	for b in r.blocks: if overlap(b.x, b.y, BLOCK, BLOCK, x, y, w, h): return true
 	for e in r.enemies: if e.alive and e.kind != "floater" and overlap(e.x, e.y, e.w, e.h, x, y, w, h): return true
 	return false

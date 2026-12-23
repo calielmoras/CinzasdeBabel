@@ -545,9 +545,9 @@ function stepPieces(room, p, ev) {
     }
   }
 }
-function bodyIn(room, p, x, y, w, h) {
+function bodyIn(room, p, x, y, w, h) {                        // a grade já espera por Boaz enquanto ele vem
   const r = { x, y, w, h };
-  return overlap(p, r) || room.blocks.some(b => overlap(b, r)) || (room.boaz.m === 2 && overlap(boazRect(room), r)) || room.enemies.some(e => e.alive && e.kind !== 'floater' && overlap(e, r));
+  return overlap(p, r) || room.blocks.some(b => overlap(b, r)) || (room.boaz.m > 0 && overlap(boazRect(room), r)) || room.enemies.some(e => e.alive && e.kind !== 'floater' && overlap(e, r));
 }
 function inTiles(room, r, ch) {
   for (let ty = Math.floor(r.y / T); ty <= Math.floor((r.y + r.h - 1) / T); ty++) for (let tx = Math.floor(r.x / T); tx <= Math.floor((r.x + r.w - 1) / T); tx++) if (tileAt(room, tx, ty) === ch) return true;

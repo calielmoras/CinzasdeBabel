@@ -19,6 +19,7 @@ func _ready() -> void:
 	elif args.has("flow"): await load("res://scripts/teste_fluxo.gd").new(self).run()
 	elif args.has("fuzz"): await fuzz()
 	elif args.has("cena"): await cena()
+	elif args.has("cine"): await cine()
 	else: await torre()
 	get_tree().quit()
 
@@ -112,6 +113,17 @@ func cena() -> void:
 		press(f); await get_tree().physics_frame; k += 1
 		if k % every == 0: await shot("cena_%s_%04d" % [a[0], k])
 	free_keys(); print("CENA OK sala=", g.ROOMS[g.idx].def.id, " p=", g.p.x, ",", g.p.y, " estado=", g.state)
+
+# --cine=fall|collapse --de=0 --ate=480 --cada=20: fotografa uma cena sem controle
+func cine() -> void:
+	g.muted = true; g.music.stop(); g.show_scr("title", false); var k: String = args.cine
+	if k == "fall": g.start_fall()
+	else: g.start_collapse()
+	g.fade = 0; g.fade_dir = 0; var a := int(args.get("de", "0")); var b := int(args.get("ate", "480")); var n := int(args.get("cada", "20"))
+	while g.cine != null and g.state == "cine" and g.cine.t < b:
+		if g.cine.t >= a and (g.cine.t - a) % n == 0: await shot("cine_%s_%04d" % [k, g.cine.t])
+		await get_tree().physics_frame
+	print("CINE OK")
 
 # aperta comandos ao acaso em cada sala, com Boaz junto, e confere que nada sai do lugar nem trava
 func fuzz() -> void:

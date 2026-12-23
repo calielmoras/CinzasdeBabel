@@ -144,7 +144,20 @@ def spikes(img, ch, x, y, th, rng):
                 X, Y = {'^': (a, b), 'v': (a, 7-b), '<': (b, a), '>': (7-b, a)}[ch]
                 put(img, x+X, y+Y, c)
 
-def topping(img, solid, tile, th, rng, spk):
+# ladrilho vitrificado: o azul do mural, liso; nele a mão não agarra. Igual em todos os andares, para se reconhecer de longe
+GLZ = ramp('#0c1a3a','#16306a','#1f4a96','#2f6cc4','#6fb0f4','#e8f6ff')
+def glaze(img, gz, solid, d):
+    H, W = solid.shape; yy, xx = np.mgrid[0:H, 0:W]; px = np.kron(gz, np.ones((8, 8), bool)); lx, ly = xx % 8, yy % 8; ty, tx = yy//8, xx//8
+    tom = ((tx*7 + ty*13) % 5 == 0)*.55 - ((tx*5 + ty*3) % 7 == 0)*.45; v = 2.45 + tom
+    v = np.where((lx == 7) | (ly == 7), .9, v); v = np.where(((ly == 0) & (lx < 7)) | ((lx == 0) & (ly < 7)), v + .8, v)
+    v = np.where(((lx + ly == 5) & (lx > 1) & (ly > 0)) , v + 1.0, v); v = np.where((lx == 2) & (ly == 2), 5, v)              # reflexo atravessado
+    v = np.where((lx == 5) & (ly == 5), v - .5, v); f = np.clip((d - 9)/12., 0, 1); v = v*(1-f) + (.9 + (v-2.4)*.3)*f
+    up = np.zeros_like(solid); up[1:] = ~solid[:-1]; dn = np.zeros_like(solid); dn[:-1] = ~solid[1:]; lf = np.zeros_like(solid); lf[:, 1:] = ~solid[:, :-1]; rt = np.zeros_like(solid); rt[:, :-1] = ~solid[:, 1:]
+    img[px, :3] = GLZ[np.clip(np.floor(v + .5), 0, 5).astype(int)][px]; img[px, 3] = 255
+    for e, a, b in ((lf, '#ffdf8a', '#e2a142'), (rt, '#c98a3a', '#9a6430'), (up, '#fff0b8', '#ffcf6a'), (dn, '#8a5a30', '#6a4228')):                      # friso de ouro na beirada
+        q = e & px; img[q, :3] = np.where((((xx + yy) % 8) < 6)[..., None], hx(a), hx(b))[q]
+
+def topping(img, solid, tile, th, rng, spk, gz):
     """musgo, areia, grama, cinza, flores… no topo dos blocos; franjas embaixo"""
     H, W = solid.shape; g, m, l, x4 = [hx(c) for c in TOP[th]]; ra = R[th]
     nz = noise(1, W, 5, rng)[0]; TH, TW = tile.shape
@@ -152,7 +165,7 @@ def topping(img, solid, tile, th, rng, spk):
         col = solid[:, x]; tops = np.where(col[1:] & ~col[:-1])[0] + 1; bots = np.where(col[:-1] & ~col[1:])[0]
         for y in tops:
             ty, tx = y//8, x//8
-            if ty > 0 and spk[ty-1, tx]: continue
+            if (ty > 0 and spk[ty-1, tx]) or gz[ty, tx]: continue
             dp = 1 + int(nz[x]*3.6) + (rng.random() < .25)
             if th in ('city', 'summit'):                          # friso de ouro e azulejo
                 put(img, x, y, l if x % 8 != 7 else m); put(img, x, y+1, m if x%4 else g); put(img, x, y+2, g)
@@ -176,7 +189,7 @@ def topping(img, solid, tile, th, rng, spk):
             if th == 'kiln' and r < .07: put(img, x, y+1, x4); put(img, x, y+2, hx('#c23a1c'))
         for y in bots:
             ty, tx = y//8, x//8
-            if ty+1 < TH and spk[min(TH-1, ty+1), tx]: continue
+            if (ty+1 < TH and spk[min(TH-1, ty+1), tx]) or gz[ty, tx]: continue
             r = rng.random()
             if th in ('garden', 'aqua', 'wood', 'split') and r < {'garden': .3, 'aqua': .16, 'wood': .1, 'split': .08}[th]:
                 L = 3 + int(rng.random()**2 * (26 if th == 'garden' else 14)); xx = x
@@ -302,7 +315,7 @@ def deco(img, q, solid):
 def paint(job):
     th, r = job; m = r['map']; TH, TW = len(m), len(m[0])
     rng = np.random.default_rng(zlib.crc32(r['id'].encode()))
-    ch = np.array([list(l) for l in m]); tile = ch == '#'; back = ch == 'b'
+    ch = np.array([list(l) for l in m]); gz = ch == 'p'; tile = (ch == '#') | gz; back = ch == 'b'
     spk = np.isin(ch, list('^v<>'))
     H, W = TH*8, TW*8; solid = np.kron(tile, np.ones((8,8), bool))
     out = np.zeros((H, W, 4), np.uint8)
@@ -334,7 +347,7 @@ def paint(job):
                         put(out, X, Y, tuple(R[th][3])); put(out, X+1, Y, tuple(R[th][1]))
     for q in r.get('deco', []): deco(out, q, solid)
     # objetos de cenário
-    fl = [(x, y) for y in range(2, TH) for x in range(1, TW-2) if tile[y, x] and tile[y, min(TW-1, x+1)] and not tile[y-1, x] and not tile[y-1, x+1] and not tile[y-2, x] and not spk[y-1, x] and not spk[y-1, x+1] and ch[y-1, x] in '.b' and ch[y-1, x+1] in '.b']
+    fl = [(x, y) for y in range(2, TH) for x in range(1, TW-2) if tile[y, x] and not gz[y, x] and tile[y, min(TW-1, x+1)] and not tile[y-1, x] and not tile[y-1, x+1] and not tile[y-2, x] and not spk[y-1, x] and not spk[y-1, x+1] and ch[y-1, x] in '.b' and ch[y-1, x+1] in '.b']
     rng.shuffle(fl); used = []
     for x, y in fl:
         if any(abs(x-a) < 5 and abs(y-b) < 4 for a, b in used) or rng.random() < (.75 if th == 'ruin' else .35): continue
@@ -353,13 +366,13 @@ def paint(job):
                 if Y+k < H and not solid[Y+k, X]: put(out, X + (k//2) % 2 * 0, Y+k, ra[2] if k % 3 else ra[1])
             if Y+L+6 < H and not solid[Y+L:Y+L+6, X-2:X+3].any(): blit(out, [".ooo.","oGwGo","oGGgo",".ooo."], X-2, Y+L, th, .85, False, solid)
     # blocos
-    rgb, *_ = shade_blocks(tile, th, rng, solid)
+    rgb, *_, dep = shade_blocks(tile, th, rng, solid)
     out[solid] = np.concatenate([rgb, np.full((H, W, 1), 255, np.uint8)], 2)[solid]
-    topping(out, solid, tile, th, rng, spk)
+    topping(out, solid, tile, th, rng, spk, gz); glaze(out, gz, solid, dep)
     # cantos roídos
     for y in range(TH):
         for x in range(TW):
-            if tile[y, x]:
+            if tile[y, x] and not gz[y, x]:
                 o = lambda a, b: 0 <= y+b < TH and 0 <= x+a < TW and not tile[y+b, x+a]
                 for a, b, px, py in ((-1,-1,0,0),(1,-1,7,0),(-1,1,0,7),(1,1,7,7)):
                     if o(a, 0) and o(0, b): out[y*8+py, x*8+px] = 0

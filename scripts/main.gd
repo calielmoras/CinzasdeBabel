@@ -554,7 +554,7 @@ func _setup_nodes() -> void:
 	glow_tex = GradientTexture2D.new(); glow_tex.width = 64; glow_tex.height = 64; glow_tex.fill = GradientTexture2D.FILL_RADIAL
 	glow_tex.fill_from = Vector2(0.5, 0.5); glow_tex.fill_to = Vector2(1.0, 0.5)
 	var gr = Gradient.new(); gr.set_color(0, Color(1, 1, 1, 1)); gr.set_color(1, Color(1, 1, 1, 0)); gr.add_point(0.45, Color(1, 1, 1, 0.38)); glow_tex.gradient = gr
-	for n in ["dag", "dag_chao", "dag_queda", "boaz", "noa", "icabode", "sem", "nata", "passaro", "fogueira", "tirza", "ofer", "judite", "abner", "jubal", "lia", "zimri", "hadassa",
+	for n in ["dag", "dag_chao", "dag_queda", "dag_olhos", "dag_mini", "boaz", "noa", "icabode", "sem", "nata", "passaro", "fogueira", "tirza", "ofer", "judite", "abner", "jubal", "lia", "zimri", "hadassa",
 		"tijolo", "espelho", "olho", "farol", "facho", "ferro", "sombra", "chama", "vulto", "peregrino", "boaz_segura", "simbolos", "mural", "sino", "chave", "porta", "cadeado", "placa", "trocas", "grade", "brasa", "tocha", "glifos", "prece", "calado", "sussurro", "cristal", "cristal_off", "mola", "palavra", "lampada", "selo", "portao", "andaime", "balsa", "sem_corpo", "sem_mao", "sem_tijolo", "coracao"]:
 		tex[n] = load("res://art/spr/" + n + ".png")
 	for k in S.FACE:
@@ -1135,7 +1135,8 @@ func start_dialog(id: String) -> void:
 	var lines = S.DIALOGS.get(id)
 	if lines == null: return
 	state = "dialog"; dlg = {"id": id, "lines": _dlg_filter(lines, id), "i": 0, "ch": 0.0}; card_t = mini(card_t, 30)
-	dlg_panel.position.y = 6 if p.y - cam.y > H * 0.5 and not room.boss else 124
+	dlg_panel.position.y = 6 if p.y - cam_goal().y > H * 0.5 and not room.boss else 124
+	dlg_tip.position = Vector2(W - 164, dlg_panel.position.y + 3); dlg_bar.position = Vector2(10, dlg_panel.position.y + 48)      # a dica fica na linha do nome; a barra de pular, na base
 	dlg_panel.visible = true; ok_hold = 0; dlg_line(); boaz.gather(room, p, near_who.x if near_who != null else 0.0); refresh_prompts()
 
 # tira as falas que dependem de outra resposta; numa conversa repetida, a escolha já feita só é relembrada
@@ -1311,6 +1312,7 @@ func update() -> void:
 	if state in ["play", "dialog", "slide"] and room != null and p != null: boaz.update(t, room)
 	if state == "dialog":
 		if shake > 0: shake -= 1
+		cam = cam.lerp(cam_goal(), 0.13)          # a câmera termina de chegar em quem conversa
 		step_dialog(); return
 	if state == "slide": frames += 1; _step_slide(); return
 	if state != "play" or room == null: return
@@ -1843,8 +1845,7 @@ func _glow(x: float, y: float, r: float, c: Color, a: float) -> void:
 func _draw_glows() -> void:
 	if cine != null:
 		glow_node.draw_set_transform(Vector2.ZERO)
-		if cine.kind == "fall": var q = cine.pos(); _glow(q.x + 20, q.y - 24, 34, Color("#ffc050"), 0.35)
-		elif cine.kind == "collapse" and cine.t > 830: _glow(_lamp_pos.x, _lamp_pos.y, 34, Color("#ffc050"), 0.28)
+		for q in cine.glows(): _glow(q[0], q[1], q[2], q[3], q[4])
 		return
 	if state == "slide" and room != null: glow_node.draw_set_transform(_off - cam.round() + slide.sh); _with_other(_room_glows)
 	if room == null:

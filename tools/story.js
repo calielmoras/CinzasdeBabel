@@ -11,6 +11,7 @@
     '1-2': 'Segure {k:grab} para se agarrar à parede   {k:up} {k:down} escalar',
     '1-3': 'Pule contra uma parede para saltar de novo',
     '1-4': 'Lâmpada acesa é ponto de retorno: se cair, você volta para ela',
+    '1-7': 'Parede azul é lisa: não dá para agarrar. O tijolo dá para empurrar',
     '1-10': 'Junto do tijolo, segure {k:grab} e ande para puxar',
     '10-5': 'Quando brilhar dourado, atravesse com o impulso'
   };
