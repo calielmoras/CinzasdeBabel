@@ -3,7 +3,7 @@ class_name Pecas
 extends RefCounted
 
 const T := 8
-const COR := [Color("#ffcf6b"), Color("#6ad0ff"), Color("#ff8a9a"), Color("#a6e07a")]
+const COR := [Color("#ffcf6b"), Color("#6ad0ff"), Color("#ff8a9a"), Color("#a6e07a"), Color("#c49aff"), Color("#f0ead8")]
 const MW := 96               # tamanho do mural
 const MH := 56
 var m                        # o jogo

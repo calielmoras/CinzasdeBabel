@@ -1,6 +1,6 @@
 // BABEL — o robô. Prova, com a própria física do jogo, que cada sala tem ida (entrada -> saída), volta (saída -> entrada, já resolvida)
 // e retomada (voltou e quer seguir de novo). Uso: node tools/solve.js [ids] [--dir=ida,volta,re] [--nodes=N] [--out=pasta] [--verify]
-// Passos de def.way: [x,y] lugar ou objeto ([x,y,'ar']: sem precisar de chão) · 'W' palavra · 'B' chamar ou soltar Boaz · 'M' girar espelho · 'A' acender ou apagar · ['b',i,x,y?] tijolo i na coluna x · ['w',n] esperar n quadros · ['on',g] / ['off',g] grupo
+// Passos de def.way: [x,y] lugar ou objeto ([x,y,'ar']: sem precisar de chão) · 'W' palavra · 'B' chamar ou soltar Boaz · 'M' girar espelho · 'A' acender ou apagar · ['b',i,x,y?] tijolo i na coluna x · ['p',i,x,y?] peregrino i na coluna x · ['f',i] peregrino i solto · ['w',n] esperar n quadros · ['on',g] / ['off',g] grupo
 const path = require('path'), fs = require('fs'), Phys = require('./phys.js'), { T } = Phys;
 const args = process.argv.slice(2), opt = (k, d) => { const a = args.find(q => q.startsWith('--' + k + '=')); return a ? a.slice(k.length + 3) : d; };
 const NODES = +opt('nodes', 60000), WG = +opt('wg', 0.3), D = 4;
@@ -61,6 +61,8 @@ function advance(room, p, ev, way) {
     const g = way[room.wi]; let ok = false, o;
     if (USES[g]) { const b = way[room.wi - 1]; ok = ev.includes(USES[g]) && (g === 'V' || !b || typeof b[0] !== 'number' || Math.abs(p.x + 3 - b[0] * T - 4) < (g === 'B' ? 7 : 14)); }
     else if (g[0] === 'b') { const b = room.blocks[g[1]]; ok = Math.abs(b.x - g[2] * T) <= (g[4] === undefined ? 3 : g[4]) && b.y === restY(room, g, [b.x, b.y]) && b.vy === 0; }
+    else if (g[0] === 'p') { const e = room.enemies.filter(q => q.kind === 'pilgrim')[g[1]]; ok = e.alive && Math.abs(e.x + 3 - g[2] * T - 8) < (g[4] || 5) && (g[3] === undefined || Math.abs(e.y + e.h - (g[3] + 1) * T) < 3); }
+    else if (g[0] === 'f') ok = !room.enemies.filter(q => q.kind === 'pilgrim')[g[1]].alive;
     else if (g[0] === 'w') { ok = ++room.wt > g[1]; if (!ok) break; room.wt = 0; }
     else if (g[0] === 'on') ok = room.grp[g[1]]; else if (g[0] === 'off') ok = !room.grp[g[1]];
     else {
@@ -163,6 +165,7 @@ function solveRoom(def, o = {}) {
     if (wall) { const T2 = byTog[i] || (byTog[i] = [0, 1].map(t => distMap(room, i < way.length ? [way[i]] : doorTiles(room, room.doors[o.to]), null, null, t))), q = T2[+s.tog](s.p); if (q > 1e8) need = true; else if (!s.b.length) d = q; }
     if (!need) return d; const until = room.beatg >= 0 && s.gr[room.beatg] ? 120 : room.beat - s.bt; return until < 34 ? d : d + until * 0.5 + (s.p.onGround || s.p.climbing ? 0 : 150);
   };
+  const pil = room.enemies.map((e, i) => e.kind === 'pilgrim' ? i : -1).filter(i => i >= 0);
   const seals = room.seals.map(q => distMap(room, [[Math.floor((q.x + 6) / T), Math.floor((q.y + 6) / T)]]));
   const cache = new Map(), around = (k, s, targets, points) => {                 // mesma distância, com os tijolos no caminho
     const bs = s.b.map(b => [b[0] & ~1, b[1] & ~1]), key = k + '|' + bs.join(';'); let m = cache.get(key); if (!m) { m = distMap(room, targets, bs, points); if (cache.size > 6000) cache.clear(); cache.set(key, m); } return m(s.p);
@@ -176,6 +179,10 @@ function solveRoom(def, o = {}) {
         const b = s.b[g[1]], d = g[2] * T - b[0], y = b[1] + 10, L = [b[0] - 3, y], Rr = [b[0] + 18, y], push = d > 0 ? L : Rr, pull = d > 0 ? Rr : L, a = around('b' + g[1] + (d > 0), s, [], [push]);
         return Math.min(595, Math.abs(d) * 1.2 + Math.max(0, restY(room, g, b) - b[1]) * 1.5 + 0.5 * (b[2] ? 0 : a < 1e8 ? a : ((c) => c < 1e8 ? c + 60 : 160)(around('p' + g[1] + (d > 0), s, [], [pull])))) + left;
       }
+      const back = maps[s.wi - 1] ? maps[s.wi - 1](s.p) : 0;
+      if (g[0] === 'p') { const e = s.en[pil[g[1]]], tx = g[2] * T + 8; return left + (e[3] ? Math.min(500, Math.abs(e[0] + 3 - tx) * 1.2 + Math.abs(s.p.x + 3 - tx) * 0.2 + (g[3] === undefined ? 0 : Math.abs(e[1] + 7 - (g[3] + 1) * T) * 0.5)) : 560); }
+      if (g[0] === 'f') { const e = s.en[pil[g[1]]]; return left + Math.min(500, Math.abs(e[0] - s.p.x) + Math.abs(e[1] - s.p.y - 2) + (s.p.dashes || s.p.dashT > 0 ? 0 : 60)); }
+      if (g[0] === 'on' && pil.length) { let d = 0; room.wplates.forEach((q, i) => { if (q.g === g[1] && !s.wp[i]) d += Math.min(200, ...pil.map(k => Math.abs(s.en[k][0] + 3 - q.x - q.w / 2))); }); return left + Math.min(500, d + back * 0.2); }
       return left + (USES[g] ? 20 + (maps[s.wi - 1] ? maps[s.wi - 1](s.p) : 0) : 40);
     }
     let best = 1e9, n = 0; s.se.forEach((q, i) => { if (!q[0]) { n++; best = Math.min(best, seals[i](s.p)); } }); return n ? best + n * 600 : rhythm(way.length, s, goal('x', s, doorT, exit));

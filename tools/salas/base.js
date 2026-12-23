@@ -40,7 +40,7 @@ function flip(r) {
   map('movers', m => ({ ...m, x: XW(m.x, m.w), dx: -(m.dx || 0) })); map('winds', q => ({ ...q, x: XW(q.x, q.w), ...(q.fx ? { fx: -q.fx } : {}) })); map('rotors', q => ({ ...q, x: X(q.x), d: -(q.d || 1) }));
   map('blocks', q => [XW(q[0], 2), q[1]]); map('plates', q => [XW(q[0], q[2]), q[1], q[2], q[3]]); map('gates', q => ({ ...q, x: XW(q.x, q.w) }));
   map('emit', q => [X(q[0]), q[1], { R: 'L', L: 'R' }[q[2]] || q[2], ...q.slice(3)]); map('mirrors', q => [X(q[0]), q[1], 1 - q[2], q[3]]); map('eyes', q => [X(q[0]), q[1], q[2]]); map('torches', q => [X(q[0]), ...q.slice(1)]);
-  for (const k of ['way', 'vway']) map(k, q => Array.isArray(q) ? (q[0] === 'b' ? ['b', q[1], W - 2 - q[2], ...q.slice(3)] : typeof q[0] === 'number' ? [X(q[0]), ...q.slice(1)] : q) : q);
+  for (const k of ['way', 'vway']) map(k, q => Array.isArray(q) ? (q[0] === 'b' || q[0] === 'p' ? [q[0], q[1], W - 2 - q[2], ...q.slice(3)] : typeof q[0] === 'number' ? [X(q[0]), ...q.slice(1)] : q) : q);
   if (r.clue) r.clue = [XW(r.clue[0], Math.ceil((r.order.length * 17 + 2) / 8)), r.clue[1]];
   if (r.mural) r.mural = { ...r.mural, x: XW(r.mural.x, r.mural.w) };
   if (r.hole !== undefined) r.hole = XW(r.hole, r.holew || 3);

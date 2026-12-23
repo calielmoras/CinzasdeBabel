@@ -10,7 +10,7 @@ const K = {
   CLIMB_UP: -1.0, CLIMB_DOWN: 1.6, STAMINA: 110, CLIMB_COST: 0.75, HOLD_COST: 0.15, CJ_COST: 27,
   SPRING: -5.4, PW: 6, PH: 11, UP_ACC: 0.75, UP_MAX: -2.4,
   CRUMBLE_SHAKE: 24, CRUMBLE_GONE: 140, CRYSTAL_RESPAWN: 150,
-  PUSH: 0.8, PULL: 0.7, BLOCK: 16, BOAZ_T: 24, BOAZ_TOP: 24, REACH: 6, LIGHT: 176
+  PUSH: 0.8, PULL: 0.7, BLOCK: 16, BOAZ_T: 24, BOAZ_TOP: 24, REACH: 6, LIGHT: 176, PILGRIM: 0.75, PILGRIM_BACK: 300
 };
 const DIRS = { R: [1, 0], L: [-1, 0], U: [0, -1], D: [0, 1] };
 
@@ -90,7 +90,7 @@ function loadProg(room, v) {
   room.seals.forEach((q, i) => q.lit = v.s[i]); room.prog = v.g; room.open = v.o; room.keyo.forEach((q, i) => q.got = v.k[i]); room.keys = v.n; room.locks.forEach((q, i) => q.open = v.d[i]); room.tog = v.tog;
   room.blocks.forEach((q, i) => { [q.x, q.y] = v.b[i]; q.vy = 0; }); room.mirrors.forEach((q, i) => q.r = v.m[i]); room.torches.forEach((q, i) => q.on = v.to[i]); room.gates.forEach((q, i) => q.solid = v.ga[i]);
   room.boaz.m = v.bz[0]; room.boaz.x = v.bz[1]; room.boaz.y = v.bz[2]; room.boaz.t = 0; room.bt = v.bt; room.movers.forEach((q, i) => q.t = v.mt[i]); room.shade.forEach((q, i) => q.solid = v.sh[i]);
-  room.enemies.filter(e => e.kind === 'pilgrim').forEach((e, i) => { [e.x, e.y, e.alive] = v.pi[i]; });
+  room.enemies.filter(e => e.kind === 'pilgrim').forEach((e, i) => { [e.x, e.y, e.alive] = v.pi[i]; e.t = e.alive ? 0 : -K.PILGRIM_BACK; });
   room.solved = v.v; if (room.solved) solve(room);
   setMovers(room);
 }
@@ -544,7 +544,10 @@ function stepEnemies(room, p, ev) {
   const bz = room.boaz.m === 2 ? boazRect(room) : null;
   const wall = (x, y, w, h) => solidRect(room, x, y, w, h) || !!(bz && overlap({ x, y, w, h }, bz));
   for (const e of room.enemies) {
-    if (!e.alive) continue;
+    if (!e.alive) {                                          // outro peregrino chega ao mesmo lugar, tempos depois
+      if (e.kind === 'pilgrim' && !room.solved && ++e.t >= 0 && !(Math.abs(p.x - e.x0) < 24 && Math.abs(p.y - e.y0) < 24)) { e.x = e.x0; e.y = e.y0; e.vy = 0; e.t = 0; e.alive = true; ev.push('pilgrim'); }
+      continue;
+    }
     e.t++;
     if (e.kind === 'walker') {
       const nx = e.x + e.dir * 0.5, ahead = e.dir > 0 ? nx + e.w : nx - 1;
@@ -552,11 +555,11 @@ function stepEnemies(room, p, ev) {
       if (wall(ahead, e.y + 3, 1, 1) || !flr) e.dir *= -1; else e.x = nx;
     } else if (e.kind === 'pilgrim') {                       // anda para a luz da lanterna; para na beirada; cai se o chão some
       const feet = e.y + e.h;
-      if (!solidRect(room, e.x, e.y + 1, e.w, e.h) && !oneWayBelow(room, e.x, e.y, e.w, e.h, true)) { e.vy = Math.min(K.MAX_FALL, e.vy + K.GRAV); for (let m = Math.floor(e.vy + (e.t % 2 ? 0.5 : 0)); m > 0; m--) { e.y++; if (solidRect(room, e.x, e.y + 1, e.w, e.h) || oneWayBelow(room, e.x, e.y, e.w, e.h, true)) { e.vy = 0; break; } } if (e.y > room.h * T) e.alive = false; }
+      if (!solidRect(room, e.x, e.y + 1, e.w, e.h) && !oneWayBelow(room, e.x, e.y, e.w, e.h, true)) { e.vy = Math.min(K.MAX_FALL, e.vy + K.GRAV); for (let m = Math.floor(e.vy + (e.t % 2 ? 0.5 : 0)); m > 0; m--) { e.y++; if (solidRect(room, e.x, e.y + 1, e.w, e.h) || oneWayBelow(room, e.x, e.y, e.w, e.h, true)) { e.vy = 0; break; } } if (e.y > room.h * T) { e.alive = false; e.t = -K.PILGRIM_BACK; } }
       else {
         e.vy = 0; const dx = p.x - e.x;
         if (Math.abs(dx) > 1 && Math.abs(dx) < K.LIGHT && Math.abs(p.y + p.h - feet) < 40) {
-          e.dir = Math.sign(dx); const nx = e.x + e.dir * 0.5, ahead = e.dir > 0 ? nx + e.w - 0.5 : nx, tx = Math.floor(ahead / T);
+          e.dir = Math.sign(dx); const nx = e.x + e.dir * K.PILGRIM, ahead = e.dir > 0 ? nx + e.w - 0.5 : nx, tx = Math.floor(ahead / T);
           const flr = isSolidTile(room, tx, Math.floor(feet / T)) || (feet % T === 0 && tileAt(room, tx, feet / T) === '=') || room.blocks.some(b => b.y === feet && ahead >= b.x && ahead < b.x + b.w);
           if (flr && !wall(Math.floor(nx), e.y, e.w + (nx % 1 ? 1 : 0), e.h)) e.x = nx;
         }
@@ -566,7 +569,7 @@ function stepEnemies(room, p, ev) {
       e.x += dx / d * sp; e.y += dy / d * sp + Math.sin(e.t / 15) * 0.2;
     }
     if (overlap(p, e)) {
-      if (p.dashT > 0) { e.alive = false; p.dashes = p.maxDashes; p.dashT = 0; p.vy = -2.6; p.stamina = K.STAMINA; ev.push('free:' + e.x + ',' + e.y); }
+      if (p.dashT > 0) { e.alive = false; e.t = -K.PILGRIM_BACK; p.dashes = p.maxDashes; p.dashT = 0; p.vy = -2.6; p.stamina = K.STAMINA; ev.push('free:' + e.x + ',' + e.y); }
       else if (!p.dead) { p.dead = true; ev.push('die'); }
     }
   }
@@ -599,7 +602,7 @@ function restore(room, s) {
 function sig(r, p) {
   const R = v => Math.floor(v * 100 + 0.5), n = b => b ? 1 : 0, a = [p.x, p.y, R(p.vx), R(p.vy), p.dashes, n(r.tog), r.boaz.m, r.boaz.x, r.boaz.y, r.em, r.beams.length];
   for (const b of r.blocks) a.push(b.x, b.y); for (const q of r.gates) a.push(n(q.solid)); for (const q of r.grp) a.push(n(q)); for (const q of r.shade) a.push(n(q.solid));
-  for (const e of r.enemies) if (e.kind !== 'floater') a.push(Math.trunc(e.x * 2), Math.trunc(e.y * 2), n(e.alive)); for (const m of r.movers) a.push(m.px, m.py);
+  for (const e of r.enemies) if (e.kind !== 'floater') a.push(Math.trunc(e.x * 4), Math.trunc(e.y * 2), n(e.alive)); for (const m of r.movers) a.push(m.px, m.py);
   return a;
 }
 

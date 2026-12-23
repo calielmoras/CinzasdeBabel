@@ -45,6 +45,8 @@ const BOAZ_T := 24
 const BOAZ_TOP := 24
 const REACH := 6
 const LIGHT := 176
+const PILGRIM := 0.75         # passo do peregrino
+const PILGRIM_BACK := 300     # quadros até outro chegar ao lugar de um que se foi
 const SQRT1_2 := 0.7071067811865476
 const DX := {"R": 1, "L": -1, "U": 0, "D": 0}
 const DY := {"R": 0, "L": 0, "U": -1, "D": 1}
@@ -263,7 +265,7 @@ static func load_prog(r: Room, v: Dictionary) -> void:
 	for i in r.movers.size(): r.movers[i].t = int(v.mt[i])
 	for i in r.shade.size(): r.shade[i].solid = v.sh[i]
 	var pi := r.enemies.filter(func(e): return e.kind == "pilgrim")
-	for i in pi.size(): pi[i].x = float(v.pi[i][0]); pi[i].y = float(v.pi[i][1]); pi[i].alive = v.pi[i][2]
+	for i in pi.size(): pi[i].x = float(v.pi[i][0]); pi[i].y = float(v.pi[i][1]); pi[i].alive = v.pi[i][2]; pi[i].t = 0 if pi[i].alive else -PILGRIM_BACK
 	r.prog = int(v.g); r.open = v.o; r.keys = int(v.n); r.tog = v.tog; r.bt = int(v.bt)
 	r.boaz = {"m": int(v.bz[0]), "x": float(v.bz[1]), "y": float(v.bz[2]), "t": 0}
 	r.solved = v.v
@@ -850,7 +852,11 @@ static func _wall(r: Room, x: float, y: float, w: float, h: float) -> bool:
 
 static func step_enemies(r: Room, p: Player, ev: Array) -> void:
 	for e in r.enemies:
-		if not e.alive: continue
+		if not e.alive:                                        # outro peregrino chega ao mesmo lugar, tempos depois
+			if e.kind == "pilgrim" and not r.solved:
+				e.t += 1
+				if e.t >= 0 and not (absf(p.x - e.x0) < 24 and absf(p.y - e.y0) < 24): e.x = e.x0; e.y = e.y0; e.vy = 0.0; e.t = 0; e.alive = true; ev.append("pilgrim")
+			continue
 		e.t += 1
 		if e.kind == "walker":
 			var nx: float = e.x + e.dir * 0.5
@@ -867,13 +873,13 @@ static func step_enemies(r: Room, p: Player, ev: Array) -> void:
 					e.y += 1
 					if solid_rect(r, e.x, e.y + 1, e.w, e.h) or one_way_below(r, e.x, e.y, e.w, e.h, true): e.vy = 0.0; break
 					m -= 1
-				if e.y > r.h * T: e.alive = false
+				if e.y > r.h * T: e.alive = false; e.t = -PILGRIM_BACK
 			else:
 				e.vy = 0.0
 				var dx: float = p.x - e.x
 				if absf(dx) > 1 and absf(dx) < LIGHT and absf(p.y + p.h - feet) < 40:
 					e.dir = jsign(dx)
-					var nx: float = e.x + e.dir * 0.5
+					var nx: float = e.x + e.dir * PILGRIM
 					var ahead: float = nx + e.w - 0.5 if e.dir > 0 else nx
 					var tx := floori(ahead / T)
 					var flr: bool = is_solid_tile(r, tx, floori(feet / T)) or (fmod(feet, T) == 0 and tile_at(r, tx, int(feet / T)) == "=")
@@ -889,7 +895,7 @@ static func step_enemies(r: Room, p: Player, ev: Array) -> void:
 			e.y += ddy / d * sp + sin(e.t / 15.0) * 0.2
 		if overlap(p.x, p.y, p.w, p.h, e.x, e.y, e.w, e.h):
 			if p.dash_t > 0:
-				e.alive = false; p.dashes = p.max_dashes; p.dash_t = 0; p.vy = -2.6; p.stamina = STAMINA; ev.append("free:" + str(e.x) + "," + str(e.y))
+				e.alive = false; e.t = -PILGRIM_BACK; p.dashes = p.max_dashes; p.dash_t = 0; p.vy = -2.6; p.stamina = STAMINA; ev.append("free:" + str(e.x) + "," + str(e.y))
 			elif not p.dead:
 				p.dead = true; ev.append("die")
 
@@ -900,6 +906,6 @@ static func sig(r: Room, p: Player) -> Array:
 	for q in r.gates: a.append(1 if q.solid else 0)
 	for q in r.grp: a.append(1 if q else 0)
 	for q in r.shade: a.append(1 if q.solid else 0)
-	for e in r.enemies: if e.kind != "floater": a.append_array([int(e.x * 2), int(e.y * 2), 1 if e.alive else 0])
+	for e in r.enemies: if e.kind != "floater": a.append_array([int(e.x * 4), int(e.y * 2), 1 if e.alive else 0])
 	for m in r.movers: a.append_array([m.px, m.py])
 	return a
