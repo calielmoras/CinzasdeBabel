@@ -1,6 +1,6 @@
 // BABEL — o robô. Prova, com a própria física do jogo, que cada sala tem ida (entrada -> saída), volta (saída -> entrada, já resolvida)
 // e retomada (voltou e quer seguir de novo). Uso: node tools/solve.js [ids] [--dir=ida,volta,re] [--nodes=N] [--out=pasta] [--verify]
-// Passos de def.way: [x,y] lugar ou objeto · 'W' palavra · 'B' interagir · ['b',i,x,y?] tijolo i na coluna x · ['w',n] esperar n quadros · ['on',g] / ['off',g] grupo
+// Passos de def.way: [x,y] lugar ou objeto ([x,y,'ar']: sem precisar de chão) · 'W' palavra · 'B' chamar ou soltar Boaz · 'M' girar espelho · 'A' acender ou apagar · ['b',i,x,y?] tijolo i na coluna x · ['w',n] esperar n quadros · ['on',g] / ['off',g] grupo
 const path = require('path'), fs = require('fs'), Phys = require('./phys.js'), { T } = Phys;
 const args = process.argv.slice(2), opt = (k, d) => { const a = args.find(q => q.startsWith('--' + k + '=')); return a ? a.slice(k.length + 3) : d; };
 const NODES = +opt('nodes', 60000), WG = +opt('wg', 0.3), D = 4;
@@ -47,25 +47,26 @@ function distMap(room, targets, bricks, points) {
 const doorTiles = (room, d) => { const o = []; for (let i = d.a; i <= d.b; i++) o.push(d.s === 'L' ? [0, i] : d.s === 'R' ? [room.w - 1, i] : d.s === 'U' ? [i, 0] : [i, room.h - 1]); return o; };
 
 // ---------- etapas ----------
+const USES = { B: 'boaz:come', V: 'boaz:back', M: 'mirror', A: 'torch' };             // V: soltar Boaz (o segundo, o quarto... 'B' de def.way)
 function resolveWay(def, room, way) {
   const wd = room.words[0], wt = wd && [Math.floor((wd.x + 3) / T), Math.floor((wd.y + 3) / T)], tl = o => [Math.floor((o.x + o.w / 2) / T), Math.floor((o.y + o.h / 2) / T)];
   let W = way ? way.slice() : room.keyo.length || room.plates.length || room.bells.length || def.order ? room.keyo.map(tl).concat(room.plates.map(tl)) : [];
   if (!W.includes('W') && wt && !def.noword && !def.late) W.unshift('W');
-  return W.map(g => g === 'W' ? wt && [...wt, 'W'] : g).filter(Boolean);
+  let held = false; return W.map(g => g === 'W' ? wt && [...wt, 'W'] : g === 'B' ? ((held = !held) ? 'B' : 'V') : g).filter(Boolean);
 }
 // onde o tijolo b assenta na coluna do passo g
 function restY(room, g, b) { if (g[3] !== undefined) return g[3] * T; const hard = c => c === '#' || c === 'p' || c === '='; let y = Math.floor(b[1] / T) + 2; while (y < room.h - 1 && !hard(room.grid[y][g[2]]) && !hard(room.grid[y][g[2] + 1])) y++; return (y - 2) * T; }
 function advance(room, p, ev, way) {
   while (room.wi < way.length) {
     const g = way[room.wi]; let ok = false, o;
-    if (g === 'B') ok = ev.some(e => ['mirror', 'torch', 'boaz:come', 'boaz:back'].includes(e));
+    if (USES[g]) { const b = way[room.wi - 1]; ok = ev.includes(USES[g]) && (g === 'V' || !b || typeof b[0] !== 'number' || Math.abs(p.x + 3 - b[0] * T - 4) < (g === 'B' ? 7 : 14)); }
     else if (g[0] === 'b') { const b = room.blocks[g[1]]; ok = Math.abs(b.x - g[2] * T) <= (g[4] === undefined ? 3 : g[4]) && b.y === restY(room, g, [b.x, b.y]) && b.vy === 0; }
     else if (g[0] === 'w') { ok = ++room.wt > g[1]; if (!ok) break; room.wt = 0; }
     else if (g[0] === 'on') ok = room.grp[g[1]]; else if (g[0] === 'off') ok = !room.grp[g[1]];
     else {
       const [x, y] = g, at = q => Math.abs(q.x + q.w / 2 - x * T - 4) < 5 && Math.abs(q.y + q.h / 2 - y * T - 4) < 5;
       if ((o = room.words.find(at)) || (o = room.keyo.find(at)) || (o = room.gain.find(at))) ok = o.got; else if ((o = room.plates.find(at))) ok = o.t === 6; else if ((o = room.bells.find(at))) ok = ev.includes('swap') && o.cd > 0; else if ((o = room.seals.find(at))) ok = o.lit;
-      else { const plant = way[room.wi + 1] === 'B'; ok = Math.abs(p.x + 3 - x * T - 4) < (typeof g[2] === 'number' ? g[2] : plant ? 5 : 9) && Math.abs(p.y + 6 - y * T - 4) < 10 && (!plant || (p.onGround && !p.climbing)); }
+      else { const plant = USES[way[room.wi + 1]] && g[2] !== 'ar'; ok = Math.abs(p.x + 3 - x * T - 4) < (typeof g[2] === 'number' ? g[2] : plant ? 5 : 9) && Math.abs(p.y + 6 - y * T - 4) < 10 && (!plant || (p.onGround && !p.climbing)); }
     }
     if (!ok) break; room.wi++; ev = [];
   }
@@ -98,7 +99,7 @@ function search(room, start, cfg) {                            // busca pelo mel
   const level = s => s.wi * 100 + wordN(s) * 10 + s.se.filter(q => q[0]).length, timed = per || room.beat || room.gates.length || room.crystals.length || room.enemies.length || room.movers.length;
   const acts = p => {
     const g = way[room.wi]; if (g && g[0] === 'w') return [rep(8, IDLE)];
-    let a = g === 'B' ? (p.onGround ? USE.concat(BASIC, FINE) : USE.concat(BASIC, USEJ)) : BASIC.concat(FINE); const near = Phys.solidRect(room, p.x + 1, p.y, p.w, p.h) || Phys.solidRect(room, p.x - 1, p.y, p.w, p.h);
+    let a = USES[g] ? (p.onGround ? USE.concat(BASIC, FINE) : USE.concat(BASIC, USEJ)) : BASIC.concat(FINE); const near = Phys.solidRect(room, p.x + 1, p.y, p.w, p.h) || Phys.solidRect(room, p.x - 1, p.y, p.w, p.h);
     if (near || p.climbing) a = a.concat(GRAB); if (room.blocks.length && near && p.onGround) a = a.concat(PULL, RUN); if (p.dashes > 0) a = a.concat(DASH); if (timed && (p.onGround || p.climbing)) a = a.concat(WAIT); if (canUse) a = a.concat(USE); return a;
   };
   const sim = (s, list) => {
@@ -168,7 +169,7 @@ function solveRoom(def, o = {}) {
         const b = s.b[g[1]], d = g[2] * T - b[0], y = b[1] + 10, L = [b[0] - 3, y], Rr = [b[0] + 18, y], push = d > 0 ? L : Rr, pull = d > 0 ? Rr : L, a = around('b' + g[1] + (d > 0), s, [], [push]);
         return Math.min(595, Math.abs(d) * 1.2 + Math.max(0, restY(room, g, b) - b[1]) * 1.5 + 0.5 * (b[2] ? 0 : a < 1e8 ? a : ((c) => c < 1e8 ? c + 60 : 160)(around('p' + g[1] + (d > 0), s, [], [pull])))) + left;
       }
-      return left + (g === 'B' ? 20 : 40);
+      return left + (USES[g] ? 20 : 40);
     }
     let best = 1e9, n = 0; s.se.forEach((q, i) => { if (!q[0]) { n++; best = Math.min(best, seals[i](s.p)); } }); return n ? best + n * 600 : goal('x', s, doorT, exit);
   };

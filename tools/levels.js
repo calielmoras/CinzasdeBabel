@@ -50,7 +50,8 @@ path.forEach((r, i) => {
     r.doors[0] = { s, a: r.safe ? 0 : py - n + 1, b: py, p: [px, py] };
   } else {
     const W = r.holew || 3, hx = r.hole === undefined ? (px < r.map[0].length / 2 ? 2 : r.map[0].length - 2 - W) : r.hole; carve(r, hx, py + 1, W, r.map.length - py - 1);
-    r.doors[0] = { s, a: hx, b: hx + W - 1, p: [px, py] };
+    const side = px < r.map[0].length / 2, near = [2, 1, 3, 4, 5, 6].map(k => side ? hx + W - 1 + k : hx - k).find(x => stand(r, x, py)); if (near === undefined) problems.push(r.id + ': sem chão ao lado do vão');
+    r.doors[0] = { s, a: hx, b: hx + W - 1, p: [near === undefined ? px : near, py] };             // quem sobe pelo vão pousa ao lado dele
   }
 });
 path.forEach((r, i) => { const n = path[i + 1]; if (!n || !SIDE[r.exit]) return; const d = doorAt(r, SIDE[r.exit]); d.to = n.id; d.d = 0; r.doors.push(d); n.doors[0].to = r.id; n.doors[0].d = 1; });
