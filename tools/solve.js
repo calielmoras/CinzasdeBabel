@@ -107,11 +107,12 @@ function search(room, start, cfg) {                            // busca pelo mel
     if (near || p.climbing) a = a.concat(GRAB); if (room.blocks.length && near && p.onGround) a = a.concat(PULL, RUN); if (p.dashes > 0) a = a.concat(DASH); if (timed && (p.onGround || p.climbing)) a = a.concat(WAIT); if (canUse) a = a.concat(USE); return a;
   };
   const sim = (s, list) => {
-    const p = Phys.restore(room, s), ev = [];
+    const p = Phys.restore(room, s), ev = [], w0 = room.wi;
     for (let i = 0; i < list.length; i++) {
       ev.length = 0; Phys.step(room, p, list[i], ev); if (p.dead) return null; Phys.stepObjects(room, p, ev, enem || room.enemies.some(e => e.kind === 'pilgrim')); if (p.dead) return null;
       advance(room, p, ev, way);
       if (p.exited) return p.door === to ? { s: Phys.snap(room, p), exited: true, used: i + 1 } : null;
+      if (room.wi > w0) return { s: Phys.snap(room, p), used: i + 1 };                          // venceu a etapa: decide de novo já deste quadro
     }
     return { s: Phys.snap(room, p), used: list.length };
   };

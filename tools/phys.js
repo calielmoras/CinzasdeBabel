@@ -10,7 +10,7 @@ const K = {
   CLIMB_UP: -1.0, CLIMB_DOWN: 1.6, STAMINA: 110, CLIMB_COST: 0.75, HOLD_COST: 0.15, CJ_COST: 27,
   SPRING: -5.4, PW: 6, PH: 11, UP_ACC: 0.75, UP_MAX: -2.4,
   CRUMBLE_SHAKE: 24, CRUMBLE_GONE: 140, CRYSTAL_RESPAWN: 150,
-  PUSH: 0.8, PULL: 0.7, BLOCK: 16, BOAZ_T: 24, BOAZ_TOP: 24, REACH: 6, LIGHT: 176, PILGRIM: 0.75, PILGRIM_BACK: 300
+  PUSH: 0.8, PULL: 0.7, BLOCK: 16, BOAZ_T: 24, BOAZ_TOP: 24, REACH: 6, LIGHT: 176, PILGRIM: 0.75, PILGRIM_BACK: 300, GALE: 3
 };
 const DIRS = { R: [1, 0], L: [-1, 0], U: [0, -1], D: [0, 1] };
 
@@ -393,15 +393,15 @@ function step(room, p, inp, ev) {
   }
 
   let push = 0;
-  if (p.dashT <= 0 && !p.climbing) {
-    const cx = p.x + 3, cy = p.y + 6;
+  if (!p.climbing) {
+    const cx = p.x + 3, cy = p.y + 6, dashing = p.dashT > 0;
     for (const w of room.winds) {
-      if (!windOn(room, w)) continue;
+      if (!windOn(room, w) || (dashing && (w.up || Math.abs(w.fx) < K.GALE))) continue;            // só o vendaval segura até o impulso
       if (cx < w.x * T || cx >= (w.x + w.w) * T || cy < w.y * T || cy >= (w.y + w.h) * T) continue;
       if (w.up) { if (p.vy > K.UP_MAX) p.vy = Math.max(K.UP_MAX, p.vy - K.UP_ACC); }
       else if (!sheltered(room, p, w)) push += w.fx;
     }
-    for (const q of room.beams) if (!q.h && cx >= q.x0 * T - 2 && cx < q.x0 * T + 10 && cy >= q.y0 * T && cy < (q.y1 + 1) * T && p.vy > K.UP_MAX) p.vy = Math.max(K.UP_MAX, p.vy - K.UP_ACC);   // raio em pé
+    if (!dashing) for (const q of room.beams) if (!q.h && cx >= q.x0 * T - 2 && cx < q.x0 * T + 10 && cy >= q.y0 * T && cy < (q.y1 + 1) * T && p.vy > K.UP_MAX) p.vy = Math.max(K.UP_MAX, p.vy - K.UP_ACC);   // raio em pé
   }
   if (!(room.blocks.length && grounded && p.dashT <= 0 && !p.climbing && inp.x && p.vy >= 0 && pushBlock(room, p, inp.x, hold))) moveX(room, p, p.vx + push);
   moveY(room, p, p.vy, holdDown, ev);
@@ -418,10 +418,11 @@ function step(room, p, inp, ev) {
   }
   return ev;
 }
-// Boaz parado com a porta às costas faz abrigo: 6 blocos atrás dele o vento deitado não empurra
+// abrigo: 6 blocos atrás de Boaz parado, ou de um tijolo da mesma altura, o vento deitado não empurra
 function sheltered(room, p, w) {
-  const z = room.boaz; if (z.m !== 2 || Math.abs(p.y + p.h - z.y) > 24) return false;
-  const d = (p.x + 3 - z.x) * Math.sign(w.fx); return d >= -4 && d < 6 * T;
+  const z = room.boaz, s = Math.sign(w.fx), c = p.x + 3;
+  if (z.m === 2 && Math.abs(p.y + p.h - z.y) <= 24 && (c - z.x) * s >= -4 && (c - z.x) * s < 6 * T) return true;
+  return room.blocks.some(b => p.y + p.h > b.y + 2 && p.y < b.y + b.h && (c - b.x - 8) * s >= 4 && (c - b.x - 8) * s < 8 + 6 * T);
 }
 
 function hazards(room, p, ev) {

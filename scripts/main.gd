@@ -1677,9 +1677,10 @@ func _draw_wind(q: Dictionary) -> void:
 			var a = minf(1.0, (y - y0) / 24.0) * 0.6
 			_rect(world, x0 + floor(hsh(i, 5) * w) + round(sin(t / 14.0 + i)), y, 1, 3 + int(hsh(i, 7) * 6), Color(c, a))
 	else:
-		var d = signf(q.fx)
-		for i in int(w * h / 900):
-			var sp = (2.4 + hsh(i, 3) * 2.4) * absf(q.fx) * 1.8; var k = fmod(t * sp + hsh(i, 9) * w, w); var L = 8 + int(hsh(i, 7) * 18)
+		var d = signf(q.fx); var gale: bool = absf(q.fx) >= Phys.GALE
+		if gale: _rect(world, x0, y0, w, h, Color(1, 1, 1, 0.045))
+		for i in int(w * h / (320 if gale else 900)):
+			var sp = (2.4 + hsh(i, 3) * 2.4) * (2.2 if gale else absf(q.fx) * 1.8); var k = fmod(t * sp + hsh(i, 9) * w, w); var L = 8 + int(hsh(i, 7) * 18)
 			var x = x0 + (k if d > 0 else w - k)
 			_rect(world, x, y0 + floor(hsh(i, 5) * h) + round(sin(t / 20.0 + i) * 2), minf(L, x0 + w - x), 1, Color(1, 1, 1, 0.16 + 0.24 * sin(k / w * PI)))
 

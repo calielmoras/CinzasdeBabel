@@ -46,6 +46,7 @@ const BOAZ_TOP := 24
 const REACH := 6
 const LIGHT := 176
 const PILGRIM := 0.75         # passo do peregrino
+const GALE := 3.0              # vento deitado com essa força segura até o impulso
 const PILGRIM_BACK := 300     # quadros até outro chegar ao lugar de um que se foi
 const SQRT1_2 := 0.7071067811865476
 const DX := {"R": 1, "L": -1, "U": 0, "D": 0}
@@ -646,16 +647,18 @@ static func step(r: Room, p: Player, inp: Dictionary, ev: Array) -> void:
 			p.jump_buf = 0
 
 	var push := 0.0
-	if p.dash_t <= 0 and not p.climbing:
+	if not p.climbing:
 		var cx := p.x + 3
 		var cy := p.y + 6
+		var dashing := p.dash_t > 0
 		for q in r.winds:
+			if dashing and (q.get("up", 0) or absf(q.fx) < GALE): continue      # só o vendaval segura até o impulso
 			if not wind_on(r, q) or cx < q.x * T or cx >= (q.x + q.w) * T or cy < q.y * T or cy >= (q.y + q.h) * T: continue
 			if q.get("up", 0):
 				if p.vy > UP_MAX: p.vy = maxf(UP_MAX, p.vy - UP_ACC)
 			elif not sheltered(r, p, q): push += q.fx
 		for q in r.beams:
-			if not q.h and cx >= q.x0 * T - 2 and cx < q.x0 * T + 10 and cy >= q.y0 * T and cy < (q.y1 + 1) * T and p.vy > UP_MAX: p.vy = maxf(UP_MAX, p.vy - UP_ACC)
+			if not dashing and not q.h and cx >= q.x0 * T - 2 and cx < q.x0 * T + 10 and cy >= q.y0 * T and cy < (q.y1 + 1) * T and p.vy > UP_MAX: p.vy = maxf(UP_MAX, p.vy - UP_ACC)
 	if not (not r.blocks.is_empty() and grounded and p.dash_t <= 0 and not p.climbing and inp.x != 0 and p.vy >= 0 and push_block(r, p, inp.x, hold)): move_x(r, p, p.vx + push)
 	move_y(r, p, p.vy, hold_down, ev)
 
@@ -679,12 +682,14 @@ static func wind_on(r: Room, q: Dictionary) -> bool:
 	var inv: bool = int(q.get("inv", 0)) == 1
 	return not inv if r.solved else r.grp[int(q.g)] != inv
 
-# Boaz parado com a porta às costas faz abrigo: 6 blocos atrás dele o vento deitado não empurra
+# abrigo: 6 blocos atrás de Boaz parado, ou de um tijolo da mesma altura, o vento deitado não empurra
 static func sheltered(r: Room, p: Player, q: Dictionary) -> bool:
 	var z := r.boaz
-	if z.m != 2 or absf(p.y + p.h - z.y) > 24: return false
-	var d: float = (p.x + 3 - z.x) * signf(q.fx)
-	return d >= -4 and d < 6 * T
+	var s := signf(q.fx)
+	var c := p.x + 3
+	if z.m == 2 and absf(p.y + p.h - z.y) <= 24 and (c - z.x) * s >= -4 and (c - z.x) * s < 6 * T: return true
+	for b in r.blocks: if p.y + p.h > b.y + 2 and p.y < b.y + b.h and (c - b.x - 8) * s >= 4 and (c - b.x - 8) * s < 8 + 6 * T: return true
+	return false
 
 static func hazards(r: Room, p: Player, ev: Array) -> void:
 	var x0 := floori(p.x / T)
