@@ -100,7 +100,7 @@ function makeKey(room, enem, per, c) {
 }
 function search(room, start, cfg) {                            // busca pelo melhor primeiro, com uma frente nova a cada etapa vencida
   const { h: hfn, way, enem, per, coarse, to, limit, canUse } = cfg, key = makeKey(room, enem, per, coarse), seen = new Set(), wordN = s => s.w.filter(Boolean).length;
-  const level = s => s.wi * 100 + wordN(s) * 10 + s.se.filter(q => q[0]).length, timed = per || room.beat || room.gates.length || room.crystals.length || room.enemies.length || room.movers.length;
+  const level = s => s.wi * 100 + wordN(s) * 10 + s.se.filter(q => q[0]).length, timed = per || room.beat || room.echo || room.gates.length || room.crystals.length || room.enemies.length || room.movers.length;
   const acts = p => {
     const g = way[room.wi]; if (g && g[0] === 'w') return [rep(8, IDLE)];
     let a = USES[g] ? (p.onGround ? USE.concat(BASIC, FINE) : USE.concat(BASIC, USEJ)) : BASIC.concat(FINE); const near = Phys.solidRect(room, p.x + 1, p.y, p.w, p.h) || Phys.solidRect(room, p.x - 1, p.y, p.w, p.h);
@@ -112,6 +112,7 @@ function search(room, start, cfg) {                            // busca pelo mel
       ev.length = 0; Phys.step(room, p, list[i], ev); if (p.dead) return null; Phys.stepObjects(room, p, ev, enem || room.enemies.some(e => e.kind === 'pilgrim')); if (p.dead) return null;
       advance(room, p, ev, way);
       if (p.exited) return p.door === to ? { s: Phys.snap(room, p), exited: true, used: i + 1 } : null;
+      if (cfg.stop && room.wi >= cfg.stop && p.onGround && !p.climbing && p.dashT <= 0 && p.dashes === p.maxDashes) return { s: Phys.snap(room, p), stop: true, used: i + 1 };     // fim do trecho
       if (room.wi > w0) return { s: Phys.snap(room, p), used: i + 1 };                          // venceu a etapa: decide de novo já deste quadro
     }
     return { s: Phys.snap(room, p), used: list.length };
@@ -125,7 +126,7 @@ function search(room, start, cfg) {                            // busca pelo mel
     for (const a of acts(p)) {
       const r = sim(n.s, a); if (!r) continue;
       const child = { s: r.s, parent: n, acts: a.slice(0, r.used), g: n.g + (a.cost || r.used), q: n.q + r.used };
-      if (r.exited) { if (r.s.wi >= way.length) return { ok: true, node: child, nodes }; continue; }
+      if (r.stop) return { ok: true, node: child, nodes }; if (r.exited) { if (r.s.wi >= way.length) return { ok: true, node: child, nodes }; continue; }
       const k = key(r.s); if (seen.has(k)) continue; seen.add(k);
       const h = hfn(r.s), lv = level(r.s); if (h < bestH) { bestH = h; best = child; }
       if (way.length && lv > F.lv) { if (args.includes('--etapas')) console.log('   etapa', r.s.wi, JSON.stringify(way[r.s.wi] || 'saída'), 'nós', nodes, 'quadro', child.q, 'em', r.s.p.x + ',' + r.s.p.y); st.push(fresh(child, lv)); break; }
@@ -159,6 +160,7 @@ function solveRoom(def, o = {}) {
   o = Object.assign({ from: 0, to: 1 }, o); const { room, p } = setup(def, o), gcd = (a, b) => b ? gcd(b, a % b) : a, timers = room.movers.filter(m => m.g === undefined).concat(room.rotors);
   let per = timers.reduce((a, m) => a ? a * m.p / gcd(a, m.p) : m.p, 0); if (per > 1500) per = Math.max(...timers.map(m => m.p));
   const way = resolveWay(def, room, o.way); if (o.nowords) for (let i = way.length - 1; i >= 0; i--) if (way[i][2] === 'W') way.splice(i, 1);
+  for (const i of o.pre || []) { const ev = []; Phys.step(room, p, i, ev); Phys.stepObjects(room, p, ev, true); if (o.adv) advance(room, p, ev, way); }          // começo já conhecido (de outra rota)
   room.wi = Math.min(room.wi, way.length); const start = Phys.snap(room, p), exit = distMap(room, doorTiles(room, room.doors[o.to])), maps = way.map(g => typeof g[0] === 'number' ? distMap(room, [g]) : null);
   const nextPos = way.map((g, i) => { for (let k = i; k < way.length; k++) if (maps[k]) return maps[k]; return exit; });
   // ritmo: se a parede da vez fecha o caminho, ou o andaime de destino ainda não existe, vale esperar no chão a batida
@@ -177,7 +179,7 @@ function solveRoom(def, o = {}) {
   const H = s => {
     if (s.wi < way.length) {
       const g = way[s.wi], left = (way.length - s.wi + 1) * 600;
-      if (maps[s.wi]) return rhythm(s.wi, s, goal(s.wi, s, [g], maps[s.wi])) + (!s.p.dashes && (g[2] === 'imp' || s.p.dashT <= 0 && room.bells.some(b => Math.abs(b.x + 5 - g[0] * T - 4) < 5 && Math.abs(b.y + 5 - g[1] * T - 4) < 5)) ? 70 : 0) + left;
+      if (maps[s.wi]) return rhythm(s.wi, s, goal(s.wi, s, [g], maps[s.wi])) + (!s.p.dashes && (g[2] === 'imp' || s.p.dashT <= 0 && room.bells.some(b => Math.abs(b.x + 5 - g[0] * T - 4) < 5 && Math.abs(b.y + 5 - g[1] * T - 4) < 5)) ? 70 : 0) + (g[2] === 'chão' && !room.beams.some(q => q.h && q.y0 === g[1] + 1 && g[0] >= q.x0 && g[0] <= q.x1) ? (s.p.onGround ? 60 : 210) : 0) + left;   // o raio ainda não está lá: melhor esperar no chão
       if (g[0] === 'b') {                                      // empurra pelo lado de trás; se não dá para chegar lá, puxa
         const b = s.b[g[1]], d = g[2] * T - b[0], y = b[1] + 10, L = [b[0] - 3, y], Rr = [b[0] + 18, y], push = d > 0 ? L : Rr, pull = d > 0 ? Rr : L, a = around('b' + g[1] + (d > 0), s, [], [push]);
         return Math.min(595, Math.abs(d) * 1.2 + Math.max(0, restY(room, g, b) - b[1]) * 1.5 + 0.5 * (b[2] ? 0 : a < 1e8 ? a : ((c) => c < 1e8 ? c + 60 : 160)(around('p' + g[1] + (d > 0), s, [], [pull])))) + left;
@@ -198,9 +200,10 @@ function solveRoom(def, o = {}) {
   };
   const res = { id: def.id, solved: false, frames: 0, inputs: null }, t0 = Date.now(); let last = null; const en = room.enemies.some(e => e.kind !== 'pilgrim') ? [false, true] : [false];
   outer: for (const margin of o.margins || [1, 0]) for (const e of en) for (const coarse of o.fine ? [1, 0] : [1]) {
-    Phys.setMargin(margin); const r = search(room, start, { h: H, way, enem: e, per, coarse, to: o.to, limit: o.nodes || NODES, canUse: o.canUse, cap: o.cap });
+    Phys.setMargin(margin); const r = search(room, start, { h: H, way, enem: e, per, coarse, to: o.to, limit: o.nodes || NODES, canUse: o.canUse, cap: o.cap, stop: o.stop });
+    if (r.ok && o.stop) { Phys.setMargin(0); const inputs = (o.pre || []).concat(pathOf(r.node)); if (replay(def, inputs, o).dead) continue; Object.assign(res, { solved: true, inputs, nodes: r.nodes }); break outer; }
     if (r.ok) {
-      Phys.setMargin(0); const inputs = pathOf(r.node), v = replay(def, inputs, o);
+      Phys.setMargin(0); const inputs = (o.pre || []).concat(pathOf(r.node)), v = replay(def, inputs, o);
       if (v.exited) { Object.assign(res, { solved: true, frames: v.frames, inputs, word: v.word, mode: 'm' + margin + (e ? ' inimigos' : '') + (coarse ? '' : ' fino'), nodes: r.nodes, end: v.room }); break outer; }
       res.replayFail = v; if (!e && en.length > 1) break;
     } else last = r;
@@ -221,16 +224,19 @@ const { FLOORS } = require('./levels.js'), only = args.filter(a => !a.startsWith
 const SOL = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE)) : {}, dirs = opt('dir', 'ida,volta,re,palavra').split(','); let fail = 0;
 for (const f of FLOORS) for (const def of f.rooms) {
   if (only.length ? !only.includes(def.id) : false) continue;
-  if (def.boss || def.final || def.doors.length < 2) continue;
+  if (def.boss || def.final) continue;
   const file = OUT && path.join(OUT, def.id + '.json'), S = file && fs.existsSync(file) ? JSON.parse(fs.readFileSync(file)) : Array.isArray(SOL[def.id]) ? {} : SOL[def.id] || {};
   const run = (k, name, o) => {
     if (args.includes('--verify')) { const v = S[k] ? replay(def, unrle(S[k]), o) : {}; if (!v.exited) { fail++; console.log(def.id.padEnd(6), name.padEnd(6), 'FALHOU', S[k] ? (v.dead ? 'morreu' : 'parou') + ` em ${v.x},${v.y} quadro ${v.frames}` : 'sem solução'); } return v.exited ? v : null; }
     if (!dirs.includes(name)) { if (!S[k]) return null; const v = replay(def, unrle(S[k]), o); return v.exited ? v : null; }
+    // sala longa (segs: etapas em que Dag já está em chão firme): prova um trecho de cada vez, sempre a partir de onde o anterior parou
+    if (k === 'i' && def.segs) { let pre = [], bad = 0; for (const stop of def.segs) { const q = solveRoom(def, Object.assign({ fine: false }, o, { pre, stop, adv: 1 })); if (!q.solved) { bad = stop; break; } pre = q.inputs; if (args.includes('--etapas')) console.log('   trecho até', stop, pre.length + 'q', 'nós', q.nodes); } if (bad) console.log('   trecho que faltou: até a etapa', bad); else o = Object.assign({}, o, { pre, adv: 1 }); }
     const r = solveRoom(def, Object.assign({ fine: !args.includes('--fast') }, o)); console.log(def.id.padEnd(6), name.padEnd(6), r.solved ? `ok ${r.frames}q [${r.mode}] nós ${r.nodes}${r.word ? ' palavra' : ''}` : 'NÃO', `(${r.ms}ms)`);
     if (r.solved) { S[k] = rle(r.inputs); return { room: r.end }; }
     fail++; if (S[k] && !replay(def, unrle(S[k]), o).exited) delete S[k]; if (r.best) { console.log(`   parou na etapa ${r.best.wi}/${r.way.length} ${JSON.stringify(r.way[r.best.wi] || 'saída')} em ${r.best.p.x},${r.best.p.y}, h=${Math.round(r.h)}`); if (!args.includes('--nomap')) console.log(mapa(Phys.makeRoom(def), r.best)); } else console.log('   repetição falhou', JSON.stringify({ ...r.replayFail, room: 0, p: 0 })); return null;
   };
-  const ida = run('i', 'ida', { from: 0, to: 1, way: def.way }); if (ida) { const pg = progOf(ida.room); run('v', 'volta', { from: 1, to: 0, pg, way: def.vway || [], nowords: 1, dash: def.gain }); run('r', 're', { from: 1, to: 1, pg, way: [], nowords: 1 }); if (def.late) run('p', 'palavra', { from: 0, to: 1, pg, way: ['W'], dash: 1 }); }   // palavra que só se alcança depois de aprender o impulso
+  if (def.sec) { run('i', 'ida', { from: 0, to: 0, way: def.way, dash: def.late }); if (file) fs.writeFileSync(file, JSON.stringify(S)); else if (!args.includes('--verify')) SOL[def.id] = S; continue; }   // sala escondida: entra, acha as palavras e sai por onde entrou
+  const ida = run('i', 'ida', { from: 0, to: 1, way: def.way }); if (ida) { const pg = progOf(ida.room); if (def.doors[0].s) run('v', 'volta', { from: 1, to: 0, pg, way: def.vway || [], nowords: 1, dash: def.gain }); run('r', 're', { from: 1, to: 1, pg, way: [], nowords: 1 }); if (def.late) run('p', 'palavra', { from: 0, to: 1, pg, way: ['W'], dash: 1 }); if (def.doors[2]) run('s', 'lado', { from: 0, to: 2, pg, way: def.sway || [], nowords: 1, dash: 1, pre: def.spre ? unrle(S.i).slice(0, def.spre) : null }); }   // palavra que só se alcança depois de aprender o impulso
   if (file) fs.writeFileSync(file, JSON.stringify(S)); else if (!args.includes('--verify')) SOL[def.id] = S;
 }
 if (!OUT && !args.includes('--verify')) fs.writeFileSync(FILE, '{\n' + Object.keys(SOL).map(k => JSON.stringify(k) + ':' + JSON.stringify(SOL[k])).join(',\n') + '\n}\n');

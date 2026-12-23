@@ -1066,6 +1066,7 @@ func _here(id: String) -> bool:
 		"boaz7": return not talked.has("boaz7")
 		"sem4": return _floor_n(top) <= 4
 		"sem8": return _floor_n(top) <= 8
+		"boaz10": return not talked.has("boaz10")
 		"vulto": return not talked.has("vulto" + ROOMS[idx].def.id)
 	return true
 
@@ -1083,6 +1084,7 @@ func _set_people(def: Dictionary) -> void:
 
 # conversa que vale agora para quem está na sala
 func _say(id: String) -> String:
+	if id == "icabode" and not murals.has(8): return ""      # só conversa quando há o que olhar
 	var d = ""
 	for q in S.TALK.get(id, []): if _floor_n(top) >= int(q[0]): d = q[1]
 	return d
@@ -1187,6 +1189,7 @@ func _dlg_end() -> void:
 	match id:
 		"acordar": wake_t = -1; hud_l.visible = true; hud_r.visible = true; show_card_for(ROOMS[0].floor); say_hint(S.HINTS["0-1"]); sq = Vector2(0.8, 1.25)
 		"boaz2", "boaz7": _boaz_joins(id)
+		"boaz10": for n in people: if n.id == id: n.go = 1       # desce para tirar todo mundo de perto da base
 		"luta": play_music("boss"); play_sfx("roar"); shake = 24; boss.mode = "idle"; boss.t = 0; _boss_hud()
 		"rende": talked["boss"] = true; _open_summit(); play_sfx("gate"); play_music("heart")
 		"cume": write_save(); start_collapse(); return
@@ -1390,7 +1393,9 @@ func _update_prompt() -> void:
 func _scenes() -> void:
 	var def: Dictionary = ROOMS[idx].def
 	for n in people:
-		if n.go > 0: n.go += 1; n.a = maxf(0.0, 1.0 - n.go / 50.0)
+		if n.go > 0:
+			n.go += 1; n.a = maxf(0.0, 1.0 - n.go / 50.0)
+			if n.id == "boaz10": n.x += 0.9 * n.f
 		elif n.id == "vulto" and absf(p.x + 3 - n.x) < 92 and absf(p.y + 11 - n.feet) < 60:
 			n.go = 1; talked["vulto" + def.id] = true
 			for l in room.lamps: if absf(l.x - n.x) < 60 and not l.lit: l.lit = true; play_sfx("lamp"); burst(l.x, l.y, P.acc, 12)
@@ -1717,14 +1722,14 @@ func _draw_puzzle() -> void:
 	if room.tz > 0:                                        # tempo que falta para a grade fechar
 		var k = room.tz / float(room.tzmax); _rect(world, p.x - 6, p.y - 9, 18, 3, Color("#1a0f1e")); _rect(world, p.x - 5, p.y - 8, 16 * k, 1, Color("#ffd860") if k > 0.3 else Color("#ff6a4a"))
 
-const SPR := {"boaz0": "boaz", "boaz2": "boaz", "boaz5": "boaz", "boaz7": "boaz", "sem4": "sem", "sem8": "sem", "boaz9": "fogueira", "boaz10": "fogueira"}
+const SPR := {"boaz0": "boaz", "boaz2": "boaz", "boaz5": "boaz", "boaz7": "boaz", "sem4": "sem", "sem8": "sem", "boaz9": "fogueira", "boaz10": "boaz"}
 func _draw_people() -> void:
 	for q in lights: if q.on: _rect(world, q.x - 3, q.y - 3, 6, 6, Color("#ffcf6b")); _rect(world, q.x - 1, q.y - 2, 3, 4, Color("#fff6d0"))
 	for n in people:
 		var sn: String = SPR.get(n.id, n.id)
 		if sn == "fogueira": spr("fogueira", int(t / 6) % 4, 24, n.x - 12, n.feet - 25); continue
 		var left: bool = n.f < 0 if n.f != 0 else (p != null and p.x + 3 < n.x)
-		spr(sn, 1 if (t + int(n.x)) % 74 > 40 else 0, 36, n.x - 18, n.feet - 33, left, Color(1, 1, 1, n.a))
+		spr(sn, 2 + int(t / 5) % 6 if n.go > 0 and sn == "boaz" else (1 if (t + int(n.x)) % 74 > 40 else 0), 36, n.x - 18, n.feet - 33, left, Color(1, 1, 1, n.a))
 
 func _draw_enemy(e: Dictionary) -> void:
 	if not e.alive: return
