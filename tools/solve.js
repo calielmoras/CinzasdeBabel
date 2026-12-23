@@ -1,6 +1,6 @@
 // BABEL — o robô. Prova, com a própria física do jogo, que cada sala tem ida (entrada -> saída), volta (saída -> entrada, já resolvida)
 // e retomada (voltou e quer seguir de novo). Uso: node tools/solve.js [ids] [--dir=ida,volta,re] [--nodes=N] [--out=pasta] [--verify]
-// Passos de def.way: [x,y] lugar ou objeto ([x,y,'ar']: sem precisar de chão) · 'W' palavra · 'B' chamar ou soltar Boaz · 'M' girar espelho · 'A' acender ou apagar · ['b',i,x,y?] tijolo i na coluna x · ['p',i,x,y?] peregrino i na coluna x · ['f',i] peregrino i solto · ['w',n] esperar n quadros · ['on',g] / ['off',g] grupo
+// Passos de def.way: [x,y] lugar ou objeto ([x,y,'ar']: sem precisar de chão) · 'W' palavra · 'B' chamar ou soltar Boaz · 'M' girar espelho · 'A' acender ou apagar · ['b',i,x,y?] tijolo i na coluna x · ['p',i,x,y?] peregrino i na coluna x · ['f',i] peregrino i solto · ['m',i] em cima da balsa i · ['w',n] esperar n quadros · ['on',g] / ['off',g] grupo
 const path = require('path'), fs = require('fs'), Phys = require('./phys.js'), { T } = Phys;
 const args = process.argv.slice(2), opt = (k, d) => { const a = args.find(q => q.startsWith('--' + k + '=')); return a ? a.slice(k.length + 3) : d; };
 const NODES = +opt('nodes', 60000), WG = +opt('wg', 0.3), D = 4;
@@ -12,6 +12,7 @@ for (const x of [-1, 0, 1]) for (const j of [0, 1]) { BASIC.push(rep(D, I(x, 0, 
 for (const x of [-1, 0, 1]) BASIC.push([I(x, 0, 1), ...rep(D - 1, I(x, 0))]);                                            // pulo curto
 for (const dx of [-1, 0, 1]) for (const dy of [-1, 0, 1]) if (dx || dy) DASH.push(rep(D, I(dx, dy, 0, 1)), [I(dx, dy, 0, 1), I(dx, dy, 0, 1), I(dx, 0, 1, 1), I(dx, 0, 1, 1)], rep(D, I(dx, dy, 0, 1, 1)));
 for (const x of [-1, 1]) { WAIT.push(rep(16, I(x, 0, 0, 0, 1))); RUN.push(rep(16, I(x, 0))); PULL.push(rep(8, I(x, 0, 0, 0, 1)), rep(2, I(x, 0, 0, 0, 1))); }
+for (const a of WAIT) a.cost = 3;                                                                                         // esperar custa pouco na busca
 const USE = [[I(0, 0, 0, 0, 0, 1), IDLE]], USEJ = [-1, 0, 1].map(x => [I(x, 0, 1, 0, 0, 1), I(x, 0, 1)]);
 const rle = a => { const o = []; for (const i of a) { const k = [i.x, i.y, +i.jump, +i.dash, +i.grab, +i.use], l = o[o.length - 1]; if (l && k.every((v, j) => v === l[j])) l[6]++; else o.push([...k, 1]); } return o; };
 const unrle = a => a.flatMap(q => rep(q[6], I(q[0], q[1], q[2], q[3], q[4], q[5])));
@@ -62,13 +63,14 @@ function advance(room, p, ev, way) {
     if (USES[g]) { const b = way[room.wi - 1]; ok = ev.includes(USES[g]) && (g === 'V' || !b || typeof b[0] !== 'number' || Math.abs(p.x + 3 - b[0] * T - 4) < (g === 'B' ? 7 : 14)); }
     else if (g[0] === 'b') { const b = room.blocks[g[1]]; ok = Math.abs(b.x - g[2] * T) <= (g[4] === undefined ? 3 : g[4]) && b.y === restY(room, g, [b.x, b.y]) && b.vy === 0; }
     else if (g[0] === 'p') { const e = room.enemies.filter(q => q.kind === 'pilgrim')[g[1]]; ok = e.alive && Math.abs(e.x + 3 - g[2] * T - 8) < (g[4] || 5) && (g[3] === undefined || Math.abs(e.y + e.h - (g[3] + 1) * T) < 3); }
+    else if (g[0] === 'm') { const m = room.movers[g[1]]; ok = p.onGround && p.dashT <= 0 && Math.abs(p.y + p.h - m.py) < 3 && p.x + 6 > m.px && p.x < m.px + m.w * T; }
     else if (g[0] === 'f') ok = !room.enemies.filter(q => q.kind === 'pilgrim')[g[1]].alive;
     else if (g[0] === 'w') { ok = ++room.wt > g[1]; if (!ok) break; room.wt = 0; }
     else if (g[0] === 'on') ok = room.grp[g[1]]; else if (g[0] === 'off') ok = !room.grp[g[1]];
     else {
       const [x, y] = g, at = q => Math.abs(q.x + q.w / 2 - x * T - 4) < 5 && Math.abs(q.y + q.h / 2 - y * T - 4) < 5;
       if ((o = room.words.find(at)) || (o = room.keyo.find(at)) || (o = room.gain.find(at))) ok = o.got; else if ((o = room.plates.find(at))) ok = o.t === 6; else if ((o = room.bells.find(at))) ok = ev.includes('swap') && o.cd > 0; else if ((o = room.seals.find(at))) ok = o.lit;
-      else { const plant = USES[way[room.wi + 1]] && g[2] !== 'ar'; ok = Math.abs(p.x + 3 - x * T - 4) < (typeof g[2] === 'number' ? g[2] : plant ? 5 : 9) && Math.abs(p.y + 6 - y * T - 4) < 10 && (!plant || (p.onGround && !p.climbing && p.dashT <= 0)) && (p.onGround || g[2] === 'ar' || !'#p=ABC12'.includes((room.grid[y + 1] || '')[x] || '.')); }
+      else { const nx = way[room.wi + 1], plant = g[2] !== 'ar' && nx && (USES[nx] || nx[0] === 'w'); ok = Math.abs(p.x + 3 - x * T - 4) < (typeof g[2] === 'number' ? g[2] : plant ? 5 : 9) && Math.abs(p.y + 6 - y * T - 4) < 10 && (!plant || (p.onGround && !p.climbing && p.dashT <= 0 && p.vy >= 0 && (USES[nx] || Math.abs(p.vx) < 0.8))) && (p.onGround || g[2] === 'ar' || !'#p=ABC12'.includes((room.grid[y + 1] || '')[x] || '.')); }
     }
     if (!ok) break; room.wi++; ev = [];
   }
@@ -113,7 +115,7 @@ function search(room, start, cfg) {                            // busca pelo mel
     }
     return { s: Phys.snap(room, p), used: list.length };
   };
-  const root = { s: start, parent: null, acts: null, g: 0 }, fresh = (n, lv) => { const h = new Heap(); h.push(n, hfn(n.s)); return { h, lv, n: 0 }; };
+  const root = { s: start, parent: null, acts: null, g: 0, q: 0 }, fresh = (n, lv) => { const h = new Heap(); h.push(n, hfn(n.s)); return { h, lv, n: 0 }; };
   let st = [fresh(root, level(start))], nodes = 0, best = root, bestH = hfn(start), CAP = way.length ? cfg.cap || 1800 : 1e9; seen.add(key(start));
   while (st.length && nodes < limit) {
     const F = st[st.length - 1];
@@ -121,11 +123,11 @@ function search(room, start, cfg) {                            // busca pelo mel
     const n = F.h.pop(); nodes++; F.n++; const p = Phys.restore(room, n.s);
     for (const a of acts(p)) {
       const r = sim(n.s, a); if (!r) continue;
-      const child = { s: r.s, parent: n, acts: a.slice(0, r.used), g: n.g + r.used };
+      const child = { s: r.s, parent: n, acts: a.slice(0, r.used), g: n.g + (a.cost || r.used), q: n.q + r.used };
       if (r.exited) { if (r.s.wi >= way.length) return { ok: true, node: child, nodes }; continue; }
       const k = key(r.s); if (seen.has(k)) continue; seen.add(k);
       const h = hfn(r.s), lv = level(r.s); if (h < bestH) { bestH = h; best = child; }
-      if (way.length && lv > F.lv) { if (args.includes('--etapas')) console.log('   etapa', r.s.wi, JSON.stringify(way[r.s.wi] || 'saída'), 'nós', nodes, 'quadro', child.g, 'em', r.s.p.x + ',' + r.s.p.y); st.push(fresh(child, lv)); break; }
+      if (way.length && lv > F.lv) { if (args.includes('--etapas')) console.log('   etapa', r.s.wi, JSON.stringify(way[r.s.wi] || 'saída'), 'nós', nodes, 'quadro', child.q, 'em', r.s.p.x + ',' + r.s.p.y); st.push(fresh(child, lv)); break; }
       F.h.push(child, h + child.g * WG);
     }
   }
@@ -181,6 +183,7 @@ function solveRoom(def, o = {}) {
       }
       const back = maps[s.wi - 1] ? maps[s.wi - 1](s.p) : 0;
       if (g[0] === 'p') { const e = s.en[pil[g[1]]], tx = g[2] * T + 8; return left + (e[3] ? Math.min(500, Math.abs(e[0] + 3 - tx) * 1.2 + Math.abs(s.p.x + 3 - tx) * 0.2 + (g[3] === undefined ? 0 : Math.abs(e[1] + 7 - (g[3] + 1) * T) * 0.5)) : 560); }
+      if (g[0] === 'm') { const [mx, my] = Phys.moverPos(room.movers[g[1]], room.movers[g[1]].g === undefined ? s.t : s.mt[g[1]]), w = room.movers[g[1]].w * T; return left + Math.min(500, Math.max(0, mx - s.p.x, s.p.x + 6 - mx - w) + Math.abs(my - s.p.y - 11) + (s.p.y + 11 > my + 4 ? 24 : 0)); }
       if (g[0] === 'f') { const e = s.en[pil[g[1]]]; return left + Math.min(500, Math.abs(e[0] - s.p.x) + Math.abs(e[1] - s.p.y - 2) + (s.p.dashes || s.p.dashT > 0 ? 0 : 60)); }
       if (g[0] === 'on' && pil.length) { let d = 0; room.wplates.forEach((q, i) => { if (q.g === g[1] && !s.wp[i]) d += Math.min(200, ...pil.map(k => Math.abs(s.en[k][0] + 3 - q.x - q.w / 2))); }); return left + Math.min(500, d + back * 0.2); }
       return left + (USES[g] ? 20 + (maps[s.wi - 1] ? maps[s.wi - 1](s.p) : 0) : 40);
