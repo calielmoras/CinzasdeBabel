@@ -19,7 +19,8 @@ Abra `project.godot` no Godot 4.5 e aperte F5. Para gerar os executáveis: Proje
 | Andar, mirar, escalar | Setas / WASD | Direcional / analógico |
 | Pular, passar a fala | C / Espaço / K | A |
 | Pular a conversa inteira | segurar o botão de pular | segurar A |
-| Conversar, girar, acender, chamar e mandar Boaz | E / F | B |
+| Conversar, girar, acender | E / F | B |
+| Chamar Boaz: ele fica no lugar; de novo, ele volta | Q / R | B, longe de gente e de peças |
 | Impulso de luz (a partir do andar 3) | X / J / Shift | X |
 | Agarrar | Z / L / V | RB / LB / RT |
 | Pausa, mapa do andar, diário | Esc / P | Start |
