@@ -238,7 +238,7 @@ static func rotor_pos(q: Dictionary, i: int, t: int) -> Vector2i:
 # progresso guardado pelas lâmpadas e pela memória da sala
 static func save_prog(r: Room) -> Dictionary:
 	return {"s": r.seals.map(func(q): return q.lit), "g": r.prog, "o": r.open, "k": r.keyo.map(func(q): return q.got), "n": r.keys, "d": r.locks.map(func(q): return q.open), "tog": r.tog,
-		"b": r.blocks.map(func(q): return [q.x, q.y]), "m": r.mirrors.map(func(q): return q.r), "to": r.torches.map(func(q): return q.on), "ga": r.gates.map(func(q): return q.solid), "bz": [2 if r.boaz.m == 2 else 0, r.boaz.x, r.boaz.y],
+		"b": r.blocks.map(func(q): return [q.x, q.y]), "m": r.mirrors.map(func(q): return q.r), "to": r.torches.map(func(q): return q.on), "ga": r.gates.map(func(q): return q.solid), "bz": [2 if r.boaz.m == 2 and not r.solved else 0, r.boaz.x, r.boaz.y],
 		"bt": r.bt, "mt": r.movers.map(func(q): return q.t), "sh": r.shade.map(func(q): return q.solid), "pi": r.enemies.filter(func(e): return e.kind == "pilgrim").map(func(e): return [e.x, e.y, e.alive]), "v": r.solved}
 
 static func load_prog(r: Room, v: Dictionary) -> void:

@@ -46,7 +46,7 @@ path.forEach((r, i) => {
   if (!prev) return;
   const s = OPP[SIDE[prev.exit]], o = opening(prev, SIDE[prev.exit]); if (!o) { problems.push(prev.id + ': sem saída'); return; }
   if (s === 'L' || s === 'R') {
-    const n = Math.min(o[1] - o[0] + 1, py - 1); if (py < 22 && !r.safe) carve(r, s === 'L' ? 0 : r.map[0].length - 2, py - n + 1, 2, n);
+    const n = Math.min(o[1] - o[0] + 1, py - 1); if (!r.safe) carve(r, s === 'L' ? 0 : r.map[0].length - 2, py - n + 1, 2, n);
     r.doors[0] = { s, a: r.safe ? 0 : py - n + 1, b: py, p: [px, py] };
   } else {
     const W = r.holew || 3, hx = r.hole === undefined ? (px < r.map[0].length / 2 ? 2 : r.map[0].length - 2 - W) : r.hole; carve(r, hx, py + 1, W, r.map.length - py - 1);

@@ -16,17 +16,33 @@ const USE = [[I(0, 0, 0, 0, 0, 1), IDLE]], USEJ = [-1, 0, 1].map(x => [I(x, 0, 1
 const rle = a => { const o = []; for (const i of a) { const k = [i.x, i.y, +i.jump, +i.dash, +i.grab, +i.use], l = o[o.length - 1]; if (l && k.every((v, j) => v === l[j])) l[6]++; else o.push([...k, 1]); } return o; };
 const unrle = a => a.flatMap(q => rep(q[6], I(q[0], q[1], q[2], q[3], q[4], q[5])));
 
-// ---------- distância numa grade de 2 px, desviando do que é sempre sólido ----------
-const G = 2;
-function distMap(room, targets) {
-  const GW = room.w * T / G, GH = room.h * T / G, dist = new Float32Array(GW * GH).fill(1e9), q = [];
-  const free = (x, y) => !'#p^v<>'.includes(room.grid[Math.floor(y * G / T)][Math.floor(x * G / T)]);
-  for (const [tx, ty] of targets) for (let y = ty * T / G; y < (ty + 1) * T / G; y++) for (let x = tx * T / G; x < (tx + 1) * T / G; x++) if (y >= 0 && x >= 0 && x < GW && y < GH) { dist[y * GW + x] = 0; q.push(y * GW + x); }
+// ---------- distância numa grade de 2 px para o centro de Dag (o corpo tem de caber) ----------
+const G = 2, MASK = new Map();
+const block = (m, GW, GH, x, y, w, h, bx, up, dn) => {       // proíbe os centros cujo corpo encostaria no retângulo
+  const x0 = Math.max(0, Math.floor((x - bx) / G) + 1), x1 = Math.min(GW - 1, Math.ceil((x + w + bx) / G) - 1), y0 = Math.max(0, Math.floor((y - up) / G) + 1), y1 = Math.min(GH - 1, Math.ceil((y + h + dn) / G) - 1);
+  for (let j = y0; j <= y1; j++) for (let i = x0; i <= x1; i++) m[j * GW + i] = 1;
+};
+function mask(room) {
+  let m = MASK.get(room.def); if (m) return m; const GW = room.w * T / G, GH = room.h * T / G; m = new Uint8Array(GW * GH);
+  for (let y = 0; y < room.h; y++) for (let x = 0; x < room.w; x++) { const c = room.grid[y][x]; if (c === '#' || c === 'p') block(m, GW, GH, x * T, y * T, T, T, 3, 5, 6); else if ('^v<>'.includes(c)) block(m, GW, GH, x * T, y * T, T, T, 0, 0, 0); }
+  MASK.set(room.def, m); return m;
+}
+function distMap(room, targets, bricks, points) {
+  const GW = room.w * T / G, GH = room.h * T / G, dist = new Float32Array(GW * GH).fill(1e9), q = []; let shut = mask(room);
+  if (bricks) { shut = shut.slice(); for (const [x, y] of bricks) block(shut, GW, GH, x, y, 16, 16, 3, 5, 6); }
+  const put = (x, y) => { if (x >= 0 && y >= 0 && x < GW && y < GH) { dist[y * GW + x] = 0; q.push(y * GW + x); } };
+  for (const [tx, ty] of targets) for (let y = ty * T / G; y < (ty + 1) * T / G; y++) for (let x = tx * T / G; x < (tx + 1) * T / G; x++) put(x, y);
+  for (const [px, py] of points || []) put(Math.floor(px / G), Math.floor(py / G));
   for (let i = 0; i < q.length; i++) {
-    const c = q[i], x = c % GW, y = (c - x) / GW, d = dist[c];
-    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= GW || ny >= GH || !free(nx, ny) || dist[ny * GW + nx] <= d + G) continue; dist[ny * GW + nx] = d + G; q.push(ny * GW + nx); }
+    const c = q[i], x = c % GW, y = (c - x) / GW, d = dist[c] + G;
+    if (x > 0 && !shut[c - 1] && dist[c - 1] > d) { dist[c - 1] = d; q.push(c - 1); } if (x < GW - 1 && !shut[c + 1] && dist[c + 1] > d) { dist[c + 1] = d; q.push(c + 1); }
+    if (y > 0 && !shut[c - GW] && dist[c - GW] > d) { dist[c - GW] = d; q.push(c - GW); } if (y < GH - 1 && !shut[c + GW] && dist[c + GW] > d) { dist[c + GW] = d; q.push(c + GW); }
   }
-  return p => { const gx = Math.max(0, Math.min(GW - 1, Math.floor((p.x + 3) / G))), gy = Math.max(0, Math.min(GH - 1, Math.floor((p.y + 6) / G))); return dist[gy * GW + gx]; };
+  return p => {
+    const gx = Math.max(0, Math.min(GW - 1, Math.floor((p.x + 3) / G))), gy = Math.max(0, Math.min(GH - 1, Math.floor((p.y + 6) / G))); let d = dist[gy * GW + gx];
+    if (d > 1e8) for (let j = Math.max(0, gy - 2); j <= Math.min(GH - 1, gy + 2); j++) for (let i = Math.max(0, gx - 2); i <= Math.min(GW - 1, gx + 2); i++) d = Math.min(d, dist[j * GW + i] + 6);
+    return d;
+  };
 }
 const doorTiles = (room, d) => { const o = []; for (let i = d.a; i <= d.b; i++) o.push(d.s === 'L' ? [0, i] : d.s === 'R' ? [room.w - 1, i] : d.s === 'U' ? [i, 0] : [i, room.h - 1]); return o; };
 
@@ -34,14 +50,16 @@ const doorTiles = (room, d) => { const o = []; for (let i = d.a; i <= d.b; i++) 
 function resolveWay(def, room, way) {
   const wd = room.words[0], wt = wd && [Math.floor((wd.x + 3) / T), Math.floor((wd.y + 3) / T)], tl = o => [Math.floor((o.x + o.w / 2) / T), Math.floor((o.y + o.h / 2) / T)];
   let W = way ? way.slice() : room.keyo.length || room.plates.length || room.bells.length || def.order ? room.keyo.map(tl).concat(room.plates.map(tl)) : [];
-  if (!W.includes('W') && wt && !def.noword) W.unshift('W');
+  if (!W.includes('W') && wt && !def.noword && !def.late) W.unshift('W');
   return W.map(g => g === 'W' ? wt && [...wt, 'W'] : g).filter(Boolean);
 }
+// onde o tijolo b assenta na coluna do passo g
+function restY(room, g, b) { if (g[3] !== undefined) return g[3] * T; const hard = c => c === '#' || c === 'p' || c === '='; let y = Math.floor(b[1] / T) + 2; while (y < room.h - 1 && !hard(room.grid[y][g[2]]) && !hard(room.grid[y][g[2] + 1])) y++; return (y - 2) * T; }
 function advance(room, p, ev, way) {
   while (room.wi < way.length) {
     const g = way[room.wi]; let ok = false, o;
     if (g === 'B') ok = ev.some(e => ['mirror', 'torch', 'boaz:come', 'boaz:back'].includes(e));
-    else if (g[0] === 'b') { const b = room.blocks[g[1]]; ok = Math.abs(b.x - g[2] * T) <= (g[4] === undefined ? 3 : g[4]) && (g[3] === undefined || b.y === g[3] * T) && b.vy === 0; }
+    else if (g[0] === 'b') { const b = room.blocks[g[1]]; ok = Math.abs(b.x - g[2] * T) <= (g[4] === undefined ? 3 : g[4]) && b.y === restY(room, g, [b.x, b.y]) && b.vy === 0; }
     else if (g[0] === 'w') { ok = ++room.wt > g[1]; if (!ok) break; room.wt = 0; }
     else if (g[0] === 'on') ok = room.grp[g[1]]; else if (g[0] === 'off') ok = !room.grp[g[1]];
     else {
@@ -104,7 +122,7 @@ function search(room, start, cfg) {                            // busca pelo mel
       if (r.exited) { if (r.s.wi >= way.length) return { ok: true, node: child, nodes }; continue; }
       const k = key(r.s); if (seen.has(k)) continue; seen.add(k);
       const h = hfn(r.s), lv = level(r.s); if (h < bestH) { bestH = h; best = child; }
-      if (way.length && lv > F.lv) { st.push(fresh(child, lv)); break; }
+      if (way.length && lv > F.lv) { if (args.includes('--etapas')) console.log('   etapa', r.s.wi, JSON.stringify(way[r.s.wi] || 'saída'), 'nós', nodes, 'quadro', child.g, 'em', r.s.p.x + ',' + r.s.p.y); st.push(fresh(child, lv)); break; }
       F.h.push(child, h + child.g * WG);
     }
   }
@@ -138,14 +156,21 @@ function solveRoom(def, o = {}) {
   room.wi = Math.min(room.wi, way.length); const start = Phys.snap(room, p), exit = distMap(room, doorTiles(room, room.doors[o.to])), maps = way.map(g => typeof g[0] === 'number' ? distMap(room, [g]) : null);
   const nextPos = way.map((g, i) => { for (let k = i; k < way.length; k++) if (maps[k]) return maps[k]; return exit; });
   const seals = room.seals.map(q => distMap(room, [[Math.floor((q.x + 6) / T), Math.floor((q.y + 6) / T)]]));
+  const cache = new Map(), around = (k, s, targets, points) => {                 // mesma distância, com os tijolos no caminho
+    const bs = s.b.map(b => [b[0] & ~1, b[1] & ~1]), key = k + '|' + bs.join(';'); let m = cache.get(key); if (!m) { m = distMap(room, targets, bs, points); if (cache.size > 6000) cache.clear(); cache.set(key, m); } return m(s.p);
+  };
+  const doorT = doorTiles(room, room.doors[o.to]), goal = (k, s, targets, plain) => { if (!s.b.length) return plain(s.p); const d = around(k, s, targets); return d < 1e8 ? d : plain(s.p) + 400; };
   const H = s => {
     if (s.wi < way.length) {
       const g = way[s.wi], left = (way.length - s.wi + 1) * 600;
-      if (maps[s.wi]) return maps[s.wi](s.p) + (room.bells.some(b => Math.abs(b.x + 5 - g[0] * T - 4) < 5 && Math.abs(b.y + 5 - g[1] * T - 4) < 5) && !s.p.dashes && s.p.dashT <= 0 ? 70 : 0) + left;
-      if (g[0] === 'b') { const b = s.b[g[1]], d = g[2] * T - b[0], side = (d > 0) !== (g[4] === 'pull') ? b[0] - 6 : b[0] + 16; return Math.min(560, Math.abs(d) * 2 + (Math.abs(s.p.x - side) + Math.abs(s.p.y + 11 - b[1] - 16) * 1.5) * 0.7) + left; }
+      if (maps[s.wi]) return goal(s.wi, s, [g], maps[s.wi]) + (room.bells.some(b => Math.abs(b.x + 5 - g[0] * T - 4) < 5 && Math.abs(b.y + 5 - g[1] * T - 4) < 5) && !s.p.dashes && s.p.dashT <= 0 ? 70 : 0) + left;
+      if (g[0] === 'b') {                                      // empurra pelo lado de trás; se não dá para chegar lá, puxa
+        const b = s.b[g[1]], d = g[2] * T - b[0], y = b[1] + 10, L = [b[0] - 3, y], Rr = [b[0] + 18, y], push = d > 0 ? L : Rr, pull = d > 0 ? Rr : L, a = around('b' + g[1] + (d > 0), s, [], [push]);
+        return Math.min(595, Math.abs(d) * 1.2 + Math.max(0, restY(room, g, b) - b[1]) * 1.5 + 0.5 * (b[2] ? 0 : a < 1e8 ? a : ((c) => c < 1e8 ? c + 60 : 160)(around('p' + g[1] + (d > 0), s, [], [pull])))) + left;
+      }
       return left + (g === 'B' ? 20 : 40);
     }
-    let best = 1e9, n = 0; s.se.forEach((q, i) => { if (!q[0]) { n++; best = Math.min(best, seals[i](s.p)); } }); return n ? best + n * 600 : exit(s.p);
+    let best = 1e9, n = 0; s.se.forEach((q, i) => { if (!q[0]) { n++; best = Math.min(best, seals[i](s.p)); } }); return n ? best + n * 600 : goal('x', s, doorT, exit);
   };
   const res = { id: def.id, solved: false, frames: 0, inputs: null }, t0 = Date.now(); let last = null; const en = room.enemies.some(e => e.kind !== 'pilgrim') ? [false, true] : [false];
   outer: for (const margin of o.margins || [1, 0]) for (const e of en) for (const coarse of o.fine ? [1, 0] : [1]) {
@@ -159,7 +184,7 @@ function solveRoom(def, o = {}) {
   Phys.setMargin(0); if (!res.solved && last) { const s = last.node.s; res.best = s; res.h = last.bestH; res.nodes = last.nodes; res.way = way; res.partial = pathOf(last.node); }
   res.ms = Date.now() - t0; return res;
 }
-const progOf = room => { const v = Phys.saveProg(room); v.v = true; return v; };
+const progOf = room => { room.solved = true; return Phys.saveProg(room); };
 // quadro a quadro: usado para colocar lâmpadas e conferir a versão em GDScript
 function trace(def, inputs, o = {}) {
   o = Object.assign({ from: 0, to: 1 }, o); const out = [], way = resolveWay(def, Phys.makeRoom(def), o.way || def.way); const r = replay(def, inputs, o, (room, p, ev) => { advance(room, p, ev, way); out.push({ x: p.x, y: p.y, g: p.onGround && !p.climbing, ev, wi: room.wi, w: room.words.map(w => w.got), pg: Phys.saveProg(room), tz: room.tz }); }); return { room: r.room, out };
@@ -169,11 +194,11 @@ module.exports = { solveRoom, replay, trace, rle, unrle, progOf, setup, mapa, di
 if (require.main !== module) return;
 
 const { FLOORS } = require('./levels.js'), only = args.filter(a => !a.startsWith('--')), OUT = opt('out', ''), FILE = path.join(__dirname, 'solutions.json');
-const SOL = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE)) : {}, dirs = opt('dir', 'ida,volta,re').split(','); let fail = 0;
+const SOL = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE)) : {}, dirs = opt('dir', 'ida,volta,re,palavra').split(','); let fail = 0;
 for (const f of FLOORS) for (const def of f.rooms) {
   if (only.length ? !only.includes(def.id) : false) continue;
   if (def.boss || def.final || def.doors.length < 2) continue;
-  const file = OUT && path.join(OUT, def.id + '.json'), S = file && fs.existsSync(file) ? JSON.parse(fs.readFileSync(file)) : SOL[def.id] || {};
+  const file = OUT && path.join(OUT, def.id + '.json'), S = file && fs.existsSync(file) ? JSON.parse(fs.readFileSync(file)) : Array.isArray(SOL[def.id]) ? {} : SOL[def.id] || {};
   const run = (k, name, o) => {
     if (args.includes('--verify')) { const v = S[k] ? replay(def, unrle(S[k]), o) : {}; if (!v.exited) { fail++; console.log(def.id.padEnd(6), name.padEnd(6), 'FALHOU', S[k] ? (v.dead ? 'morreu' : 'parou') + ` em ${v.x},${v.y} quadro ${v.frames}` : 'sem solução'); } return v.exited ? v : null; }
     if (!dirs.includes(name)) { if (!S[k]) return null; const v = replay(def, unrle(S[k]), o); return v.exited ? v : null; }
@@ -181,7 +206,7 @@ for (const f of FLOORS) for (const def of f.rooms) {
     if (r.solved) { S[k] = rle(r.inputs); return { room: r.end }; }
     fail++; delete S[k]; if (r.best) { console.log(`   parou na etapa ${r.best.wi}/${r.way.length} ${JSON.stringify(r.way[r.best.wi] || 'saída')} em ${r.best.p.x},${r.best.p.y}, h=${Math.round(r.h)}`); if (!args.includes('--nomap')) console.log(mapa(Phys.makeRoom(def), r.best)); } else console.log('   repetição falhou', JSON.stringify({ ...r.replayFail, room: 0, p: 0 })); return null;
   };
-  const ida = run('i', 'ida', { from: 0, to: 1, way: def.way }); if (ida) { const pg = progOf(ida.room); run('v', 'volta', { from: 1, to: 0, pg, way: def.vway || [], nowords: 1, dash: def.gain }); run('r', 're', { from: 1, to: 1, pg, way: [], nowords: 1 }); }
+  const ida = run('i', 'ida', { from: 0, to: 1, way: def.way }); if (ida) { const pg = progOf(ida.room); run('v', 'volta', { from: 1, to: 0, pg, way: def.vway || [], nowords: 1, dash: def.gain }); run('r', 're', { from: 1, to: 1, pg, way: [], nowords: 1 }); if (def.late) run('p', 'palavra', { from: 0, to: 1, pg, way: ['W'], dash: 1 }); }   // palavra que só se alcança depois de aprender o impulso
   if (file) fs.writeFileSync(file, JSON.stringify(S)); else if (!args.includes('--verify')) SOL[def.id] = S;
 }
 if (!OUT && !args.includes('--verify')) fs.writeFileSync(FILE, '{\n' + Object.keys(SOL).map(k => JSON.stringify(k) + ':' + JSON.stringify(SOL[k])).join(',\n') + '\n}\n');

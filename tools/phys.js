@@ -79,7 +79,7 @@ function rotorPos(r, i, t) {
 function saveProg(room) {
   return {
     s: room.seals.map(q => q.lit), g: room.prog, o: room.open, k: room.keyo.map(q => q.got), n: room.keys, d: room.locks.map(q => q.open), tog: room.tog,
-    b: room.blocks.map(q => [q.x, q.y]), m: room.mirrors.map(q => q.r), to: room.torches.map(q => q.on), ga: room.gates.map(q => q.solid), bz: [room.boaz.m === 2 ? 2 : 0, room.boaz.x, room.boaz.y],
+    b: room.blocks.map(q => [q.x, q.y]), m: room.mirrors.map(q => q.r), to: room.torches.map(q => q.on), ga: room.gates.map(q => q.solid), bz: [room.boaz.m === 2 && !room.solved ? 2 : 0, room.boaz.x, room.boaz.y],
     bt: room.bt, mt: room.movers.map(q => q.t), sh: room.shade.map(q => q.solid), pi: room.enemies.filter(e => e.kind === 'pilgrim').map(e => [e.x, e.y, e.alive]), v: room.solved
   };
 }
