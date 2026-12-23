@@ -22,13 +22,13 @@ const block = (m, GW, GH, x, y, w, h, bx, up, dn) => {       // proíbe os centr
   const x0 = Math.max(0, Math.floor((x - bx) / G) + 1), x1 = Math.min(GW - 1, Math.ceil((x + w + bx) / G) - 1), y0 = Math.max(0, Math.floor((y - up) / G) + 1), y1 = Math.min(GH - 1, Math.ceil((y + h + dn) / G) - 1);
   for (let j = y0; j <= y1; j++) for (let i = x0; i <= x1; i++) m[j * GW + i] = 1;
 };
-function mask(room) {
-  let m = MASK.get(room.def); if (m) return m; const GW = room.w * T / G, GH = room.h * T / G; m = new Uint8Array(GW * GH);
-  for (let y = 0; y < room.h; y++) for (let x = 0; x < room.w; x++) { const c = room.grid[y][x]; if (c === '#' || c === 'p') block(m, GW, GH, x * T, y * T, T, T, 3, 5, 6); else if ('^v<>'.includes(c)) block(m, GW, GH, x * T, y * T, T, T, 0, 0, 0); }
-  MASK.set(room.def, m); return m;
+function mask(room, tog) {                                    // tog: conta também a parede do ritmo que está fechada nessa batida
+  const key = tog === undefined ? room.def : room.def.id + tog; let m = MASK.get(key); if (m) return m; const GW = room.w * T / G, GH = room.h * T / G; m = new Uint8Array(GW * GH);
+  for (let y = 0; y < room.h; y++) for (let x = 0; x < room.w; x++) { const c = room.grid[y][x]; if (c === '#' || c === 'p' || (tog !== undefined && c === (tog ? 'B' : 'A') && room.tall[y * room.w + x])) block(m, GW, GH, x * T, y * T, T, T, 3, 5, 6); else if ('^v<>'.includes(c)) block(m, GW, GH, x * T, y * T, T, T, 0, 0, 0); }
+  MASK.set(key, m); return m;
 }
-function distMap(room, targets, bricks, points) {
-  const GW = room.w * T / G, GH = room.h * T / G, dist = new Float32Array(GW * GH).fill(1e9), q = []; let shut = mask(room);
+function distMap(room, targets, bricks, points, tog) {
+  const GW = room.w * T / G, GH = room.h * T / G, dist = new Float32Array(GW * GH).fill(1e9), q = []; let shut = mask(room, tog);
   if (bricks) { shut = shut.slice(); for (const [x, y] of bricks) block(shut, GW, GH, x, y, 16, 16, 3, 5, 6); }
   const put = (x, y) => { if (x >= 0 && y >= 0 && x < GW && y < GH) { dist[y * GW + x] = 0; q.push(y * GW + x); } };
   for (const [tx, ty] of targets) for (let y = ty * T / G; y < (ty + 1) * T / G; y++) for (let x = tx * T / G; x < (tx + 1) * T / G; x++) put(x, y);
@@ -66,7 +66,7 @@ function advance(room, p, ev, way) {
     else {
       const [x, y] = g, at = q => Math.abs(q.x + q.w / 2 - x * T - 4) < 5 && Math.abs(q.y + q.h / 2 - y * T - 4) < 5;
       if ((o = room.words.find(at)) || (o = room.keyo.find(at)) || (o = room.gain.find(at))) ok = o.got; else if ((o = room.plates.find(at))) ok = o.t === 6; else if ((o = room.bells.find(at))) ok = ev.includes('swap') && o.cd > 0; else if ((o = room.seals.find(at))) ok = o.lit;
-      else { const plant = USES[way[room.wi + 1]] && g[2] !== 'ar'; ok = Math.abs(p.x + 3 - x * T - 4) < (typeof g[2] === 'number' ? g[2] : plant ? 5 : 9) && Math.abs(p.y + 6 - y * T - 4) < 10 && (!plant || (p.onGround && !p.climbing)); }
+      else { const plant = USES[way[room.wi + 1]] && g[2] !== 'ar'; ok = Math.abs(p.x + 3 - x * T - 4) < (typeof g[2] === 'number' ? g[2] : plant ? 5 : 9) && Math.abs(p.y + 6 - y * T - 4) < 10 && (!plant || (p.onGround && !p.climbing && p.dashT <= 0)) && (p.onGround || g[2] === 'ar' || !'#p=ABC12'.includes((room.grid[y + 1] || '')[x] || '.')); }
     }
     if (!ok) break; room.wi++; ev = [];
   }
@@ -112,10 +112,10 @@ function search(room, start, cfg) {                            // busca pelo mel
     return { s: Phys.snap(room, p), used: list.length };
   };
   const root = { s: start, parent: null, acts: null, g: 0 }, fresh = (n, lv) => { const h = new Heap(); h.push(n, hfn(n.s)); return { h, lv, n: 0 }; };
-  let st = [fresh(root, level(start))], nodes = 0, best = root, bestH = hfn(start); const CAP = way.length ? cfg.cap || 9000 : 1e9; seen.add(key(start));
+  let st = [fresh(root, level(start))], nodes = 0, best = root, bestH = hfn(start), CAP = way.length ? cfg.cap || 1800 : 1e9; seen.add(key(start));
   while (st.length && nodes < limit) {
     const F = st[st.length - 1];
-    if (!F.h.size || F.n > CAP) { if (st.length === 1 && F.h.size) F.n = 0; else { F.n = 0; st.pop(); if (F.h.size) st.unshift(F); continue; } }
+    if (!F.h.size || F.n > CAP) { if (st.length === 1 && F.h.size) F.n = 0; else { F.n = 0; st.pop(); if (F.h.size) st.unshift(F); CAP *= 1.15; continue; } }
     const n = F.h.pop(); nodes++; F.n++; const p = Phys.restore(room, n.s);
     for (const a of acts(p)) {
       const r = sim(n.s, a); if (!r) continue;
@@ -156,6 +156,13 @@ function solveRoom(def, o = {}) {
   const way = resolveWay(def, room, o.way); if (o.nowords) for (let i = way.length - 1; i >= 0; i--) if (way[i][2] === 'W') way.splice(i, 1);
   room.wi = Math.min(room.wi, way.length); const start = Phys.snap(room, p), exit = distMap(room, doorTiles(room, room.doors[o.to])), maps = way.map(g => typeof g[0] === 'number' ? distMap(room, [g]) : null);
   const nextPos = way.map((g, i) => { for (let k = i; k < way.length; k++) if (maps[k]) return maps[k]; return exit; });
+  // ritmo: se a parede da vez fecha o caminho, ou o andaime de destino ainda não existe, vale esperar no chão a batida
+  const wall = room.beat && !room.solved && room.tall.some(Boolean), under = way.map(g => typeof g[0] === 'number' && room.beat && !room.solved ? (room.grid[g[1] + 1] || '')[g[0]] : ''), byTog = [];
+  const rhythm = (i, s, d) => {
+    if (!room.beat || room.solved) return d; let need = under[i] === (s.tog ? 'A' : 'B');
+    if (wall) { const T2 = byTog[i] || (byTog[i] = [0, 1].map(t => distMap(room, i < way.length ? [way[i]] : doorTiles(room, room.doors[o.to]), null, null, t))), q = T2[+s.tog](s.p); if (q > 1e8) need = true; else if (!s.b.length) d = q; }
+    if (!need) return d; const until = room.beatg >= 0 && s.gr[room.beatg] ? 120 : room.beat - s.bt; return until < 34 ? d : d + until * 0.5 + (s.p.onGround || s.p.climbing ? 0 : 150);
+  };
   const seals = room.seals.map(q => distMap(room, [[Math.floor((q.x + 6) / T), Math.floor((q.y + 6) / T)]]));
   const cache = new Map(), around = (k, s, targets, points) => {                 // mesma distância, com os tijolos no caminho
     const bs = s.b.map(b => [b[0] & ~1, b[1] & ~1]), key = k + '|' + bs.join(';'); let m = cache.get(key); if (!m) { m = distMap(room, targets, bs, points); if (cache.size > 6000) cache.clear(); cache.set(key, m); } return m(s.p);
@@ -164,14 +171,14 @@ function solveRoom(def, o = {}) {
   const H = s => {
     if (s.wi < way.length) {
       const g = way[s.wi], left = (way.length - s.wi + 1) * 600;
-      if (maps[s.wi]) return goal(s.wi, s, [g], maps[s.wi]) + (room.bells.some(b => Math.abs(b.x + 5 - g[0] * T - 4) < 5 && Math.abs(b.y + 5 - g[1] * T - 4) < 5) && !s.p.dashes && s.p.dashT <= 0 ? 70 : 0) + left;
+      if (maps[s.wi]) return rhythm(s.wi, s, goal(s.wi, s, [g], maps[s.wi])) + (room.bells.some(b => Math.abs(b.x + 5 - g[0] * T - 4) < 5 && Math.abs(b.y + 5 - g[1] * T - 4) < 5) && !s.p.dashes && s.p.dashT <= 0 ? 70 : 0) + left;
       if (g[0] === 'b') {                                      // empurra pelo lado de trás; se não dá para chegar lá, puxa
         const b = s.b[g[1]], d = g[2] * T - b[0], y = b[1] + 10, L = [b[0] - 3, y], Rr = [b[0] + 18, y], push = d > 0 ? L : Rr, pull = d > 0 ? Rr : L, a = around('b' + g[1] + (d > 0), s, [], [push]);
         return Math.min(595, Math.abs(d) * 1.2 + Math.max(0, restY(room, g, b) - b[1]) * 1.5 + 0.5 * (b[2] ? 0 : a < 1e8 ? a : ((c) => c < 1e8 ? c + 60 : 160)(around('p' + g[1] + (d > 0), s, [], [pull])))) + left;
       }
-      return left + (USES[g] ? 20 : 40);
+      return left + (USES[g] ? 20 + (maps[s.wi - 1] ? maps[s.wi - 1](s.p) : 0) : 40);
     }
-    let best = 1e9, n = 0; s.se.forEach((q, i) => { if (!q[0]) { n++; best = Math.min(best, seals[i](s.p)); } }); return n ? best + n * 600 : goal('x', s, doorT, exit);
+    let best = 1e9, n = 0; s.se.forEach((q, i) => { if (!q[0]) { n++; best = Math.min(best, seals[i](s.p)); } }); return n ? best + n * 600 : rhythm(way.length, s, goal('x', s, doorT, exit));
   };
   const res = { id: def.id, solved: false, frames: 0, inputs: null }, t0 = Date.now(); let last = null; const en = room.enemies.some(e => e.kind !== 'pilgrim') ? [false, true] : [false];
   outer: for (const margin of o.margins || [1, 0]) for (const e of en) for (const coarse of o.fine ? [1, 0] : [1]) {
@@ -205,7 +212,7 @@ for (const f of FLOORS) for (const def of f.rooms) {
     if (!dirs.includes(name)) { if (!S[k]) return null; const v = replay(def, unrle(S[k]), o); return v.exited ? v : null; }
     const r = solveRoom(def, Object.assign({ fine: !args.includes('--fast') }, o)); console.log(def.id.padEnd(6), name.padEnd(6), r.solved ? `ok ${r.frames}q [${r.mode}] nós ${r.nodes}${r.word ? ' palavra' : ''}` : 'NÃO', `(${r.ms}ms)`);
     if (r.solved) { S[k] = rle(r.inputs); return { room: r.end }; }
-    fail++; delete S[k]; if (r.best) { console.log(`   parou na etapa ${r.best.wi}/${r.way.length} ${JSON.stringify(r.way[r.best.wi] || 'saída')} em ${r.best.p.x},${r.best.p.y}, h=${Math.round(r.h)}`); if (!args.includes('--nomap')) console.log(mapa(Phys.makeRoom(def), r.best)); } else console.log('   repetição falhou', JSON.stringify({ ...r.replayFail, room: 0, p: 0 })); return null;
+    fail++; if (S[k] && !replay(def, unrle(S[k]), o).exited) delete S[k]; if (r.best) { console.log(`   parou na etapa ${r.best.wi}/${r.way.length} ${JSON.stringify(r.way[r.best.wi] || 'saída')} em ${r.best.p.x},${r.best.p.y}, h=${Math.round(r.h)}`); if (!args.includes('--nomap')) console.log(mapa(Phys.makeRoom(def), r.best)); } else console.log('   repetição falhou', JSON.stringify({ ...r.replayFail, room: 0, p: 0 })); return null;
   };
   const ida = run('i', 'ida', { from: 0, to: 1, way: def.way }); if (ida) { const pg = progOf(ida.room); run('v', 'volta', { from: 1, to: 0, pg, way: def.vway || [], nowords: 1, dash: def.gain }); run('r', 're', { from: 1, to: 1, pg, way: [], nowords: 1 }); if (def.late) run('p', 'palavra', { from: 0, to: 1, pg, way: ['W'], dash: 1 }); }   // palavra que só se alcança depois de aprender o impulso
   if (file) fs.writeFileSync(file, JSON.stringify(S)); else if (!args.includes('--verify')) SOL[def.id] = S;

@@ -1698,8 +1698,8 @@ func _draw_puzzle() -> void:
 		var g = room.grid[ty][tx]; var v = Vector2(tx * T, ty * T)
 		match g:
 			"A", "B":
-				var on = room.tog == (g == "B")
-				var soon = room.beat > 0 and room.bt > room.beat - 24 and (room.bt / 4) % 2 == 0      # pisca antes de trocar
+				var on = Phys.is_solid_tile(room, tx, ty)
+				var soon = room.beat > 0 and not room.solved and room.bt > room.beat - 24 and (room.bt / 4) % 2 == 0      # pisca antes de trocar
 				spr("trocas", (0 if g == "A" else 2) + (0 if on else 1), 8, v.x, v.y, false, Color(1.7, 1.7, 1.7) if swap_t > 5 or soon else (Color(0.75, 0.9, 1.3) if room.beatg >= 0 and room.grp[room.beatg] else Color.WHITE))
 			"Z": spr("grade", 0 if room.tz <= 0 and not room.solved else 1, 8, v.x, v.y, false, Color(1.6, 1.6, 1.6) if room.tz > 0 and room.tz < 60 and (t / 5) % 2 else Color.WHITE)
 			"H": if not room.locks[room.lock_of[Vector2i(tx, ty)]].open: spr("porta", 0, 8, v.x, v.y)

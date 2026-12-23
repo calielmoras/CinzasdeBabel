@@ -60,6 +60,9 @@ function makeRoom(def) {
     else if (c === 'o') { room.lamps.push({ x: px + 4, y: py + 4, lit: false, torch: true }); clear(); }
     else if (c === 'L') { room.lamps.push({ x: px + 4, y: py + 4, lit: false }); clear(); }
   }
+  // blocos A/B em pé (3 ou mais) são parede; deitados, são ponte. Sala resolvida: a ponte fica, a parede some
+  room.tall = new Uint8Array(room.w * room.h);
+  for (let tx = 0; tx < room.w; tx++) for (let ty = 0; ty < room.h;) { const c = grid[ty][tx]; let k = ty + 1; while (k < room.h && grid[k][tx] === c) k++; if ((c === 'A' || c === 'B') && k - ty >= 3) for (let y = ty; y < k; y++) room.tall[y * room.w + tx] = 1; ty = k; }
   return room;
 }
 
@@ -124,8 +127,8 @@ function isSolidTile(room, tx, ty) {
     case '#': case 'p': return true;
     case 'g': return room.gates[room.gateOf[ty * room.w + tx]].solid;
     case 'G': return !room.open;
-    case 'A': return !room.tog;
-    case 'B': return room.tog;
+    case 'A': return room.solved ? !room.tall[ty * room.w + tx] : !room.tog;
+    case 'B': return room.solved ? !room.tall[ty * room.w + tx] : room.tog;
     case 'Z': return room.tz <= 0 && !room.solved;
     case 'H': return !room.locks[room.lockOf[tx + ',' + ty]].open;
     case 'C': return room.crumbles[tx + ',' + ty].state !== 2;
@@ -477,7 +480,7 @@ function stepObjects(room, p, ev, withEnemies) {
     if (b.cd > 0) { b.cd--; continue; }
     if (p.dashT > 0 && overlap(p, b)) { b.cd = 24; room.tp = !room.tp; p.dashes = p.maxDashes; p.stamina = K.STAMINA; ev.push('bell'); }
   }
-  if (room.beat > 0 && !(room.beatg >= 0 && room.grp[room.beatg])) { if (++room.bt >= room.beat) { room.bt = 0; room.tp = true; } }
+  if (room.beat > 0 && !room.solved && !(room.beatg >= 0 && room.grp[room.beatg])) { if (++room.bt >= room.beat) { room.bt = 0; room.tp = true; } }
   if (room.tp && !bodyInTiles(room, p, room.tog ? 'A' : 'B')) { room.tp = false; room.tog = !room.tog; ev.push(room.beat ? 'beat' : 'swap'); }
   if (room.tz > 0) { room.tz--; if (room.tz === 0) { if (inTiles(room, p, 'Z')) room.tz = 1; else ev.push('shut'); } }
   for (const q of room.plates) { if (q.t > 0) q.t--; if (p.vy >= 0 && overlap(p, q)) { if (q.t === 0) ev.push('plate'); q.t = 6; room.tz = room.def.tz || 180; } }

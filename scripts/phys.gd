@@ -101,6 +101,7 @@ class Room:
 	var torches: Array = []
 	var shade: Array = []
 	var shade_of := {}
+	var tall := PackedByteArray()  # blocos A/B em pé (parede): somem quando a sala está resolvida; os deitados (ponte) ficam
 	var beat := 0
 	var beatg := -1
 	var bt := 0
@@ -217,6 +218,16 @@ static func make_room(def: Dictionary) -> Room:
 						r.locks.append(d)
 				_: clear = false
 			if clear: r.grid[ty][tx] = "."
+	r.tall.resize(r.w * r.h); r.tall.fill(0)
+	for tx in r.w:
+		var ty := 0
+		while ty < r.h:
+			var c: String = r.grid[ty][tx]
+			var k := ty + 1
+			while k < r.h and r.grid[k][tx] == c: k += 1
+			if (c == "A" or c == "B") and k - ty >= 3:
+				for y in range(ty, k): r.tall[y * r.w + tx] = 1
+			ty = k
 	return r
 
 static func mover_pos(m: Dictionary, t: int) -> Vector2i:
@@ -304,8 +315,8 @@ static func is_solid_tile(r: Room, tx: int, ty: int) -> bool:
 		"#", "p": return true
 		"g": return r.gates[r.gate_of[ty * r.w + tx]].solid
 		"G": return not r.open
-		"A": return not r.tog
-		"B": return r.tog
+		"A": return r.tall[ty * r.w + tx] == 0 if r.solved else not r.tog
+		"B": return r.tall[ty * r.w + tx] == 0 if r.solved else r.tog
 		"Z": return r.tz <= 0 and not r.solved
 		"H": return not r.locks[r.lock_of[Vector2i(tx, ty)]].open
 		"C": return r.crumbles[Vector2i(tx, ty)].state != 2
@@ -751,7 +762,7 @@ static func step_objects(r: Room, p: Player, ev: Array, with_enemies: bool) -> v
 			b.cd -= 1; continue
 		if p.dash_t > 0 and overlap(p.x, p.y, p.w, p.h, b.x, b.y, b.w, b.h):
 			b.cd = 24; r.tp = not r.tp; p.dashes = p.max_dashes; p.stamina = STAMINA; ev.append("bell")
-	if r.beat > 0 and not (r.beatg >= 0 and r.grp[r.beatg]):
+	if r.beat > 0 and not r.solved and not (r.beatg >= 0 and r.grp[r.beatg]):
 		r.bt += 1
 		if r.bt >= r.beat: r.bt = 0; r.tp = true
 	if r.tp and not body_in_tiles(r, p, "A" if r.tog else "B"):
