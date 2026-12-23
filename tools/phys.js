@@ -252,10 +252,14 @@ function stepBlocks(room, p, ev) {
 }
 
 // ---------- interagir: espelho, tocha, Boaz ----------
-function doUse(room, p, ev) {
+// alone: Boaz tem botão próprio (é assim no jogo). O robô usa um botão só para as duas coisas
+function doUse(room, p, ev, alone) {
   const near = q => overlap({ x: p.x - K.REACH, y: p.y - K.REACH, w: p.w + 2 * K.REACH, h: p.h + 2 * K.REACH }, { x: q.x * T, y: q.y * T, w: T, h: T });
   for (const q of room.mirrors) if (!q.fix && near(q)) { q.r ^= 1; ev.push('mirror'); return; }
   for (const q of room.torches) if (near(q)) { q.on = !q.on; ev.push('torch'); return; }
+  if (!alone) doBoaz(room, p, ev);
+}
+function doBoaz(room, p, ev) {
   if (!room.hasBoaz) return;
   const z = room.boaz;
   if (z.m > 0) { z.m = 0; ev.push('boaz:back'); return; }
@@ -306,7 +310,7 @@ function litNow(room) {                                        // claro ou escur
 function isLit(room, tx, ty) { for (const q of room.torches) if (q.on && (q.x - tx) * (q.x - tx) + (q.y - ty) * (q.y - ty) <= q.r * q.r) return true; return false; }
 
 // ---------- um quadro de Dag ----------
-// inp: {x, y, jump, dash, grab, use}
+// inp: {x, y, jump, dash, grab, use} e, no jogo, call (só no quadro do aperto)
 function step(room, p, inp, ev) {
   ev = ev || [];
   if (p.dead || p.exited) return ev;
@@ -331,7 +335,8 @@ function step(room, p, inp, ev) {
     p.coyote = K.COYOTE; p.stamina = K.STAMINA;
     if (p.dashT <= 0 && p.refillLock <= 0 && p.dashes < p.maxDashes) { p.dashes = p.maxDashes; ev.push('refill'); }
   } else if (p.coyote > 0) p.coyote--;
-  if (usePressed) doUse(room, p, ev);
+  if (usePressed) doUse(room, p, ev, inp.call !== undefined);
+  if (inp.call) doBoaz(room, p, ev);
 
   const wallR1 = gripRect(room, p.x + 1, p.y, p.w, p.h), wallL1 = gripRect(room, p.x - 1, p.y, p.w, p.h);
   const wallR2 = gripRect(room, p.x + 2, p.y, p.w, p.h), wallL2 = gripRect(room, p.x - 2, p.y, p.w, p.h);

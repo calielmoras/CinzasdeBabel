@@ -169,7 +169,7 @@ func _ready() -> void:
 	if "--autotest=" in " ".join(OS.get_cmdline_user_args()): add_child(load("res://scripts/teste.gd").new(self))
 
 # ---------- entrada ----------
-const ACTIONS := [["left", "Esquerda"], ["right", "Direita"], ["up", "Cima"], ["down", "Baixo"], ["jump", "Pular"], ["dash", "Impulso de luz"], ["grab", "Agarrar"], ["use", "Conversar / agir"], ["pause", "Pausa"]]
+const ACTIONS := [["left", "Esquerda"], ["right", "Direita"], ["up", "Cima"], ["down", "Baixo"], ["jump", "Pular"], ["dash", "Impulso de luz"], ["grab", "Agarrar"], ["use", "Conversar / agir"], ["call", "Chamar Boaz"], ["pause", "Pausa"]]
 var binds = {}   # acao -> {"k": [teclas físicas], "j": ["b0", "a5+"...]}  (b = botão, a = eixo e sentido)
 
 func _default_binds() -> void:
@@ -177,7 +177,7 @@ func _default_binds() -> void:
 		"left": {"k": [KEY_LEFT, KEY_A], "j": ["b13", "a0-"]}, "right": {"k": [KEY_RIGHT, KEY_D], "j": ["b14", "a0+"]},
 		"up": {"k": [KEY_UP, KEY_W], "j": ["b11", "a1-"]}, "down": {"k": [KEY_DOWN, KEY_S], "j": ["b12", "a1+"]},
 		"jump": {"k": [KEY_C, KEY_SPACE, KEY_K], "j": ["b0"]}, "dash": {"k": [KEY_X, KEY_J, KEY_SHIFT], "j": ["b2"]},
-		"grab": {"k": [KEY_Z, KEY_L, KEY_V], "j": ["b10", "b9", "a5+"]}, "use": {"k": [KEY_E, KEY_F], "j": ["b1"]}, "pause": {"k": [KEY_ESCAPE, KEY_P], "j": ["b6"]}}
+		"grab": {"k": [KEY_Z, KEY_L, KEY_V], "j": ["b10", "b9", "a5+"]}, "use": {"k": [KEY_E, KEY_F], "j": ["b1"]}, "call": {"k": [KEY_Q, KEY_R], "j": ["b1"]}, "pause": {"k": [KEY_ESCAPE, KEY_P], "j": ["b6"]}}
 
 func _joy_event(c: String) -> InputEvent:
 	if c[0] == "b":
@@ -193,11 +193,24 @@ func _apply_binds() -> void:
 			var e = InputEventKey.new(); e.physical_keycode = int(k); InputMap.action_add_event(a, e)
 		for c in binds[a].j: InputMap.action_add_event(a, _joy_event(c))
 
+# conversar e chamar Boaz podem dividir o mesmo botão
+func _share(a: String, b: String) -> bool: return a in ["use", "call"] and b in ["use", "call"]
+
+# opções gravadas antes do botão de Boaz: até a versão 4 o B também dava o impulso, e isso ficava guardado
+func _old_binds() -> void:
+	if binds.dash.j.size() > 1: binds.dash.j.erase("b1")
+	for q in [["k", [KEY_E, KEY_Q, KEY_F, KEY_R, KEY_T, KEY_G, KEY_H]], ["j", ["b1", "b3", "a4+", "b7", "b8"]]]:
+		var free = func(a, c): return not binds.keys().any(func(o): return o != a and not _share(o, a) and binds[o][q[0]].has(c))
+		for a in ["use", "call"]:
+			var mine = binds[a][q[0]].filter(func(c): return free.call(a, c))
+			if mine.is_empty(): mine = q[1].filter(func(c): return free.call(a, c) and (q[0] == "j" or not (binds.use.k + binds.call.k).has(c))).slice(0, 1)
+			if not mine.is_empty(): binds[a][q[0]] = mine
+
 # troca a tecla/botão de uma ação. Se já era de outra, as duas trocam de lugar: nenhuma ação fica sem comando.
 func rebind(a: String, dev: String, code) -> void:
 	var old = binds[a][dev]
 	for o in binds:
-		if o != a and binds[o][dev].has(code):
+		if o != a and not _share(o, a) and binds[o][dev].has(code):
 			binds[o][dev].erase(code)
 			if binds[o][dev].is_empty(): binds[o][dev] = [old[0]]
 	binds[a][dev] = [code]
@@ -249,7 +262,20 @@ func _notification(what: int) -> void:
 func read_input() -> Dictionary:
 	var x = (1 if Input.is_action_pressed("right") else 0) - (1 if Input.is_action_pressed("left") else 0)
 	var y = (1 if Input.is_action_pressed("down") else 0) - (1 if Input.is_action_pressed("up") else 0)
-	return {"x": x, "y": y, "jump": Input.is_action_pressed("jump"), "dash": Input.is_action_pressed("dash"), "grab": Input.is_action_pressed("grab"), "use": Input.is_action_pressed("use")}
+	return {"x": x, "y": y, "jump": Input.is_action_pressed("jump"), "dash": Input.is_action_pressed("dash"), "grab": Input.is_action_pressed("grab"), "use": Input.is_action_pressed("use"), "call": Input.is_action_pressed("call")}
+
+# chamar Boaz: vale o aperto. Quem aperta no ar é atendido ao pousar.
+# No controle, B serve para conversar e para chamar Boaz: perto de alguém ou de uma peça, vale a conversa ou a peça.
+var call_was = false
+var call_t = 0
+func _call_now(inp: Dictionary) -> bool:
+	if call_t > 0: call_t -= 1
+	if inp.call and not call_was and room.has_boaz and not (inp.use and (near_who != null or _near_piece())): call_t = 1 if no_talk else 24
+	call_was = inp.call
+	return call_t > 0
+
+func _near_piece() -> bool:
+	return room.mirrors.any(func(q): return not q.fix and Phys.near_piece(p, q)) or room.torches.any(func(q): return Phys.near_piece(p, q))
 
 var axis_on = {}            # eixos empurrados: um empurrão conta uma vez só
 func _input(e: InputEvent) -> void:
@@ -860,6 +886,7 @@ func _load_settings() -> void:
 				if not v is Array: continue
 				var good = v.filter(func(q): return (q is float and q > 0) if dev == "k" else (q is String and _good_code(q)))
 				if not good.is_empty(): binds[a][dev] = good.map(func(q): return int(q) if dev == "k" else q)
+	if sb is Dictionary and not sb.has("call"): _old_binds()
 	if s.get("fullscreen") == true: DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 
 func _good_code(c: String) -> bool:
@@ -979,7 +1006,7 @@ func enter_room(i: int, door := 0, show_card = null, sliding := false) -> void:
 	if not (sliding and boaz.follows() and room.has_boaz): boaz.setup(room.has_boaz, room, p)
 	_set_pal(R.floor.pal); title_room = false
 	_load_bg("heart" if room.final else R.floor.pal); room_tex = load("res://art/rooms/" + R.def.id + ".png")
-	check = null; gate_t = 40 if room.open else 0; echo_pos = []; near_who = null; mural_t = 60 if R.def.has("mural") and murals.has(int(R.def.mural.n)) else 0
+	check = null; gate_t = 40 if room.open else 0; echo_pos = []; near_who = null; call_t = 0; plate_t = 0; mural_t = 60 if R.def.has("mural") and murals.has(int(R.def.mural.n)) else 0
 	boss = null; boss_box.visible = false
 	if room.boss:
 		if talked.has("boss"): _open_summit()
@@ -1116,7 +1143,7 @@ func die(silent := false) -> void:
 	p.dead = true; dead_t = 12 if silent else 36
 
 func respawn() -> void:
-	Phys.reset_room(room); _remember(); _new_dag(); scarf = []; trail = []; ghosts = []; echo_pos = []
+	call_t = 0; plate_t = 0; Phys.reset_room(room); _remember(); _new_dag(); scarf = []; trail = []; ghosts = []; echo_pos = []
 	if check != null: p.x = check.x; p.y = check.y; Phys.load_prog(room, check.pg)
 	cam = cam_goal(); gate_t = 40 if room.open else 0
 	if boss != null: room.enemies = []; boss.restart_phase(); _boss_hud()
@@ -1188,7 +1215,7 @@ func dlg_skip() -> void:
 	_dlg_end()
 
 func _dlg_end() -> void:
-	var id: String = dlg.id; dlg_panel.visible = false; dlg_tip.visible = false; dlg_bar.visible = false; talked[id] = true; ok_hold = 0; state = "play"; p.pj = true; p.pd = true; p.pu = true
+	var id: String = dlg.id; dlg_panel.visible = false; dlg_tip.visible = false; dlg_bar.visible = false; talked[id] = true; ok_hold = 0; state = "play"; p.pj = true; p.pd = true; p.pu = true; call_was = true
 	match id:
 		"acordar": wake_t = -1; hud_l.visible = true; hud_r.visible = true; show_card_for(ROOMS[0].floor); say_hint(S.HINTS["0-1"]); sq = Vector2(0.8, 1.25)
 		"boaz2", "boaz7": _boaz_joins(id)
@@ -1201,7 +1228,6 @@ func _dlg_end() -> void:
 func _boaz_joins(id: String) -> void:
 	for n in people: if n.id == id: boaz.setup(true, room, p); boaz.x = n.x; boaz.sx = n.x; boaz.y = n.feet; boaz.a = 1.0
 	people = people.filter(func(n): return n.id != id); room.has_boaz = true
-	if id == "boaz2": say_hint("{k:use}  Boaz fica onde você está. De novo: ele volta, de onde estiver", 12.0)
 
 func step_dialog() -> void:
 	var full: String = dlg.txt
@@ -1326,7 +1352,7 @@ func update() -> void:
 	if freeze > 0:
 		freeze -= 1
 		if inp.jump and freeze < 80: freeze = 0
-		p.pj = inp.jump; p.pd = inp.dash; p.pu = inp.use; return
+		p.pj = inp.jump; p.pd = inp.dash; p.pu = inp.use; call_was = inp.call; return
 	if dead_t > 0:
 		dead_t -= 1
 		if dead_t == 0: respawn()
@@ -1342,8 +1368,12 @@ func update() -> void:
 	if inp.use and not p.pu and near_who != null and p.on_ground:   # conversar tem prioridade sobre as peças
 		p.pu = true; p.vx = 0; p.facing = 1 if near_who.x > p.x + 3 else -1; start_dialog(_say(near_who.id)); return
 	if assist and p.dash_t <= 0: p.dashes = p.max_dashes
+	inp.call = _call_now(inp); var held: bool = room.boaz.m == 2
 	var ev = []
 	Phys.step(room, p, inp, ev)
+	if ev.any(func(e): return e.begins_with("boaz:")):
+		call_t = 0
+		if held: _learned("boaz_vem")
 	Phys.step_objects(room, p, ev, true)
 	if boss != null: boss.step(room, p, ev)
 	for e in ev: handle_event(e)
@@ -1378,17 +1408,33 @@ func _near() -> void:
 		var d = absf(p.x + 3 - n.x)
 		if n.go == 0 and d < 20 and absf(p.y + 11 - n.feet) < 18 and _say(n.id) != "" and (near_who == null or d < absf(p.x + 3 - near_who.x)): near_who = n
 
-# o que B faz aqui: aparece ao lado de quem fala ou da peça
+# Ensina o botão de Boaz onde ele faz falta: em cima de uma pedra de peso. Some depois de dois usos e reaparece para quem fica parado ali.
+var plate_t = 0
+func _boaz_tip() -> String:
+	if not room.has_boaz or not boaz.on or not p.on_ground: plate_t = 0; return ""
+	var here = room.wplates.any(func(q): return Phys.overlap(p.x, p.y, p.w, p.h, q.x, q.y, q.w, q.h) and not Phys._hit_boaz(room, q.x, q.y, q.w, q.h))
+	if not here or room.boaz.m == 1: plate_t = 0; return ""
+	plate_t += 1
+	if plate_t < (300 if talked.has("boaz_fica2" if room.boaz.m == 0 else "boaz_vem2") else 8): return ""
+	return "Boaz fica" if room.boaz.m == 0 else "chamar Boaz"
+
+func _learned(k: String) -> void:
+	if no_talk: return
+	talked[k + ("2" if talked.has(k + "1") else "1")] = true
+
+# o que o botão faz aqui: aparece ao lado de quem fala, da peça ou de Dag
 func _update_prompt() -> void:
-	var at = null; var txt = ""
+	var at = null; var txt = ""; var key = "use"
 	if state == "play" and room != null and p != null and not p.dead and not no_talk and freeze == 0:
 		if near_who != null: at = Vector2(near_who.x, near_who.feet - 40); txt = "conversar" if not talked.has(_say(near_who.id)) else "ouvir de novo"
 		else:
 			for q in room.mirrors: if at == null and not q.fix and Phys.near_piece(p, q): at = Vector2(q.x * T + 4, q.y * T - 16); txt = "girar"
 			for q in room.torches: if at == null and Phys.near_piece(p, q): at = Vector2(q.x * T + 4, q.y * T - 18); txt = "apagar" if q.on else "acender"
+			var tip = _boaz_tip()
+			if at == null and tip != "": at = Vector2(p.x + 3, p.y - 30); txt = tip; key = "call"
 	prompt.visible = at != null
 	if at == null: return
-	var s = tr_("{k:use} ") + txt
+	var s = tr_("{k:%s} " % key) + txt
 	if prompt_lbl.text != s: prompt_lbl.text = s; prompt.reset_size()
 	var c = at - cam.round(); prompt.position = Vector2(clampf(c.x - prompt.size.x / 2, 2, W - prompt.size.x - 2), clampf(c.y, 2, H - prompt.size.y - 2)).round()
 
@@ -1451,7 +1497,7 @@ func handle_event(e: String) -> void:
 		"torch": play_sfx("torch"); burst(p.x + 3, p.y - 2, Color("#8ac0ff"), 8)
 		"beat": play_sfx("tick", 0.7); swap_t = 6
 		"boaz:come": play_sfx("hold", 1.15)
-		"boaz:hold": play_sfx("hold"); shake = 3; dust(room.boaz.x, room.boaz.y, 6)
+		"boaz:hold": play_sfx("hold"); shake = 3; dust(room.boaz.x, room.boaz.y, 6); _learned("boaz_fica")
 		"boaz:back": play_sfx("hold", 1.3)
 		"boaz:no": play_sfx("tired")
 		"gain":

@@ -485,9 +485,13 @@ static func near_piece(p: Player, q: Dictionary) -> bool:
 static func firm(r: Room, x: float, y: float) -> bool:
 	return fmod(y, T) == 0 and tile_at(r, floori(x / T), int(y / T)) in ["#", "p", "="]
 
-static func do_use(r: Room, p: Player, ev: Array) -> void:
+# alone: Boaz tem botão próprio (é assim no jogo). O robô usa um botão só para as duas coisas
+static func do_use(r: Room, p: Player, ev: Array, alone := false) -> void:
 	for q in r.mirrors: if not q.fix and near_piece(p, q): q.r = 1 - q.r; ev.append("mirror"); return
 	for q in r.torches: if near_piece(p, q): q.on = not q.on; ev.append("torch"); return
+	if not alone: do_boaz(r, p, ev)
+
+static func do_boaz(r: Room, p: Player, ev: Array) -> void:
 	if not r.has_boaz: return
 	var z := r.boaz
 	if z.m > 0: z.m = 0; ev.append("boaz:back"); return
@@ -533,7 +537,7 @@ static func is_lit(r: Room, tx: int, ty: int) -> bool:
 	return false
 
 # ---------- um quadro de Dag ----------
-# inp: {x:int, y:int, jump, dash, grab, use}
+# inp: {x:int, y:int, jump, dash, grab, use} e, no jogo, call (só no quadro do aperto)
 static func step(r: Room, p: Player, inp: Dictionary, ev: Array) -> void:
 	if p.dead or p.exited: return
 	r.t += 1
@@ -571,7 +575,8 @@ static func step(r: Room, p: Player, inp: Dictionary, ev: Array) -> void:
 		if p.dash_t <= 0 and p.refill_lock <= 0 and p.dashes < p.max_dashes:
 			p.dashes = p.max_dashes; ev.append("refill")
 	elif p.coyote > 0: p.coyote -= 1
-	if use_pressed: do_use(r, p, ev)
+	if use_pressed: do_use(r, p, ev, inp.has("call"))
+	if inp.get("call", false): do_boaz(r, p, ev)
 
 	var wall_r1 := grip_rect(r, p.x + 1, p.y, p.w, p.h)
 	var wall_l1 := grip_rect(r, p.x - 1, p.y, p.w, p.h)

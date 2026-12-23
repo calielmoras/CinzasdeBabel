@@ -93,7 +93,7 @@ func menus() -> void:
 	ok("nomes dos controles", Pad.detect("PS4 Controller", 0) == 1 and Pad.detect("DualSense Wireless Controller", 0x054c) == 1 and Pad.detect("Nintendo Switch Pro Controller", 0) == 2 and Pad.detect("Xbox Series X Controller", 0x045e) == 0 and Pad.detect("USB Gamepad", 0x0079) == 3)
 	ok("todo botão tem símbolo", range(4).all(func(st): g.pad.forced = st; return ["b0", "b1", "b2", "b3", "b4", "b5", "b6", "b7", "b8", "b9", "b10", "b11", "b12", "b13", "b14", "b15", "b20", "a0-", "a1+", "a2-", "a3+", "a4+", "a5+"].all(func(c): return not g.pad.glyph(c).begins_with("[")))); g.pad.forced = -1
 	await tap(KEY_ESCAPE); ok("Esc fecha a pausa", g.state == "play")
-	print("PADRÃO"); g._default_binds(); g._apply_binds(); ok("A pula, X impulso, B conversa e age", g.binds.jump.j == ["b0"] and g.binds.dash.j == ["b2"] and g.binds.use.j == ["b1"]); ok("no teclado, E conversa e age", g.binds.use.k[0] == KEY_E)
+	print("PADRÃO"); g._default_binds(); g._apply_binds(); ok("A pula, X impulso, B conversa e age", g.binds.jump.j == ["b0"] and g.binds.dash.j == ["b2"] and g.binds.use.j == ["b1"]); ok("no teclado, E conversa e age", g.binds.use.k[0] == KEY_E); ok("Chamar Boaz: Q no teclado, B no controle", g.binds.call.k[0] == KEY_Q and g.binds.call.j == ["b1"])
 	print("TECLAS"); await tap(KEY_ESCAPE); g.do_menu("ctrl"); await wait(2); for q in 4: await tap(KEY_DOWN)
 	await tap(KEY_ENTER); var cap: bool = g.capture != null; await tap(KEY_X); await wait(16); ok("Pular foi para X e Impulso ficou com a antiga", cap and g.binds.jump.k == [KEY_X] and not g.binds.dash.k.has(KEY_X) and not g.binds.dash.k.is_empty())
 	await tap(KEY_RIGHT); await tap(KEY_ENTER); await jtap(JOY_BUTTON_Y); await wait(16); ok("controle: Pular foi para o botão de cima", g.binds.jump.j == ["b3"])
@@ -157,7 +157,42 @@ func conversas() -> void:
 		for w in g.ROOMS[i].def.get("who", []): if g.S.TALK.has(w[0]): var f: int = g._floor_n(i); by[f] = by.get(f, []) + [w[0]]
 	print("    quem fala em cada andar: ", by); ok("no máximo duas pessoas que falam por andar", by.values().all(func(q): return q.size() <= 2))
 	print("BOAZ"); fresh(); g.has_dash = false; g.top = g.room_index("2-1"); await go("2-1"); ok("antes de conversar, sobe-se sem companhia", not g.boaz.on); var bz: Dictionary = g.people[0]; g.p.x = bz.x - 14; g.p.y = bz.feet - 11.0; await wait(8); await tap(KEY_E); await talk(); await wait(20); ok("Boaz se junta a Dag", g.boaz.on and g.with_boaz()); await shot("f_boaz_junto")
+	await botao_boaz()
 	await go("2-2"); ok("e segue para a sala seguinte", g.boaz.on); g.talked["fica"] = true; await go("6-2"); ok("no andar 6, Dag sobe sem companhia", not g.boaz.on); g.talked["boaz7"] = true; await go("7-4"); ok("no 7, Boaz volta", g.boaz.on or int(g.ROOMS[g.idx].def.get("solo", 0)) == 1)
+
+# o botão Chamar Boaz, como quem joga pela primeira vez: só as teclas, seguindo o que a tela mostra
+func botao_boaz() -> void:
+	print("CHAMAR BOAZ"); var tip := func(txt: String) -> bool: return g.prompt.visible and g.prompt_lbl.text.ends_with(txt)
+	ok("longe da pedra, nenhum aviso", not g.prompt.visible and g.hint_t == 0)
+	await walk(1, func(): return g.p.x >= 16 * 8 + 2, 200); await wait(20); ok("em cima da pedra aparece o botão", tip.call("Boaz fica")); g._set_pad(true); g.pad.forced = 0; await wait(3); await shot("f_boaz_pedra")
+	await tap(KEY_E); await wait(30); ok("E só conversa: não mexe com Boaz", g.room.boaz.m == 0)
+	await tap(KEY_Q); await wait(40); ok("Q: Boaz fica na pedra", g.room.boaz.m == 2 and not g.prompt.visible); await shot("f_boaz_segura")
+	ok("com Boaz na pedra, passa-se pela grade", await walk(1, func(): return g.p.x > 27 * 8, 200)); ok("e ela continua aberta", not g.room.gates[0].solid)
+	await tap(KEY_Q); await wait(40); ok("Q de novo: Boaz volta, de onde estiver", g.room.boaz.m == 0 and g.boaz.follows() and absf(g.boaz.x - g.p.x) < 40)
+	await tap(KEY_SPACE); ok("no ar", not g.p.on_ground); await until(func(): return g.p.vy > 1.0, 60); await tap(KEY_Q); var air: bool = not g.p.on_ground and g.room.boaz.m == 0; await until(func(): return g.p.on_ground, 90); await wait(30); ok("apertado perto do chão, vale ao pousar", air and g.room.boaz.m == 2)
+	# a segunda sala com Boaz: uma pedra depois da outra
+	await go("2-8"); await wait(10); var qs: Array = g.room.wplates.duplicate(); qs.sort_custom(func(a, b): return absf(a.x - g.p.x) < absf(b.x - g.p.x)); var dx := signi(int(qs[0].x - g.p.x))
+	var over := func(i: int) -> bool: return absf(g.p.x + 3 - qs[i].x - qs[i].w / 2.0) < 4
+	await walk(dx, over.bind(0), 200); await wait(12); await tap(KEY_Q); await wait(40); ok("2-8: Boaz na primeira pedra", g.room.boaz.m == 2)
+	ok("2-8: chega à segunda", await walk(dx, over.bind(1), 300)); await wait(12); ok("2-8: a tela ensina a chamar de volta", tip.call("chamar Boaz")); await shot("f_boaz_chamar")
+	await tap(KEY_Q); await wait(40); await tap(KEY_Q); await wait(40); ok("2-8: Boaz na segunda pedra", g.room.boaz.m == 2)
+	ok("2-8: sai da sala", await walk(dx, func(): return here() != "2-8", 600)); await until(func(): return g.state == "play" and g.fade_dir == 0, 100)
+	# depois de aprendido, o aviso só volta para quem fica parado na pedra
+	g._learned("boaz_fica"); await go("2-8"); await walk(dx, over.bind(0), 200); await wait(60); ok("já aprendido: nenhum aviso", not g.prompt.visible); await wait(280); ok("parado na pedra, o aviso volta", tip.call("Boaz fica"))
+	print("B NO CONTROLE"); g._default_binds(); g._apply_binds(); g.has_dash = true; await go("2-1"); await wait(10); g.p.dashes = 1; await jtap(JOY_BUTTON_B); await wait(40); ok("B põe Boaz no lugar, sem impulso", g.room.boaz.m == 2 and g.p.dash_t <= 0 and g.p.dashes == g.p.max_dashes)
+	await jtap(JOY_BUTTON_B); await wait(40); ok("B de novo: Boaz volta", g.room.boaz.m == 0); await jtap(JOY_BUTTON_X); ok("X dá o impulso", g.p.dash_t > 0 or g.p.dashes == 0); await wait(40)
+	# quem já jogava tem opções gravadas sem este botão, e nas da versão 4 o B dava o impulso
+	_velhas({"dash": ["b2", "b1"]}); ok("opções da versão 4: o B deixa de dar o impulso", g.binds.dash.j == ["b2"] and g.binds.use.j == ["b1"] and g.binds.call.j == ["b1"] and g.binds.call.k == [KEY_Q, KEY_R])
+	await go("2-1"); await wait(10); await jtap(JOY_BUTTON_B); var d0: float = g.p.dash_t; await wait(40); ok("e no jogo ele só chama Boaz", d0 <= 0 and g.room.boaz.m == 2)
+	_velhas({"jump": ["b1"], "use": ["b3"]}); ok("opções trocadas: o botão novo não rouba o de pular", g.binds.jump.j == ["b1"] and g.binds.use.j == ["b3"] and g.binds.call.j == ["b3"])
+	g._default_binds(); g.rebind("call", "j", "b3"); g.rebind("call", "j", "b1"); ok("conversar e chamar podem dividir o botão", g.binds.use.j == ["b1"] and g.binds.call.j == ["b1"])
+	g._default_binds(); g._apply_binds(); g._save_settings(); g.has_dash = false; g.pad.forced = -1; g._set_pad(false)
+
+# grava opções como as de uma versão anterior e as carrega
+func _velhas(ch: Dictionary) -> void:
+	g._default_binds()
+	for a in ch: g.binds[a].j = ch[a]
+	g.binds.erase("call"); g._save_settings(); g._default_binds(); g._load_settings(); g._apply_binds()
 
 # ---------- portas: as salas estão ligadas ----------
 func portas() -> void:

@@ -6,7 +6,7 @@ extends Node
 var g
 var dir := ""
 var args := {}
-const ACTS := ["left", "right", "up", "down", "jump", "dash", "grab", "use"]
+const ACTS := ["left", "right", "up", "down", "jump", "dash", "grab", "use", "call"]
 
 func _init(game) -> void:
 	g = game
@@ -33,6 +33,12 @@ func shot(name: String) -> void:
 	await get_tree().physics_frame
 	g.hold = false
 
+# o robô tem um botão só para peças e Boaz; no jogo são dois
+var use_as := ""
+func _use_as() -> String:
+	if g.room == null or g.p == null: return "use"
+	return "use" if g._near_piece() else "call"
+
 # f: [x, y, pular, impulso, agarrar, usar]
 func press(f: Array) -> void:
 	for a in ACTS: Input.action_release(a)
@@ -40,7 +46,11 @@ func press(f: Array) -> void:
 	if f[0] > 0: Input.action_press("right")
 	if f[1] < 0: Input.action_press("up")
 	if f[1] > 0: Input.action_press("down")
-	for k in 4: if f.size() > k + 2 and f[k + 2] == 1: Input.action_press(ACTS[k + 4])
+	for k in 3: if f.size() > k + 2 and f[k + 2] == 1: Input.action_press(ACTS[k + 4])
+	if f.size() > 5 and f[5] == 1:
+		if use_as == "": use_as = _use_as()
+		Input.action_press(use_as)
+	else: use_as = ""
 func free_keys() -> void: press([0, 0, 0, 0, 0, 0])
 
 func rooms_arg(key: String) -> Array:
@@ -100,6 +110,7 @@ func _refeitas(L: Array, sols: Dictionary, modo: String) -> void:
 func torre() -> void:
 	var sols := routes(); var L := rooms_arg("rooms").filter(func(id): return g.room_index(id) >= 0 and not g.ROOMS[g.room_index(id)].def.get("sec", 0)); var back := args.has("volta"); var modo := "v" if back else ("n" if args.has("denovo") else "i"); if back: L.reverse()
 	var bs = JSON.parse_string(FileAccess.get_file_as_string(args.get("sols", "res://tools") + "/boss_solution.json")); g.bot_seed = int(bs.seed)
+	RenderingServer.render_loop_enabled = false             # desenhar cada quadro só atrasa a prova
 	g.no_talk = true; g.muted = true; g.music.stop(); var shots: int = int(args.get("fotos", "1")); var slides := 0; var t0 := 0
 	var i0: int = g.room_index(L[0]); story_until(i0); _refeitas(L, sols, modo)
 	g.enter_room(i0, 1 if back and g.ROOMS[i0].def.doors.size() > 1 else 0, false)
