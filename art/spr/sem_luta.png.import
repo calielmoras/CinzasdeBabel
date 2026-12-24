@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cllg3ct73ds8p"
-path="res://.godot/imported/sem_mao.png-06b46a7ca4104850540dec0fad8a367e.ctex"
+uid="uid://fjt03nqgu3ab"
+path="res://.godot/imported/sem_luta.png-0777464cbd10daa0ade65aace11e0340.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/spr/sem_mao.png"
-dest_files=["res://.godot/imported/sem_mao.png-06b46a7ca4104850540dec0fad8a367e.ctex"]
+source_file="res://art/spr/sem_luta.png"
+dest_files=["res://.godot/imported/sem_luta.png-0777464cbd10daa0ade65aace11e0340.ctex"]
 
 [params]
 

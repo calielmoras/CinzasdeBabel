@@ -47,6 +47,7 @@ var murals = {}             # pedaços da profecia já iluminados
 var has_dash = false        # a chama do andar 3
 var slide = {}              # travessia em curso entre duas salas
 var pecas := Pecas.new(self)
+var luta := BossDraw.new(self)      # desenho e som da luta contra Sem
 var cine: Cine = null
 var wake_t = -1             # Dag acordando na cratera
 var hint_raw = ""
@@ -583,7 +584,7 @@ func _setup_nodes() -> void:
 	glow_tex.fill_from = Vector2(0.5, 0.5); glow_tex.fill_to = Vector2(1.0, 0.5)
 	var gr = Gradient.new(); gr.set_color(0, Color(1, 1, 1, 1)); gr.set_color(1, Color(1, 1, 1, 0)); gr.add_point(0.45, Color(1, 1, 1, 0.38)); glow_tex.gradient = gr
 	for n in ["dag", "dag_chao", "dag_queda", "dag_olhos", "dag_mini", "boaz", "noa", "icabode", "sem", "nata", "passaro", "fogueira", "tirza", "ofer", "judite", "abner", "jubal", "lia", "zimri", "hadassa",
-		"tijolo", "espelho", "olho", "farol", "facho", "ferro", "sombra", "chama", "vulto", "peregrino", "boaz_segura", "simbolos", "mural", "sino", "chave", "porta", "cadeado", "placa", "trocas", "grade", "brasa", "tocha", "glifos", "prece", "calado", "sussurro", "cristal", "cristal_off", "mola", "palavra", "lampada", "selo", "portao", "andaime", "balsa", "sem_corpo", "sem_mao", "sem_tijolo", "coracao"]:
+		"tijolo", "espelho", "olho", "farol", "facho", "ferro", "sombra", "chama", "vulto", "peregrino", "boaz_segura", "simbolos", "mural", "sino", "chave", "porta", "cadeado", "placa", "trocas", "grade", "brasa", "tocha", "glifos", "prece", "calado", "sussurro", "cristal", "cristal_off", "mola", "palavra", "lampada", "selo", "portao", "andaime", "balsa", "sem_luta", "sem_tijolo"]:
 		tex[n] = load("res://art/spr/" + n + ".png")
 	for who in S.MOODS: for q in S.MOODS[who]: var f = "face_%s_%s" % [S.FACE[who], q]; tex[f] = load("res://art/spr/" + f + ".png")
 	for k in S.FACE:
@@ -1154,17 +1155,14 @@ func respawn() -> void:
 	call_t = 0; plate_t = 0; Phys.reset_room(room); _remember(); _new_dag(); scarf = []; trail = []; ghosts = []
 	if check != null: p.x = check.x; p.y = check.y; Phys.load_prog(room, check.pg)
 	cam = cam_goal(); gate_t = 40 if room.open else 0
-	if boss != null: room.enemies = []; boss.restart_phase(); _boss_hud()
+	if boss != null: boss.restart(); luta.trail = []; _boss_hud()
 	boaz.setup(room.has_boaz, room, p)
 	play_sfx("respawn"); sq = Vector2(0.5, 1.6)
 	rings.append({"x": p.x + 3, "y": p.y + 5, "r": 16.0, "v": -1.3, "life": 11.0, "c": Color("#ffcf6b")})
 	for i in 10: parts.append({"x": p.x + 3, "y": p.y + 5, "vx": randf_range(-1, 1), "vy": randf_range(-1, 1), "life": 20.0, "c": P.acc, "s": 1})
 	hud()
 
-func _boss_hud() -> void:
-	boss_box.visible = boss != null and boss.mode != "dead"
-	if boss == null: return
-	boss_pips.text = "● ".repeat(boss.hits) + "○ ".repeat(3 - boss.hits) + "  parte %d de 3" % (boss.phase + 1)
+func _boss_hud() -> void: luta.hud()
 
 # ---------- diálogos ----------
 var ok_hold = 0             # quadros com o botão apertado, contados só a partir de um aperto novo
@@ -1172,7 +1170,7 @@ func start_dialog(id: String) -> void:
 	var lines = S.DIALOGS.get(id)
 	if lines == null: return
 	state = "dialog"; dlg = {"id": id, "lines": _dlg_filter(lines, id), "i": 0, "ch": 0.0}; card_t = mini(card_t, 30)
-	dlg_panel.position.y = 6 if p.y - cam_goal().y > H * 0.5 and not room.boss else 124
+	dlg_panel.position.y = 6 if p.y - cam_goal().y > H * 0.5 else 124
 	dlg_tip.position = Vector2(W - 164, dlg_panel.position.y + 3); dlg_bar.position = Vector2(10, dlg_panel.position.y + 48)      # a dica fica na linha do nome; a barra de pular, na base
 	dlg_panel.visible = true; ok_hold = 0; dlg_line(); boaz.gather(room, p, near_who.x if near_who != null else 0.0); refresh_prompts()
 
@@ -1250,7 +1248,7 @@ func _dlg_end() -> void:
 		"acordar": wake_t = -1; hud_l.visible = true; hud_r.visible = true; show_card_for(ROOMS[0].floor); say_hint(S.HINTS["0-1"]); sq = Vector2(0.8, 1.25)
 		"boaz2", "boaz7": _boaz_joins(id)
 		"boaz10": for n in people: if n.id == id: n.go = 1       # desce para tirar todo mundo de perto da base
-		"luta": play_music("boss"); play_sfx("roar"); shake = 24; boss.mode = "idle"; boss.t = 0; _boss_hud()
+		"luta": play_music("boss"); play_sfx("gate", 0.7); shake = 24; boss.set_mode("ergue"); _boss_hud()      # a chegada só se vê uma vez
 		"rende": talked["boss"] = true; _open_summit(); play_sfx("gate"); play_music("heart")
 		"cume": write_save(); start_collapse(); return
 	write_save()
@@ -1314,7 +1312,7 @@ func hud() -> void:
 
 func toast(big: String, small: String) -> void:
 	toast_big.text = big; toast_small.text = small; toast_t = 150; toast_big.add_theme_font_size_override("font_size", 20 if big.length() < 34 else 12)
-	var ty = 104 if room != null and room.boss else 142
+	var ty = 26 if room != null and room.boss else 142
 	toast_big.position.y = ty; toast_small.position.y = ty + 17; hint_t = mini(hint_t, 1)
 
 # ---------- atualização (60 Hz fixos) ----------
@@ -1396,7 +1394,7 @@ func update() -> void:
 	if boss != null and boss.mode == "intro":
 		if no_talk or talked.has("luta"):
 			play_music("boss")
-			if boss.t == 0: _boss_hud()
+			boss.restart(); _boss_hud()
 		elif fade <= 0: start_dialog("luta"); return
 	if room.final and not no_talk and not talked.has("cume") and p.on_ground and p.x > 11 * T: p.vx = 0; start_dialog("cume"); return
 	_near()
@@ -1549,22 +1547,6 @@ func handle_event(e: String) -> void:
 			toast("Impulso de luz", tr_("{k:dash} + direção. Recarrega no chão"))
 		"shut": play_sfx("door"); shake = 6
 		"wrong": play_sfx("wrong"); shake = 10; toast("Fora de ordem", "os selos se apagaram")
-		"boss:hit":
-			play_sfx("hit"); shake = 16; pad.buzz(0.6, 0.9, 0.25); hitstop = 0 if no_talk else 9; sq = Vector2(0.7, 1.3); _boss_hud()
-			burst(p.x + 3, p.y + 5, Color("#ffe08a"), 34); rings.append({"x": p.x + 3, "y": p.y + 5, "r": 5.0, "v": 4.5, "life": 18.0, "c": Color("#fff6c0")})
-			if boss.mode == "change": toast(S.BOSS[boss.phase], "Sem"); play_sfx("roar"); shake = 34
-		"boss:phase": play_sfx("roar"); shake = 26; _boss_hud()
-		"boss:dead":
-			toast("...", ""); play_sfx("free"); play_sfx("gold"); shake = 44; stop_music(1.2); _boss_hud()
-			for i in 90: parts.append({"x": boss.fx + randf_range(-40, 40), "y": boss.fy + randf_range(-40, 50), "vx": randf_range(-0.8, 0.8), "vy": -randf() * 2.2, "life": 60.0 + randf() * 80, "c": Color("#ffe08a") if i % 3 else Color.WHITE, "s": 1 + i % 2, "up": true})
-		"boss:slam":
-			play_sfx("slam"); shake = 14; pad.buzz(0.2, 0.6, 0.15)
-			for i in 16: parts.append({"x": boss.hands[boss.active].x + randf_range(-24, 24), "y": 151.0, "vx": randf_range(-1.6, 1.6), "vy": -randf() * 1.8, "life": 26.0, "c": Color("#f0b86e") if i % 2 else Color("#93483a"), "s": 2})
-		"boss:lock": play_sfx("aim")
-		"boss:fire": play_sfx("beam"); shake = 18
-		"boss:gold": play_sfx("gold")
-		"boss:sweep": play_sfx("roar")
-		"boss:orbs": play_sfx("bell"); shake = 6
 		"refill": play_sfx("refill")
 		"crumble": play_sfx("crumble"); dust(p.x + 3, p.y + p.h, 3)
 		"hop": play_sfx("hop")
@@ -1577,9 +1559,7 @@ func handle_event(e: String) -> void:
 						burst(w.x + 3, w.y + 3, P.acc, 18)
 						toast("“" + str(w.info[0]) + "”", "palavra recuperada: " + str(w.info[1]))
 				write_save(); hud()
-			elif e.begins_with("boss:brick:"):
-				if randi() % 3 == 0: play_sfx("brick")
-				for i in 4: parts.append({"x": float(e.substr(11)), "y": 150.0, "vx": randf_range(-1, 1), "vy": -randf() * 1.5, "life": 18.0, "c": Color("#d9703e"), "s": 1 + i % 2})
+			elif e.begins_with("boss:"): luta.event(e)
 			elif e.begins_with("free:"):
 				var xy = e.substr(5).split(",")
 				var x = float(xy[0]); var y = float(xy[1])
@@ -1693,7 +1673,7 @@ func _draw_world() -> void:
 	world.draw_set_transform(_off * 0.5)
 	var v = [_bg_v()]; if two: _with_other(func(): v[0] = lerpf(_bg_v(), v[0], slide.k / float(SLIDE)))
 	_draw_bg(_at(idx).x + c.x, v[0])
-	if boss != null: _boss_sky()
+	if boss != null: luta.sky()
 	_draw_amb()
 	if two:
 		world.draw_set_transform(_off - c + slide.sh); _with_other(_draw_room)
@@ -1703,7 +1683,7 @@ func _draw_world() -> void:
 	world.draw_set_transform(_off - c)
 	_draw_room()
 	if boss == null and boaz.on: _draw_boaz()
-	if boss != null: _draw_boss(); for e in room.enemies: _draw_enemy(e)
+	if boss != null: luta.draw()
 	for g in ghosts:
 		spr("dag", 13, 20, g.x + 3 - 10, g.y + 11 - 19, g.f < 0, Color(1.0, 0.72, 0.3, g.life / 26.0))
 	if wake_t >= 0: spr("dag_chao", 1 if wake_t >= 1000 or (state == "dialog" and dlg.i > 3) else 0, 24, p.x + 3 - 12, p.y + 11 - 19)
@@ -1713,6 +1693,7 @@ func _draw_world() -> void:
 	for q in parts:
 		var z = q.s if q.life > 9 else maxi(1, q.s - 1)
 		_rect(world, round(q.x - z / 2), round(q.y - z / 2), z, z, Color(q.c, minf(1.0, q.life / 10.0)))
+	if boss != null: luta.front()
 	dark_rect.visible = room.dark or (two and slide.from.room.dark) or (boss != null and boss.phase == 2 and boss.mode != "dead")
 	if dark_rect.visible: _update_dark()
 
@@ -1869,50 +1850,6 @@ func draw_dag(pl) -> void:
 	_rect(world, l.x - 1, l.y - 1, 3, 3, Color("#ffd860") if lit else Color("#4a5a8a")); _rect(world, l.x, l.y, 1, 1, Color.WHITE if lit else Color("#7a8ac0")); _rect(world, l.x - 1, l.y + 2, 3, 1, Color("#8a5a20"))
 	_lamp_pos = l; _lamp_lit = lit
 
-# ---------- Sem ----------
-func _boss_sky() -> void:
-	var k = boss.phase
-	if boss.mode == "change": k += clampf(boss.t / 110.0, 0, 1)
-	if boss.mode == "dead": k = maxf(0, 2 - boss.t / 60.0)
-	_rect(world, -4, -4, W + 8, H + 8, Color(0.75, 0.22, 0.2, 0.42 * clampf(k, 0, 1) * (1 - clampf(k - 1, 0, 1))))
-	if k > 1: _rect(world, -4, -4, W + 8, H + 8, Color(0.07, 0.03, 0.2, 0.75 * clampf(k - 1, 0, 1)))
-
-func _draw_boss() -> void:
-	var b = boss; var jit = Vector2(randi_range(-1, 1), randi_range(-1, 1)) if b.mode == "change" or b.hurt_t > 20 or (b.mode == "dead" and b.t < 140) else Vector2.ZERO
-	var fr = {"calm": 0}.get("x", b.expr); var m = Color.WHITE
-	if b.hurt_t > 30 and flash_on: m = Color(3, 3, 3)
-	if b.mode == "dead" and b.t > 170: m.a = 1.0
-	for i in 9:                                             # fios de fé que sobem de Sem para a torre
-		if b.mode == "dead": break
-		var x0 = b.fx - 44 + i * 11; for k in 7: var y = b.fy + 40 - fmod(t * (0.8 + (i % 3) * 0.3) + k * 17 + i * 23, 120.0); _rect(world, round(x0 + sin(y / 13.0 + i) * 3), round(y), 1, 5, Color(1, 0.85, 0.45, 0.5))
-	spr("sem_corpo", fr, 112, b.fx - 56 + jit.x, b.fy - 50 + jit.y, false, m)
-	if b.gold_heart: spr("coracao", int(t / 5) % 4, 32, b.fx - 16, b.heart_y() - 16)
-	elif b.mode == "bow" and b.t > 40: world.draw_arc(Vector2(b.fx, b.heart_y()), 6 + (b.t % 20) * 0.6, 0, TAU, 20, Color("#ffcf6b", 0.6), 1)
-	for h in b.hands:
-		var j = randi_range(-1, 1) if h.m == "lock" else 0
-		if h.m in ["aim", "lock"]:                       # sombra: onde a mão vai cair
-			var a = 0.35 + 0.3 * sin(t / (2.0 if h.m == "lock" else 5.0))
-			_rect(world, h.x - 20, 150, 40, 2, Color("#ff5a3a", a)); _rect(world, h.x - 20, h.y + 17, 1, 150 - h.y - 17, Color("#ff5a3a", a * 0.35)); _rect(world, h.x + 19, h.y + 17, 1, 150 - h.y - 17, Color("#ff5a3a", a * 0.35))
-		if h.m == "side" and h.t > 20: for i in 6: _rect(world, h.x + h.dir * (30 + i * 16 + (t * 2) % 16), 147 - (i % 2) * 3, 5, 1, Color("#ff7a4a", 0.7))
-		var gf = 2 if h.gold and (h.t < 90 or (t / 4) % 2 == 0) else 0
-		spr("sem_mao", h.pose + gf, 52, h.x - 25 + j, h.y - 20, h.side > 0)
-	for q in b.bricks:
-		if q.wait > 0:
-			if q.wait < 46: _rect(world, q.x - 5, 16, 11, 1, Color("#ff5a3a", 0.4 + 0.4 * sin(t / 3.0))); if t % 5 == 0: parts.append({"x": q.x + randf_range(-4, 4), "y": 17.0, "vx": 0.0, "vy": 0.4, "life": 22.0, "c": Color("#d9c0b3"), "s": 1})
-		else: spr("sem_tijolo", 0, 16, q.x - 8, q.y - 6)
-	for q in b.waves:
-		for i in 4: _rect(world, round(q.x - signf(q.v) * i * 4) - 2, 152 - (11 - i * 3), 4, 11 - i * 3, [Color("#fff6c0"), Color("#ffb84a"), Color("#d9703e"), Color("#8e3629")][i])
-	for q in b.orbs: spr("prece", int(t / 5) % 2, 14, q.x - 7, q.y - 7)
-	if b.beam != null:
-		var a = Vector2(b.fx, b.fy + 8); var e: Vector2 = b.beam_end()
-		if b.beam.t < 66:
-			var lock: bool = b.beam.t >= 46
-			world.draw_line(a, e, Color("#ff5a3a", 0.8 if lock else 0.4), 2.0 if lock and t % 4 < 2 else 1.0)
-			world.draw_circle(a, 3 + b.beam.t * 0.1, Color("#ffe9a0", 0.8))
-		elif b.beam.t < 92:
-			var w = 13.0 + sin(t * 1.3) * 2
-			world.draw_line(a, e, Color("#ff7a3a"), w + 5); world.draw_line(a, e, Color("#ffd860"), w); world.draw_line(a, e, Color.WHITE, w * 0.5); world.draw_circle(a, w, Color.WHITE)
-
 # ---------- partículas de ambiente ----------
 func _draw_amb() -> void:
 	for i in amb.size():
@@ -1943,12 +1880,7 @@ func _draw_glows() -> void:
 		glow_node.draw_set_transform(Vector2.ZERO); _glow(_lamp_pos.x, _lamp_pos.y, 30, Color("#ffb84a"), 0.55); _glow(160, 20, 70, Color("#ffcf6b"), 0.14 + sin(t / 40.0) * 0.04); return
 	glow_node.draw_set_transform(_off - cam.round())
 	_room_glows()
-	if boss != null:
-		for h in boss.hands: if h.gold: _glow(h.x, h.y, 44 + sin(t / 4.0) * 5, Color("#ffc040"), 0.55)
-		for q in boss.orbs: _glow(q.x, q.y, 14, Color("#ffb040"), 0.5)
-		if boss.gold_heart: _glow(boss.fx, boss.heart_y(), 56 + sin(t / 4.0) * 6, Color("#ffc040"), 0.6)
-		if boss.mode == "dead": _glow(boss.fx, boss.fy, 110, Color("#ffe0a0"), minf(0.5, boss.t / 200.0))
-		elif boss.expr == 1: for s in [-14, 14]: _glow(boss.fx + s, boss.fy + 8, 14, Color("#ff5a3a"), 0.5)
+	if boss != null: luta.glows()
 	if p != null and not p.dead: _glow(_lamp_pos.x, _lamp_pos.y, 34 if _lamp_lit else 16, Color("#ffb84a") if _lamp_lit else Color("#6a7aa8"), (0.2 if pal_name in ["ruin", "sand"] else 0.3) if _lamp_lit else 0.25)
 
 func _room_glows() -> void:
@@ -1971,12 +1903,7 @@ func _room_glows() -> void:
 func _update_dark() -> void:
 	var L = []; var o = _off - cam.round()
 	if p != null: L.append(Vector4(p.x + 3, p.y + 4, (92 if p.dashes > 0 else 70) + sin(t / 10.0) * 2, 0))
-	if boss != null:
-		L.append(Vector4(boss.fx, boss.fy + 8, 66, 0))
-		for h in boss.hands: L.append(Vector4(h.x, h.y, 40, 0))
-		for q in boss.bricks: if q.wait < 40 and L.size() < 28: L.append(Vector4(q.x, maxf(q.y, 14), 13, 0))
-		for q in boss.waves: L.append(Vector4(q.x, 146, 22, 0))
-		for q in boss.orbs: if L.size() < 28: L.append(Vector4(q.x, q.y, 16, 0))
+	if boss != null: luta.lights(L)
 	for l in room.lamps: L.append(Vector4(l.x, l.y - 4, 74 if l.lit else 12, 0))
 	for c in room.crystals: if c.t == 0: L.append(Vector4(c.x + 3, c.y + 3, 26, 0))
 	for q in room.rotors: for i in int(q.n): var b = Phys.rotor_pos(q, i, room.t); L.append(Vector4(b.x, b.y, 20, 0))
@@ -1996,7 +1923,7 @@ func _update_dark() -> void:
 	while L.size() < 32: L.append(Vector4(-999, -999, 1, 0))
 	var arr = PackedVector4Array(); for l in L.slice(0, 32): arr.append(Vector4(l.x + o.x, l.y + o.y, l.z, 0))
 	dark_rect.material.set_shader_parameter("lights", arr)
-	var k = 0.8 if room.dark else (0.5 if boss != null else 0.0)
+	var k = 0.8 if room.dark else (0.35 if boss != null else 0.0)
 	if state == "slide": k = lerpf(0.8 if slide.from.room.dark else 0.0, k, slide.k / float(SLIDE))
 	dark_rect.material.set_shader_parameter("amount", k)
 
