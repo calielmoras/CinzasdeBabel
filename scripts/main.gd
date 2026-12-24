@@ -1124,7 +1124,7 @@ func cross() -> void:
 	_leave(p.door)
 	if ROOMS[to].floor != ROOMS[idx].floor or d.s == "":
 		fade_dir = 1; wipe_seed = randi() % 999; on_fade = func(): enter_room(to, d.d)
-		if ROOMS[to].def.id == "1-1" and p.door == 1: on_fade = func(): play_scene("torre", func(): enter_room(to, d.d))
+		if ROOMS[to].def.id == "1-1" and p.door == 1 and top < to: on_fade = func(): play_scene("torre", func(): enter_room(to, d.d))
 		return
 	var from = {"room": room, "tex": room_tex, "idx": idx, "people": people, "lights": lights, "gate": gate_t, "cam": cam, "mural": mural_t}; var sh = _at(idx) - _at(to)
 	enter_room(to, d.d, false, true)

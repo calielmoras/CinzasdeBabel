@@ -51,7 +51,7 @@ func fresh() -> void: g.talked = {}; g.mem = {}; g.seen = {}; g.murals = {}; g.w
 
 func run() -> void:
 	g.no_talk = false; g.muted = true; wipe(); var part := int(m.args.get("part", "0"))
-	var P := {1: abertura, 2: menus, 3: gravacao, 4: conversas, 5: portas, 6: segredos, 7: final, 8: cenas, 9: jornadas, 10: cidade}
+	var P := {1: abertura, 2: menus, 3: gravacao, 4: conversas, 5: portas, 6: segredos, 7: final, 8: cenas, 9: jornadas, 10: cidade, 11: juntas}
 	for k in P: if part in [0, k]: await P[k].call()
 	print("FLUXO parte ", part, " falhas=", fails)
 
@@ -365,3 +365,18 @@ func cidade() -> void:
 		await go("0-2"); g.p.x = 195.0; g.p.y = 141.0; await wait(6); await _usa(); var d = C.salas["0-2"].portas[1]; ok("bater na porta (andar %d)" % q[0], d.t >= 0); await wait(130); await shot(q[1]); await until(func(): return d.t < 0, 500)
 	await go("0-3"); g.p.x = 218.0; g.p.y = 141.0; await wait(6); await shot("c_poco0"); await _usa(); await until(func(): return C.salas["0-3"].poco >= 130, 200); await shot("c_poco"); ok("o balde volta com um peixe", C.salas["0-3"].poco >= 130); await until(func(): return C.salas["0-3"].poco < 0, 100)
 	await go("1-1"); ok("fora da cidade não há nada disso", C.salas.is_empty() and C.near().is_empty())
+
+# ---------- as partes da 5.4 juntas ----------
+# lampiões, velas e cenas vistas ficam na jornada em que aconteceram
+func juntas() -> void:
+	print("JUNTAS"); wipe(); fresh(); g.slot = 0; for q in ["acordar", "boaz0", "boaz2"]: g.talked[q] = true
+	await go("0-2"); g.p.x = g.lights[0].x - 3; g.p.y = 141.0; await wait(6); await _usa(); ok("lampião aceso na jornada 1", g.lights[0].on)
+	await go("3-1"); var f: Dictionary = g.room.gain[0]; g.p.x = f.x; g.p.y = f.y; await until(func(): return g.state == "cine", 240); ok("a chama abre a cena na jornada 1", g.state == "cine" and g.cine.kind == "chama")
+	g.to_title(); await wait(3); ok("sair no meio da cena não deixa nada dela no título", g.cine == null and g.state == "title" and g.cena.is_empty()); g.do_menu("cont"); await wait(3); ok("e a chama continua com Dag", g.has_dash and here() == "3-1" and g.state == "play")
+	g.play_scene("chama"); await wait(3); await pula(); var um: Array = g.load_save(0).talked; ok("jornada 1 guarda o lampião e a cena", um.has("luz0-2:0") and um.has("cena_chama"))
+	g.do_menu("quit"); g.do_menu("new"); g.lst.i = 1; g.act("ok"); ok("a jornada 2 começa pela abertura longa", g.state == "cine" and g.cine is Cenas and g.cine.kind == "fall" and g.slot == 1); g.cine_skip(); await until(func(): return g.state == "wake", 30); g.wake_t = -1; g.state = "play"; g.talked["acordar"] = true
+	await go("0-2"); ok("na jornada 2 a cidade está apagada", not g.lights[0].on and not g.talked.has("cena_chama") and not g.has_dash)
+	await go("3-1"); g.p.x = f.x; g.p.y = f.y; await until(func(): return g.state == "cine", 240); ok("e a cena da chama passa de novo", g.state == "cine"); await pula()
+	g.do_menu("quit"); g.do_menu("cont"); g.lst.i = 0; g.act("ok"); await wait(3); await go("0-2"); ok("de volta à jornada 1, o lampião segue aceso", g.slot == 0 and g.lights[0].on and g.talked.has("cena_chama"))
+	# quem vem da 5.3 já dentro da torre não vê a chegada de novo ao voltar da cidade
+	g.talked.erase("cena_torre"); await go("0-5"); var t0: int = g.idx; await walk(1, func(): return g.idx != t0 or g.state == "cine", 2400); ok("quem já subiu não vê a chegada de novo", here() == "1-1" and g.state != "cine")
