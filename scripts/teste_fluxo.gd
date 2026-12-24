@@ -42,19 +42,19 @@ func talk(pick := 0) -> int:
 		if g.dlg_txt.get_line_count() > 3: ok("texto cabe na caixa: %s: %s" % [g.dlg.id, g.dlg_txt.text], false)
 		g.act("ok"); g.ok_hold = 0; await wait(1)
 	return k
-func wipe() -> void: for f in [g.SAVE_PATH, g.SAVE_PATH + ".bak", g.SETTINGS_PATH]: if FileAccess.file_exists(f): DirAccess.remove_absolute(ProjectSettings.globalize_path(f))
+func wipe() -> void: for f in [g.save_path(0), g.save_path(0) + ".bak", g.save_path(1), g.save_path(1) + ".bak", g.save_path(2), g.save_path(2) + ".bak", g.SETTINGS_PATH]: if FileAccess.file_exists(f): DirAccess.remove_absolute(ProjectSettings.globalize_path(f))
 func fresh() -> void: g.talked = {}; g.mem = {}; g.seen = {}; g.murals = {}; g.words = {}; g.picks = {}; g.top = 0; g.has_dash = false; g.done = false; g.deaths = 0
 
 func run() -> void:
 	g.no_talk = false; g.muted = true; wipe(); var part := int(m.args.get("part", "0"))
-	var P := {1: abertura, 2: menus, 3: gravacao, 4: conversas, 5: portas, 6: segredos, 7: final}
+	var P := {1: abertura, 2: menus, 3: gravacao, 4: conversas, 5: portas, 6: segredos, 7: final, 8: jornadas}
 	for k in P: if part in [0, k]: await P[k].call()
 	print("FLUXO parte ", part, " falhas=", fails)
 
 # ---------- da queda ao portão ----------
 func abertura() -> void:
 	print("ABERTURA"); g.to_title(); await wait(10); ok("sem jornada salva, o menu começa em Nova jornada", g.menu_buttons("title")[0].get_meta("a") == "new"); await shot("a_titulo")
-	await tap(KEY_ENTER); ok("cena da queda começou", g.state == "cine" and g.cine.kind == "fall")
+	await tap(KEY_ENTER); ok("Nova jornada mostra três jornadas vazias", g.state == "list" and g.lst.rows.size() == 4 and g.lst.rows.slice(0, 3).all(func(q): return q[2] == "vazia")); await shot("a_jornadas"); await tap(KEY_ENTER); ok("cena da queda começou", g.state == "cine" and g.cine.kind == "fall")
 	await until(func(): return g.state != "cine", 600); ok("a queda dura 480 quadros (8 s)", Cine.FALL == 480 and g.state == "wake"); await shot("a_impacto")
 	await until(func(): return g.wake_t >= 180, 300); await shot("a_acorda"); await until(func(): return g.state == "dialog", 300); await wait(40); await shot("a_dialogo"); ok("acorda conversando", g.state == "dialog" and g.dlg.id == "acordar")
 	# A passa a fala, B não faz nada; segurar A pula a conversa inteira
@@ -151,6 +151,7 @@ func conversas() -> void:
 					await wait(50); if pick == 0: await shot("f_%s_%s" % [def.id, g.dlg.id])
 					var steps := await talk(pick); total += steps; n += 1; if steps >= 160: ok("conversa sem fim em " + def.id, false)
 	ok("%d conversas, cada uma aberta com E e com as duas respostas" % n, g.state == "play" and n >= 20)
+	await fogueiras()
 	# uma pessoa de cada vez: nunca mais de duas caras novas por andar
 	var by := {}
 	for i in g.ROOMS.size():
@@ -159,6 +160,33 @@ func conversas() -> void:
 	print("BOAZ"); fresh(); g.has_dash = false; g.top = g.room_index("2-1"); await go("2-1"); ok("antes de conversar, sobe-se sem companhia", not g.boaz.on); var bz: Dictionary = g.people[0]; g.p.x = bz.x - 14; g.p.y = bz.feet - 11.0; await wait(8); await tap(KEY_E); await talk(); await wait(20); ok("Boaz se junta a Dag", g.boaz.on and g.with_boaz()); await shot("f_boaz_junto")
 	await botao_boaz()
 	await go("2-2"); ok("e segue para a sala seguinte", g.boaz.on); g.talked["fica"] = true; await go("6-2"); ok("no andar 6, Dag sobe sem companhia", not g.boaz.on); g.talked["boaz7"] = true; await go("7-4"); ok("no 7, Boaz volta", g.boaz.on or int(g.ROOMS[g.idx].def.get("solo", 0)) == 1)
+
+# as conversas sentadas, com e sem as que vieram antes, e a de Natã, que abre sozinha
+func fogueiras() -> void:
+	print("FOGUEIRAS")
+	for id in g.S.FIRES.keys() + ["9-4"]:
+		for before in [false, true]:
+			fresh(); g.has_dash = true; g.top = g.room_index(id); var fl: int = g._floor_n(g.top)
+			for q in ["acordar", "boaz2"]: g.talked[q] = true
+			if fl >= 6: g.talked["fica"] = true; g.talked["nata5"] = true
+			if fl >= 7: g.talked["boaz7"] = true
+			if before: for q in g.S.DIALOGS: if q != "boaz7" or fl >= 7: if (q != "fica") and not g.S.FIRES.get(id, "boaz9") == q: g.talked[q] = true
+			if before and fl == 6: g.talked.erase("boaz7")
+			await go(id); var n: Dictionary = g.people.filter(func(q): return q.id == g.S.FIRES.get(id, "boaz9"))[0]; g.p.x = n.x - 14; g.p.y = n.feet - 11.0; g.p.vx = 0.0; await wait(12)
+			ok("%s convida a sentar" % id, g.prompt.visible and g.prompt_lbl.text.ends_with("sentar")); await tap(KEY_E); ok("%s abre" % id, g.state == "dialog" and g.dlg.id == n.id); await wait(60)
+			if before: await shot("g_%s" % id)
+			await talk(int(before)); ok("%s termina" % id, g.state == "play" and g.talked.has(n.id))
+	fresh(); g.has_dash = true; for q in ["acordar", "boaz2"]: g.talked[q] = true
+	await go("5-14"); var na: Dictionary = g.people.filter(func(q): return q.id == "nata")[0]; g.p.x = na.x - 50; g.p.y = na.feet - 11.0; g.boaz.setup(true, g.room, g.p); await until(func(): return g.state == "dialog", 120)
+	ok("perto de Natã a conversa abre sozinha, e só uma vez", g.state == "dialog" and g.dlg.id == "nata5" and g.talked.has("fica")); await wait(60); await shot("g_nata"); await talk(); await wait(90); ok("depois dela Dag segue sem Boaz", g.state == "play" and not g.boaz.on)
+	var big := []; g.deaths = 1234; g.dlg_panel.visible = true
+	for id in g.S.DIALOGS: for l in g.S.DIALOGS[id]:
+		for r in ([l] if l[0] != "?" else l[2].map(func(o): return o[1][0])): g.dlg_txt.text = g._pauses(g.tr_(r[1])).txt; await wait(1); if g.dlg_txt.get_line_count() > 3: big.append(id + ": " + r[1])
+		if l[0] == "?": g.dlg_txt.text = "\n".join(l[2].map(func(o): return "   " + o[0])); await wait(1); if g.dlg_txt.get_line_count() > l[2].size(): big.append(id + ": escolha " + l[1])
+	g.dlg_panel.visible = false; ok("toda fala, com qualquer condição, cabe em três linhas %s" % [big], big.is_empty())
+	print("CONDIÇÕES"); fresh(); g.deaths = 0; ok("nunca caiu", g._cond("#0") and not g._cond("#1")); g.deaths = 7; ok("caiu 7 vezes", g._cond("#1") and g.tr_("{quedas}") == "7 vezes")
+	g.talked["fogo3"] = true; g.picks = {"medo": 1}; ok("condições juntas", g._cond("@fogo3&medo=1") and not g._cond("@fogo3&medo=0") and g._cond("!@fogo2")); g.deaths = 0
+	var q: Dictionary = g._pauses("Toc. || Toc, toc."); ok("as pausas saem do texto", q.txt == "Toc. Toc, toc." and q.at.values().max() >= 48)
 
 # o botão Chamar Boaz, como quem joga pela primeira vez: só as teclas, seguindo o que a tela mostra
 func botao_boaz() -> void:
@@ -256,4 +284,20 @@ func final() -> void:
 		g.act("ok"); k += 1; await wait(3)
 		if g.state == "end" and g.end_lines[g.end_i] == "STATS": await shot("z_numeros")
 	ok("créditos", g.state == "credits"); await wait(260); await shot("z_creditos"); await until(func(): return g.state != "credits", 6000); ok("volta ao título", g.state == "title"); ok("a jornada fica guardada", g.load_save() != null and g.load_save().done == true)
-	await tap(KEY_ENTER); await wait(40); ok("Continuar depois do final abre a cidade de antes", g.state == "play" and g._floor_n(g.idx) == 0); await shot("z_depois"); g.act("back"); g.do_menu("quit"); g.sel.title = 1; g.act("ok"); ok("Nova jornada pede confirmação", g.state == "list"); await wait(3); await shot("m_confirma"); g.act("back"); ok("cancelar não apaga", g.state == "title" and g.load_save() != null)
+	await tap(KEY_ENTER); await wait(40); ok("Continuar depois do final abre a cidade de antes", g.state == "play" and g._floor_n(g.idx) == 0); await shot("z_depois"); g.act("back"); g.do_menu("quit"); g.sel.title = 1; g.act("ok"); g.lst.i = g.slot; g.act("ok"); ok("Nova jornada por cima de outra pede confirmação", g.state == "list" and g.lst.kind == "confirm"); await wait(3); await shot("m_confirma"); g.act("back"); g.act("back"); ok("cancelar não apaga", g.state == "title" and g.load_save() != null)
+
+# ---------- três jornadas ----------
+func jornadas() -> void:
+	print("JORNADAS"); wipe(); fresh(); g.slot = 0; g.assist = false
+	# quem vem da 5.3 tem só o save5.json, gravado sem nada de jornadas
+	await go("1-1"); g.words = {g.room.words[0].id: true}; g.deaths = 7; g.has_dash = true; await go("3-1"); g.assist = true; g.write_save(); var antes := FileAccess.get_file_as_string("user://save5.json")
+	g.to_title(); await wait(3); ok("o progresso antigo aparece em Continuar", g.menu_buttons("title")[0].get_meta("a") == "cont"); g.do_menu("cont"); await wait(3); ok("com uma jornada só, Continuar entra direto", g.state == "play" and here() == "3-1" and g.deaths == 7 and g.slot == 0)
+	g.do_menu("quit"); antes = FileAccess.get_file_as_string("user://save5.json"); g.do_menu("new"); await wait(3); ok("o progresso antigo é a jornada 1", g.lst.rows[0][1].begins_with("Jornada 1 · Andar 3") and g.lst.rows[0][3].begins_with("1 de ") and g.lst.rows[1][2] == "vazia"); ok("o cursor vem na primeira vazia", g.lst.i == 1); await shot("j_nova")
+	g.act("ok"); ok("vazia começa sem perguntar", g.state == "cine" and g.slot == 1); ok("nada da outra jornada vem junto", g.deaths == 0 and not g.has_dash and not g.assist and g.words.is_empty())
+	g.cine = null; g.talked["acordar"] = true; await go("1-2"); g.deaths = 1; g.write_save(); g.to_title(); ok("a jornada 1 não mudou", FileAccess.get_file_as_string("user://save5.json") == antes)
+	g.do_menu("new"); ok("agora a primeira vazia é a 3", g.lst.i == 2); g.act("ok"); g.cine = null; await go("2-1"); g.to_title(); g.do_menu("cont"); await wait(3); ok("Continuar mostra as três, com o cursor na última jogada", g.lst.kind == "slots_cont" and g.lst.rows.size() == 4 and g.lst.rows[g.lst.i][0] == "slot2"); await shot("j_continuar")
+	g.lst.i = 1; g.act("ok"); await wait(3); ok("continua a jornada 2", g.slot == 1 and here() == "1-2" and g.deaths == 1); g.do_menu("quit")
+	g.do_menu("new"); await wait(2); await shot("j_cheias"); g.lst.i = 0; g.act("ok"); await wait(3); ok("ocupada pede confirmação, com Cancelar marcado", g.lst.kind == "confirm" and g.lst.i == 0 and g.lst.title == "Jornada 1"); await shot("j_confirma"); g.act("ok"); ok("cancelar volta às jornadas", g.lst.kind == "slots_new"); ok("cancelar não apaga", FileAccess.get_file_as_string("user://save5.json") == antes)
+	var dois := FileAccess.get_file_as_string(g.save_path(1)); g.act("ok"); g.act("down"); g.act("ok"); ok("apagar recomeça só a escolhida", g.state == "cine" and g.slot == 0); g.cine = null; await go("0-1")
+	ok("a jornada 1 recomeçou e a 2 ficou igual", g.load_save(0).room == "0-1" and int(g.load_save(0).deaths) == 0 and FileAccess.get_file_as_string(g.save_path(1)) == dois)
+	g.to_title(); g.do_menu("new"); g.act("back"); ok("voltar fecha a lista", g.state == "title" and not g.scr.list.visible)
