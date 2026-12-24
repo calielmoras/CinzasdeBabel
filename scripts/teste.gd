@@ -171,11 +171,13 @@ func cena() -> void:
 		if k % every == 0: await shot("cena_%s_%04d" % [a[0], k])
 	free_keys(); print("CENA OK sala=", g.ROOMS[g.idx].def.id, " p=", g.p.x, ",", g.p.y, " estado=", g.state)
 
-# --cine=fall|collapse --de=0 --ate=480 --cada=20: fotografa uma cena sem controle
+# --cine=fall|collapse|torre|boaz|chama|nata|mural|despedida --de=0 --ate=480 --cada=20: fotografa uma cena sem controle
 func cine() -> void:
 	g.muted = true; g.music.stop(); g.show_scr("title", false); var k: String = args.cine
 	if k == "fall": g.start_fall()
-	else: g.start_collapse()
+	elif k == "collapse": g.start_collapse()
+	else: for i in 8: g.murals[i + 1] = true
+	if g.cine == null: g.enter_room(g.room_index("2-1"), 0, false); g.play_scene(k)
 	g.fade = 0; g.fade_dir = 0; var a := int(args.get("de", "0")); var b := int(args.get("ate", "480")); var n := int(args.get("cada", "20"))
 	while g.cine != null and g.state == "cine" and g.cine.t < b:
 		if g.cine.t >= a and (g.cine.t - a) % n == 0: await shot("cine_%s_%04d" % [k, g.cine.t])

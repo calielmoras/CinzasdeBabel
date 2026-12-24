@@ -449,6 +449,22 @@
     ['Aí alguém bate na parede do quarto. Uma vez. Uma espera comprida. Depois, duas.'],
     ['E Dag bate de volta.']
   ];
+  // legendas das cenas (scripts/cenas.gd): [começa, termina, texto], em segundos. As outras cenas não têm texto.
+  const CENAS = {
+    fall: [
+      [6.8, 10.2, 'Primeiro veio a água.'],
+      [11.0, 14.0, 'Depois, um silêncio do tamanho do mundo.'],
+      [15.0, 18.0, 'Alguém pôs um tijolo no chão.'],
+      [18.5, 21.0, 'E, em cima dele, uma pergunta.'],
+      [22.0, 25.8, 'Vieram outros, cada um com o seu tijolo.'],
+      [26.6, 30.6, 'Ninguém lembra de quem foi a ideia.'],
+      [31.6, 34.8, 'Toda noite, alguém acende as lâmpadas.'],
+      [35.4, 38.4, 'Falta pouco, dizem. Sempre faltou pouco.'],
+      [39.6, 43.0, 'Até que, no lugar da resposta, caiu uma luz.']
+    ],
+    boaz: [[0.7, 3.4, 'Três anos sem dar um passo.'], [7.6, 9.6, 'Aí, um.']],
+    chama: [[0.7, 2.7, 'Não queima.'], [5.1, 7.6, 'Parece que estava esperando.']]
+  };
   const ENDING_ALL = 'Todas as palavras da torre voltaram para a cidade. No começo, a mais usada foi "desculpa". Depois, "entra".';
   const ENDING_SOME = 'Algumas palavras ainda estão entre os tijolos caídos. Dá para voltar e procurar.';
   const CREDITS = [
@@ -457,6 +473,6 @@
     ['', '© 2014-presente Godot Engine contributors. © 2007-2014 Juan Linietsky, Ariel Manzur.'], ['', 'Textos completos das licenças na pasta do jogo, em LICENCAS.txt']
   ];
 
-  const api = { HINTS, DIALOGS, AUTO, FIRES, BOSS, TALK, FACE, MOODS, VOICE, PEOPLE, WORDS, ENDING, ENDING_ALL, ENDING_SOME, CREDITS };
+  const api = { HINTS, DIALOGS, AUTO, FIRES, BOSS, TALK, FACE, MOODS, VOICE, PEOPLE, WORDS, ENDING, ENDING_ALL, ENDING_SOME, CENAS, CREDITS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Story = api;
 })(typeof window !== 'undefined' ? window : globalThis);

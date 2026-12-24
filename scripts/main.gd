@@ -615,7 +615,7 @@ func play_music(n: String, xf := 0.9) -> void:
 	if mus_tw: mus_tw.kill()
 	music_old.stop(); var q = music_old; music_old = music; music = q      # a que tocava some aos poucos enquanto a nova entra
 	mus_tw = create_tween(); mus_tw.tween_property(music_old, "volume_db", -50.0, xf); mus_tw.tween_callback(music_old.stop)
-	var st: AudioStreamOggVorbis = load("res://audio/music_" + n + ".ogg"); st.loop = n not in ["fall", "collapse"]
+	var st: AudioStreamOggVorbis = load("res://audio/music_" + n + ".ogg"); st.loop = n not in ["collapse"] and n not in Cenas.MUSICA.values()
 	music.stream = st; music.volume_db = 0.0
 	if not muted: music.play()
 
@@ -811,7 +811,7 @@ func new_game() -> void:
 func to_title() -> void:
 	boss = null; boss_box.visible = false; state = "title"; show_scr("title", true); hud_l.visible = false; hud_r.visible = false; dlg_panel.visible = false
 	refresh_labels(); sel.title = 0; menu_draw("title"); play_music("title"); cine = null; list_back = []; wake_t = -1; shake = 0; boaz.on = false; slide = {}; prompt.visible = false
-	room = null; p = null; _set_pal("sand"); title_room = true; card_t = 0; card.modulate.a = 0; hint_t = 0; toast_t = 0
+	cena = {}; cena_em = 0; room = null; p = null; _set_pal("sand"); title_room = true; card_t = 0; card.modulate.a = 0; hint_t = 0; toast_t = 0
 	dark_rect.visible = false; _load_bg("sand"); refresh_prompts()
 
 # ---------- salvamento ----------
@@ -899,8 +899,8 @@ func _good_code(c: String) -> bool:
 
 # ---------- cenas ----------
 func start_fall() -> void:
-	idx = 0; room = null; p = null; cine = Cine.new(self, "fall"); state = "cine"; hud_l.visible = false; hud_r.visible = false; fade = 1.0; fade_dir = -1
-	play_music("fall", 0.05)
+	idx = 0; room = null; p = null; cine = Cenas.new(self, "fall"); state = "cine"; hud_l.visible = false; hud_r.visible = false; fade = 1.0; fade_dir = -1
+	play_music("abertura", 0.05)
 
 func fall_end() -> void:
 	cine = null; enter_room(0, 0, false); fade = 0; fade_dir = 0; hud_l.visible = false; hud_r.visible = false; hint_t = 0
@@ -910,7 +910,32 @@ func start_collapse() -> void:
 	cine = Cine.new(self, "collapse"); state = "cine"; hud_l.visible = false; hud_r.visible = false; dark_rect.visible = false; shake = 0; play_music("collapse", 0.3)
 
 func cine_skip() -> void:
-	if cine != null: cine.t = cine.end - 1
+	if cine == null: return
+	if cine.kind == "fall" and music.playing: music.seek(cine.end / 60.0 - 0.03)      # quem pula a abertura ainda ouve o impacto
+	cine.t = cine.end - 1
+
+# As cenas do meio da jornada (cenas.gd) passam uma vez só. Terminada ou pulada a cena, o jogo segue de onde estava, ou em `then`.
+var cena := {}
+var cena_em := 0            # quadros que faltam para abrir a cena marcada
+var cena_qual := ""
+func play_scene(k: String, then := Callable()) -> void:
+	cena_em = 0
+	if no_talk or talked.has("cena_" + k):
+		if then.is_valid(): then.call()
+		return
+	cena = {"k": k, "then": then, "music": cur_music, "hint": hint_t}
+	cine = Cenas.new(self, k); state = "cine"; ok_hold = 0; hud_l.visible = false; hud_r.visible = false; dark_rect.visible = false; prompt.visible = false; hint_t = 0; card_t = 0; toast_t = 0; shake = 0; fade = 0.0; fade_dir = 0; pad.stop()
+	play_music(Cenas.MUSICA[k], 0.6)
+
+func scene_end() -> void:
+	var c = cena; cena = {}; cine = null; talked["cena_" + str(c.k)] = true; shake = 0; ok_hold = 0; state = "play"
+	if c.then.is_valid(): c.then.call(); return
+	hud_l.visible = true; hud_r.visible = true; hint_t = c.hint; fade = 1.0; fade_dir = -1; wipe_seed = randi() % 999; play_music(c.music, 1.2)
+	p.pj = true; p.pd = true; p.pu = true; call_was = true; write_save()
+	if c.k == "boaz": toast("Boaz agora sobe com você", tr_("{k:call} chama Boaz, ou pede que ele fique"))
+
+# marca a cena para daqui a n quadros, assim que Dag estiver em pé
+func scene_soon(k: String, n: int) -> void: if not no_talk and not talked.has("cena_" + k): cena_qual = k; cena_em = n
 
 var credits_box: VBoxContainer
 var credits_y = 0.0
@@ -948,7 +973,10 @@ func act(a: String) -> void:
 			elif a in ["left", "right"]: diary_pg += 1 if a == "right" else -1; diary_draw(); play_sfx("blip")
 		"list": list_act(a)
 		"cine":
-			if a == "ok": ok_hold = 1; toast("", "Segure para pular")
+			if a == "ok":
+				ok_hold = 1
+				if cine is Cenas: cine.aviso()
+				else: toast("", "Segure para pular")
 		"credits": if a in ["ok", "back"]: credits_close()
 		"play":
 			if a == "start" or a == "back":
@@ -996,7 +1024,7 @@ func with_boaz() -> bool:
 # Dag chega à sala i pela porta dada. show_card: nome do andar (null = só na primeira visita)
 func enter_room(i: int, door := 0, show_card = null, sliding := false) -> void:
 	var R: Dictionary = ROOMS[i]; var news: bool = R.first and not seen.has(R.def.id)
-	idx = i; entry = clampi(door, 0, maxi(0, R.def.doors.size() - 1)); seen[R.def.id] = true; cine = null; wake_t = -1; slide = {}
+	cena_em = 0; idx = i; entry = clampi(door, 0, maxi(0, R.def.doors.size() - 1)); seen[R.def.id] = true; cine = null; wake_t = -1; slide = {}
 	if not R.def.get("sec", 0): top = maxi(top, i)
 	room = Phys.make_room(R.def)
 	for k in room.words.size():
@@ -1048,6 +1076,7 @@ func cross() -> void:
 	_leave(p.door)
 	if ROOMS[to].floor != ROOMS[idx].floor or d.s == "":
 		fade_dir = 1; wipe_seed = randi() % 999; on_fade = func(): enter_room(to, d.d)
+		if ROOMS[to].def.id == "1-1" and p.door == 1: on_fade = func(): play_scene("torre", func(): enter_room(to, d.d))
 		return
 	var from = {"room": room, "tex": room_tex, "idx": idx, "people": people, "lights": lights, "gate": gate_t, "cam": cam, "mural": mural_t}; var sh = _at(idx) - _at(to)
 	enter_room(to, d.d, false, true)
@@ -1248,8 +1277,13 @@ func _dlg_end() -> void:
 	var id: String = dlg.id; dlg_panel.visible = false; dlg_tip.visible = false; dlg_bar.visible = false; talked[id] = true; ok_hold = 0; state = "play"; p.pj = true; p.pd = true; p.pu = true; call_was = true
 	match id:
 		"acordar": wake_t = -1; hud_l.visible = true; hud_r.visible = true; show_card_for(ROOMS[0].floor); say_hint(S.HINTS["0-1"]); sq = Vector2(0.8, 1.25)
-		"boaz2", "boaz7": _boaz_joins(id)
-		"boaz10": for n in people: if n.id == id: n.go = 1       # desce para tirar todo mundo de perto da base
+		"boaz2", "boaz7":
+			_boaz_joins(id)
+			if id == "boaz2": play_scene("boaz")
+		"nata5": play_scene("nata")
+		"boaz10":
+			for n in people: if n.id == id: n.go = 1       # desce para tirar todo mundo de perto da base
+			play_scene("despedida")
 		"luta": play_music("boss"); play_sfx("roar"); shake = 24; boss.mode = "idle"; boss.t = 0; _boss_hud()
 		"rende": talked["boss"] = true; _open_summit(); play_sfx("gate"); play_music("heart")
 		"cume": write_save(); start_collapse(); return
@@ -1361,6 +1395,7 @@ func update() -> void:
 		if cine.kind == "collapse" and cine.t > cine.end - 90: flash = (cine.t - cine.end + 90) / 90.0
 		if cine.step():
 			if cine.kind == "fall": fall_end()
+			elif cine is Cenas: scene_end()
 			else: flash = 0.0; show_ending()
 		return
 	if state == "end": cine.step(); return
@@ -1432,6 +1467,7 @@ func update() -> void:
 	if room.tz > 0 and room.tz % (30 if room.tz > 90 else 12) == 0: play_sfx("tick")
 	if room.slow > 0 and not room.solved: for q in room.wplates: if q.k > 0 and q.k < room.slow and q.k % (30 if q.k > 60 else 12) == 0: play_sfx("tick")
 	_scenes()
+	if state == "cine": return
 	if p.dead: die()
 	if p.exited: cross()
 
@@ -1477,6 +1513,9 @@ var fica_t = 0
 func _sitting() -> bool: return state == "dialog" and dlg != null and (dlg.id.begins_with("fogo") or dlg.id == "boaz9")
 # pequenas cenas sem texto: o vulto que acende lâmpadas, Boaz que fica com o irmão, o mural que se ilumina
 func _scenes() -> void:
+	if cena_em > 0:
+		if cena_em > 1: cena_em -= 1
+		elif p.on_ground and not p.dead: play_scene(cena_qual); return
 	var def: Dictionary = ROOMS[idx].def
 	for n in people:
 		if n.go > 0:
@@ -1496,7 +1535,7 @@ func _scenes() -> void:
 			start_dialog("nata5"); return
 	if def.has("mural"):
 		var n = int(def.mural.n)
-		if not murals.has(n) and _mural_ready(def.mural): murals[n] = true; mural_t = 1; play_sfx("mural"); shake = 6; write_save()
+		if not murals.has(n) and _mural_ready(def.mural): murals[n] = true; mural_t = 1; play_sfx("mural"); shake = 6; write_save(); if n == 8: scene_soon("mural", 80)
 		if mural_t > 0 and mural_t < 60: mural_t += 1
 
 # o mural acende quando a sala é vencida: g = grupo de peças, senão o portão dos selos
@@ -1546,7 +1585,7 @@ func handle_event(e: String) -> void:
 		"gain":
 			has_dash = true; play_sfx("gain"); shake = 14; pad.buzz(0.5, 0.5, 0.4); hitstop = 0 if no_talk else 14; write_save()
 			burst(p.x + 3, p.y + 4, Color("#ffe9a0"), 46); for i in 3: rings.append({"x": p.x + 3, "y": p.y + 5, "r": 3.0 + i * 5, "v": 2.6, "life": 26.0, "c": Color("#ffe08a")})
-			toast("Impulso de luz", tr_("{k:dash} + direção. Recarrega no chão"))
+			toast("Impulso de luz", tr_("{k:dash} + direção. Recarrega no chão")); scene_soon("chama", 26)
 		"shut": play_sfx("door"); shake = 6
 		"wrong": play_sfx("wrong"); shake = 10; toast("Fora de ordem", "os selos se apagaram")
 		"boss:hit":

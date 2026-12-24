@@ -6,5 +6,6 @@ const fala = q => { const [w, h] = q[0].split(':'), t = q[1].replace(/ ?\|+ ?/g,
 for (const k in S.DIALOGS) if (!ONDE[k]) throw Error('conversa sem lugar no roteiro: ' + k);
 let o = fs.readFileSync(D + 'roteiro-historia.md', 'utf8').trim() + '\n\n## As falas\n\nO nome entre parênteses é a expressão do retrato.\n';
 for (const k in ONDE) { o += '\n### ' + ONDE[k] + (S.AUTO.includes(k) ? ' (abre sozinha)' : '') + '\n\n`' + k + '`\n\n'; for (const q of S.DIALOGS[k]) o += q[0] === '?' ? q[2].map((r, i) => 'Resposta ' + (i + 1) + ' (`' + q[1] + '`): **' + r[0] + '**\n\n' + r[1].map(fala).join('\n\n')).join('\n\n') + '\n\n' : fala(q) + '\n\n'; }
+o += '\n### Legendas das cenas\n\nNarração, em `CENAS`.\n\n' + Object.entries({ fall: 'Abertura', boaz: 'Boaz decide subir', chama: 'A chama do impulso' }).map(([k, n]) => '**' + n + ':** ' + S.CENAS[k].map(q => q[2]).join(' / ')).join('\n\n') + '\n';
 o += '\n### Epílogo\n\n' + S.ENDING.map(l => l[0] + cond(l[1])).join('\n\n') + '\n\nCom todas as palavras: ' + S.ENDING_ALL + '\n\nFaltando palavras: ' + S.ENDING_SOME + '\n';
 fs.writeFileSync(D + 'roteiro.md', o.replace(/\n{3,}/g, '\n\n'));

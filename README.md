@@ -29,18 +29,19 @@ O jogo reconhece controles de Xbox, PlayStation, Switch e genéricos e mostra os
 
 ## Pastas
 
-- `scripts/`: jogo (`main.gd`), física (`phys.gd`), peças dos quebra-cabeças (`pecas.gd`), Boaz (`boaz.gd`), chefe (`boss.gd`), cenas (`cine.gd`), controles (`pad.gd`) e provas (`teste.gd`, `teste_fluxo.gd`)
+- `scripts/`: jogo (`main.gd`), física (`phys.gd`), peças dos quebra-cabeças (`pecas.gd`), Boaz (`boaz.gd`), chefe (`boss.gd`), cenas (`cine.gd` a queda e o desabamento, `cenas.gd` o prólogo e as cenas do meio da jornada), controles (`pad.gd`) e provas (`teste.gd`, `teste_fluxo.gd`)
 - `data/`: salas e história exportadas pelas ferramentas
 - `art/`, `audio/`, `fonts/`: arte, sons e fontes
 - `tools/salas/`: fonte das salas, um arquivo por andar; `tools/levels.js` junta e liga as portas
 - `tools/story.js`: falas, palavras e dicas
 - `docs/roteiro.md`: a história inteira, as pistas e todas as falas. Sai de `docs/roteiro-historia.md` e de `tools/story.js` com `node tools/roteiro.js`
 - `tools/art_rostos.py`: as outras expressões dos retratos
+- `tools/art_cenas.py`: os desenhos de perto das cenas
 - `tools/phys.js`, `tools/solve.js`: a mesma física em JavaScript e o robô que prova que cada sala tem saída
 - `tools/atalhos.js`: tira uma peça da sala e procura um jeito de sair sem ela
 - `tools/lampadas.js`: escolhe os pontos de retorno e prova que dá para terminar a sala a partir de cada um
 - `tools/art_*.py`: geradores da arte
-- `tools/musica/`: a trilha. `baixar_amostras.py` baixa os instrumentos (CC0), `preparar.py` afina, `compor.py` compõe e grava os `.ogg`, `conferir.py` confere emendas e volume
+- `tools/musica/`: a trilha. `baixar_amostras.py` baixa os instrumentos (CC0), `preparar.py` afina, `compor.py` compõe e grava os `.ogg`, `conferir.py` confere emendas e volume. `cenas.py` faz a música das cenas, sem precisar das amostras
 - `docs/superpowers/specs/`: decisões de história e desenho da versão 5. `docs/v4-desenho.md`: as da versão 4
 
 ## Mudou uma sala?
@@ -66,6 +67,7 @@ godot --path . --fixed-fps 60 -- --autotest=PASTA --boaz             # a mesma t
 godot --path . --fixed-fps 60 -- --autotest=PASTA --volta            # desce do cume até a cidade
 godot --path . --fixed-fps 60 -- --autotest=PASTA --denovo           # sobe outra vez, com tudo já resolvido
 godot --path . --fixed-fps 60 -- --autotest=PASTA --flow             # do título aos créditos: menus, conversas, gravação, chefe
+godot --path . --fixed-fps 60 -- --autotest=PASTA --cine=chama --ate=690 --cada=30    # fotografa uma cena: fall, torre, boaz, chama, nata, mural, despedida, collapse
 godot --path . --fixed-fps 60 -- --autotest=PASTA --fuzz=1           # comandos ao acaso
 ```
 

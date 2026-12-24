@@ -41,13 +41,17 @@ func talk(pick := 0) -> int:
 		await wait(1)
 		if g.dlg_txt.get_line_count() > 3: ok("texto cabe na caixa: %s: %s" % [g.dlg.id, g.dlg_txt.text], false)
 		g.act("ok"); g.ok_hold = 0; await wait(1)
+	await pula()
 	return k
+# encerra a cena que estiver passando
+func pula() -> void:
+	if g.state == "cine" and g.cine is Cenas and g.cine.kind != "fall": g.cine_skip(); await until(func(): return g.state == "play" and g.fade_dir == 0, 60)
 func wipe() -> void: for f in [g.SAVE_PATH, g.SAVE_PATH + ".bak", g.SETTINGS_PATH]: if FileAccess.file_exists(f): DirAccess.remove_absolute(ProjectSettings.globalize_path(f))
 func fresh() -> void: g.talked = {}; g.mem = {}; g.seen = {}; g.murals = {}; g.words = {}; g.picks = {}; g.top = 0; g.has_dash = false; g.done = false; g.deaths = 0
 
 func run() -> void:
 	g.no_talk = false; g.muted = true; wipe(); var part := int(m.args.get("part", "0"))
-	var P := {1: abertura, 2: menus, 3: gravacao, 4: conversas, 5: portas, 6: segredos, 7: final}
+	var P := {1: abertura, 2: menus, 3: gravacao, 4: conversas, 5: portas, 6: segredos, 7: final, 8: cenas}
 	for k in P: if part in [0, k]: await P[k].call()
 	print("FLUXO parte ", part, " falhas=", fails)
 
@@ -55,7 +59,7 @@ func run() -> void:
 func abertura() -> void:
 	print("ABERTURA"); g.to_title(); await wait(10); ok("sem jornada salva, o menu começa em Nova jornada", g.menu_buttons("title")[0].get_meta("a") == "new"); await shot("a_titulo")
 	await tap(KEY_ENTER); ok("cena da queda começou", g.state == "cine" and g.cine.kind == "fall")
-	await until(func(): return g.state != "cine", 600); ok("a queda dura 480 quadros (8 s)", Cine.FALL == 480 and g.state == "wake"); await shot("a_impacto")
+	var q0: int = g.t; await until(func(): return g.state != "cine", 3600); ok("a abertura dura 58 s (foram %.1f)" % ((g.t - q0) / 60.0), absi(g.t - q0 - 3480) < 12 and g.state == "wake"); await shot("a_impacto")
 	await until(func(): return g.wake_t >= 180, 300); await shot("a_acorda"); await until(func(): return g.state == "dialog", 300); await wait(40); await shot("a_dialogo"); ok("acorda conversando", g.state == "dialog" and g.dlg.id == "acordar")
 	# A passa a fala, B não faz nada; segurar A pula a conversa inteira
 	var i0: int = g.dlg.i; await jtap(JOY_BUTTON_B); await jtap(JOY_BUTTON_B); ok("B não passa a fala", g.dlg.i == i0)
@@ -67,7 +71,8 @@ func abertura() -> void:
 		k += 1; var i: int = g.idx; var done := await walk(1, func(): return g.idx != i or g.state == "dialog", 2400)
 		if g.state == "dialog": auto += 1; await talk()
 		elif not done: ok("atravessar " + here() + " andando (parou em %d,%d)" % [g.p.x, g.p.y], false); break
-		await until(func(): return g.state == "play" and g.fade_dir == 0, 200)
+		await until(func(): return (g.state == "play" and g.fade_dir == 0) or g.state == "cine", 200)
+		if g.state == "cine": ok("entrar na torre abre a cena da entrada", g.cine.kind == "torre"); await pula()
 	ok("a cidade se atravessa sem nenhuma conversa abrir sozinha", auto == 0); ok("chegou ao andar 1", here() == "1-1"); ok("até a torre, só %d falas" % boxes, boxes <= 12); await wait(60); await shot("a_andar1")
 	# conversar é com B
 	fresh(); g.talked["acordar"] = true; await go("0-1"); var L: Array = g.people.filter(func(n): return n.id == "lia"); ok("Lia está na cratera", L.size() == 1)
@@ -76,6 +81,24 @@ func abertura() -> void:
 		await jtap(JOY_BUTTON_A); ok("A só pula", g.state == "play"); await until(func(): return g.p.on_ground, 60); g.p.x = L[0].x - 14; await wait(4); await jtap(JOY_BUTTON_B); ok("B começa a conversa", g.state == "dialog" and g.dlg.id == "lia0"); await wait(50); await shot("a_lia"); await talk()
 		ok("terminar a conversa não faz Dag pular nem agir", g.state == "play" and g.p.on_ground)
 	g.pad.forced = -1
+
+# ---------- as cenas do meio da jornada ----------
+func cenas() -> void:
+	print("CENAS"); var base := func(L: Array) -> void: fresh(); g.has_dash = true; for q in ["acordar"] + L: g.talked[q] = true
+	# a chama: pegar de verdade a do 3-1
+	base.call(["boaz2"]); g.has_dash = false; await go("3-1"); g.play_music("wood"); var f: Dictionary = g.room.gain[0]; g.p.x = f.x; g.p.y = f.y; await until(func(): return g.state == "cine", 240)
+	ok("pegar a chama abre a cena", g.state == "cine" and g.cine.kind == "chama" and g.cur_music == "luz"); var n: int = g.ui.get_child_count(); var t0: int = g.t; await until(func(): return g.state != "cine", 900)
+	ok("sozinha, a cena acaba e devolve o jogo (%.1f s)" % ((g.t - t0) / 60.0), g.state == "play" and g.has_dash and g.p.max_dashes == 1 and g.cur_music == "wood" and g.hud_l.visible and g.cine == null); await wait(3); ok("a legenda sai junto com a cena", g.ui.get_child_count() == n - 1)
+	ok("a cena fica gravada como vista", g.load_save().talked.has("cena_chama")); g.has_dash = false; await go("3-1"); g.p.x = f.x; g.p.y = f.y; await wait(90); ok("e não passa de novo", g.state == "play")
+	# segurar o botão pula
+	base.call([]); await go("2-1"); g.play_scene("boaz"); await wait(20); joy(JOY_BUTTON_A, true); await wait(20); await shot("c_segurando"); await wait(24); joy(JOY_BUTTON_A, false); await wait(12); ok("segurar A pula a cena, sem Dag pular", g.state == "play" and g.p.on_ground and g.toast_t > 0); await shot("c_depois")
+	# conversas que terminam em cena
+	for q in [["2-1", "boaz2", "boaz"], ["5-14", "nata5", "nata"], ["10-13", "boaz10", "despedida"]]:
+		base.call(["boaz2"] if q[1] != "boaz2" else []); await go(q[0]); g.start_dialog(q[1]); await wait(3); g.dlg_skip(); await wait(2); ok("%s termina na cena %s" % [q[1], q[2]], g.state == "cine" and g.cine.kind == q[2]); await pula(); ok("e o jogo segue", g.state == "play" and g.talked.has(q[1]))
+	# o mural
+	base.call(["boaz2", "fica", "boaz7"]); await go("8-13"); Phys.solve(g.room); await until(func(): return g.state == "cine", 240); ok("a última figura abre a cena do mural", g.state == "cine" and g.cine.kind == "mural"); await pula()
+	# sair para o título no meio e pular a abertura
+	g.to_title(); g.new_game(); await wait(60); g.act("ok"); await wait(2); g.cine_skip(); await wait(3); ok("pular a abertura leva à cratera", g.state == "wake" and g.cine == null)
 
 # ---------- menus e botões ----------
 func menus() -> void:

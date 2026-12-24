@@ -31,6 +31,20 @@ Dag, 13 anos, cai do céu sem lembrar de nada e sobe a torre para descobrir de o
 | Andar 10 | Desce para avisar a cidade, batendo de porta em porta, e estar embaixo quando Dag cair. |
 | Final | A porta vira a de uma casa, sem tranca. |
 
+## As cenas
+
+Passam uma vez só, e segurar o botão de pular encerra qualquer uma. As cenas da luta ficam com o chefe.
+
+| Cena | Quando | O que mostra |
+| --- | --- | --- |
+| Abertura (58 s) | Nova jornada | Alguém bate numa porta, no escuro. A água. O primeiro tijolo. A torre cresce por baixo. As lâmpadas. Uma luz cai do céu, e a queda de Dag |
+| A entrada | Da cidade para o andar 1 | Dag diante do portão, e a torre que não acaba |
+| Boaz decide subir | Depois de `boaz2` | Três anos sentado na entrada, até a lanterna passar |
+| A chama | Ao pegar o impulso, no 3-1 | A chama desce até a lanterna |
+| Natã | Depois de `nata5` | A noite do incêndio, dos dois lados da porta, e a mesma porta hoje |
+| O mural inteiro | Quando a última figura se acende, no andar 8 | As figuras que Dag descobriu, em ordem. As que faltam ficam no escuro |
+| A despedida | Depois de `boaz10` | Uma luz sobe, a outra desce, e uma responde à batida da outra |
+
 ## Pistas e onde se pagam
 
 | Pista | Onde aparece | Onde se paga |
@@ -43,6 +57,10 @@ Dag, 13 anos, cai do céu sem lembrar de nada e sobe a torre para descobrir de o
 | A porta que virou janela | Lia, na cidade | Andar 9: a torre cresce por baixo. Cume: é só chão |
 | Os nomes dos andares | O cartão de cada andar | Andar 9: "Falta o pai dele." O andar 10 se chama Sem |
 | "Para o peixe não era o fim do mundo" | Andar 7 | Dag é quem a água não assusta, e quem vai ao topo |
+| As batidas e os pés do lado de fora da porta, e o casco no relâmpago | Abertura, sem explicação | Luta: era Sem quem estava encostado na porta |
+| A mão preta que põe o primeiro tijolo | Abertura | Andar 4: as mãos de Sem. Cume: a marca no tijolo |
+| Janelas com forma de portão, cada vez mais no alto | Cena da entrada na torre | Lia, e o andar 9 |
+| As marcas de dedo na última figura | Cena do mural inteiro | Icabode, logo depois |
 | A toalha grande de Lia | Cidade, depois do andar 4 | O desabamento |
 
 ## Referências
@@ -786,6 +804,16 @@ Resposta 2 (`perdao`): **Eu abro com você.**
 **DAG (riso):** Acho que é porque eu já sei para onde eu vou.
 
 **DAG:** Ei! Aí embaixo! Podem parar de pedir! Eu estou descendo!
+
+### Legendas das cenas
+
+Narração, em `CENAS`.
+
+**Abertura:** Primeiro veio a água. / Depois, um silêncio do tamanho do mundo. / Alguém pôs um tijolo no chão. / E, em cima dele, uma pergunta. / Vieram outros, cada um com o seu tijolo. / Ninguém lembra de quem foi a ideia. / Toda noite, alguém acende as lâmpadas. / Falta pouco, dizem. Sempre faltou pouco. / Até que, no lugar da resposta, caiu uma luz.
+
+**Boaz decide subir:** Três anos sem dar um passo. / Aí, um.
+
+**A chama do impulso:** Não queima. / Parece que estava esperando.
 
 ### Epílogo
 
