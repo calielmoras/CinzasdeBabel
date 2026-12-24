@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dgsfcwvo28ka7"
-path="res://.godot/imported/sem_corpo.png-ae22f4d82df0a5dc2eb1dd72d7ceb05d.ctex"
+uid="uid://dbfqepoikuy6y"
+path="res://.godot/imported/face_sem_medo.png-80f52cc05780fb66fc8e78b8c2483afe.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/spr/sem_corpo.png"
-dest_files=["res://.godot/imported/sem_corpo.png-ae22f4d82df0a5dc2eb1dd72d7ceb05d.ctex"]
+source_file="res://art/spr/face_sem_medo.png"
+dest_files=["res://.godot/imported/face_sem_medo.png-80f52cc05780fb66fc8e78b8c2483afe.ctex"]
 
 [params]
 

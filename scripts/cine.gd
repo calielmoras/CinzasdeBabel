@@ -1,4 +1,4 @@
-# Cenas sem controle: a queda de 8 segundos que abre o jogo e o desabamento que o encerra. Tudo em 320x184.
+# Cenas sem controle: a queda que abre o jogo (cenas.gd põe o prólogo antes dela e a deixa mais lenta) e o desabamento que o encerra. Tudo em 320x184.
 class_name Cine
 extends RefCounted
 

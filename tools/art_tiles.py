@@ -260,7 +260,7 @@ def deco(img, q, solid):
             P(X+i, Y0+cut[i], c(5))
         for _ in range(16): x, y = X+3+int(rng.random()*(w-10)), Y0+12+int(rng.random()*(h-16)); box(x, y, int(2+rng.random()*6), 1, c(5))
     elif k == 'poco':
-        cx = X+w//2; box(X+3, Y1-14, w-6, 14, lambda i, j: c(1) if (j-Y1) % 5 == 0 or (i+((Y1-j)//5 % 2)*4) % 8 == 0 else c(3) if i < X+w-14 else c(2)); box(X+1, Y1-17, w-2, 4, lambda i, j: c(5) if j == Y1-17 else c(4)); box(X+4, Y0+4, 3, h-18, c(2)); box(X+w-7, Y0+4, 3, h-18, c(2)); box(X, Y0+1, w, 4, lambda i, j: c(4) if j == Y0+1 else hx('#8a4a40')); box(cx, Y0+5, 1, 12, hx('#c0a060')); box(cx-3, Y0+16, 7, 6, lambda i, j: c(4) if j == Y0+16 else hx('#7a5030'))
+        box(X+3, Y1-14, w-6, 14, lambda i, j: c(1) if (j-Y1) % 5 == 0 or (i+((Y1-j)//5 % 2)*4) % 8 == 0 else c(3) if i < X+w-14 else c(2)); box(X+1, Y1-17, w-2, 4, lambda i, j: c(5) if j == Y1-17 else c(4)); box(X+4, Y0+4, 3, h-18, c(2)); box(X+w-7, Y0+4, 3, h-18, c(2)); box(X, Y0+1, w, 4, lambda i, j: c(4) if j == Y0+1 else hx('#8a4a40'))      # a corda e o balde se mexem: scripts/cidade.gd
     elif k == 'mesa':
         box(X, Y1-12, w, 3, lambda i, j: hx('#e8dcc4') if j < Y1-10 else hx('#a89880')); [box(X+i, Y1-9, 2, 9, hx('#5a3a2a')) for i in (3, w//2, w-5)]
         for i in range(7): x = X+3+i*(w-8)//6; box(x-2, Y1-13, 6, 1, hx('#f6efe0')); box(x-1, Y1-12, 4, 1, hx('#b0a490'))
@@ -287,8 +287,7 @@ def deco(img, q, solid):
         for a in np.arange(-2.9, -.2, .3): L = 20+rng.random()*26; [P(int(cx+math.cos(a)*(18+t)), int(Y1-4+math.sin(a)*(10+t*.6)), c(3)) for t in range(int(L)) if rng.random() < .6]
     elif k == 'sineiro':
         box(X+2, Y0+4, 4, h-4, lambda i, j: c(4) if i == X+2 else c(2)); box(X+w-6, Y0+4, 4, h-4, lambda i, j: c(3) if i == X+w-6 else c(1)); box(X-2, Y0, w+4, 5, lambda i, j: c(5) if j == Y0 else c(3)); [box(X+4, Y0+y, w-8, 2, c(2)) for y in (40, 64)]
-        cx = X+w//2; box(cx-1, Y0+5, 2, 4, c(1))
-        for j in range(17): hw = 5+j//4+(j > 14)*2; box(cx-hw, Y0+9+j, hw*2, 1, lambda i, j2: mix(hx('#ffcf50'), hx('#7a4a1a'), min(1, max(0, (i-cx+hw)/(hw*2)*1.1))))
+        # o sino e a corda se mexem: quem desenha é scripts/cidade.gd
     elif k == 'templo':
         box(X+10, Y0+22, w-20, h-22, lambda i, j: mix(c(1), c(0), .35+.3*((j//10+i//22) % 2)))
         for i in range(w): t = abs(i-w/2)/(w/2); y = int(Y0+4+t*16); [P(X+i, j, c(4) if j == y else c(2) if j < y+3 else mix(c(3), c(2), .5)) for j in range(y, Y0+22)]
