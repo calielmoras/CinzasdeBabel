@@ -4,7 +4,8 @@ extends Node2D
 const W := 320
 const H := 184
 const T := 8
-const SAVE_PATH := "user://save5.json"
+const SAVE_PATH := "user://save5.json"      # jornada 1: o arquivo de quem já jogava antes das três jornadas
+const SLOTS := 3
 const SETTINGS_PATH := "user://settings.json"
 
 var FLOORS: Array
@@ -58,6 +59,8 @@ var testing = false
 var frames = 0
 var talked = {}
 var assist = false
+var slot = 0                # jornada em uso (0 a 2): é nela que o jogo grava
+var slot_pick = 0           # jornada escolhida para apagar, à espera do sim
 var dead_t = 0
 var fade = 0.0
 var fade_dir = 0
@@ -495,8 +498,21 @@ func list_fill() -> void:
 			if top != idx: L.append(["go%d" % top, "De onde parei", ROOMS[top].floor.name])
 			L.append(["back", "Voltar", ""])
 		"confirm":
-			lst.title = "Nova jornada"; L = [["back", "Cancelar", ""], ["new!", "Apagar e recomeçar", ""]]
+			lst.title = "Jornada %d" % (slot_pick + 1); L = [["back", "Cancelar", ""], ["new!", "Apagar e recomeçar", ""]]
+		"slots_new", "slots_cont":                            # as três para começar; só as já começadas para continuar
+			lst.title = "Nova jornada" if lst.kind == "slots_new" else "Continuar"
+			for i in SLOTS:
+				var row = _slot_row(i)
+				if row.size() > 0: L.append(row)
+			L.append(["back", "Voltar", ""])
 	lst.rows = L; lst.i = clampi(lst.i, 0, L.size() - 1); list_draw()
+
+# linha de uma jornada na lista: onde parou e tempo; embaixo, palavras e quedas
+func _slot_row(i: int) -> Array:
+	var d = load_save(i); var nm = "Jornada %d" % (i + 1)
+	if d == null: return ["slot%d" % i, nm, "vazia", "Começar aqui"] if lst.kind == "slots_new" else []
+	var f = ROOMS[room_index(d.room)].floor
+	return ["slot%d" % i, "%s · %s" % [nm, "Torre vencida" if d.get("done") == true else ("Andar %d, " % int(f.n) if f.n > 0 else "") + f.name], fmt_time(int(d.frames)), "%d de %d palavras · %s" % [d.words.size(), TOTAL_WORDS, "1 queda" if int(d.deaths) == 1 else "%d quedas" % int(d.deaths)]]
 
 func _on(b: bool) -> String: return "ligado" if b else "desligado"
 func is_full() -> bool: return DisplayServer.window_get_mode() in [DisplayServer.WINDOW_MODE_FULLSCREEN, DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN]
@@ -508,13 +524,17 @@ func _words_in(def: Dictionary) -> int:
 func list_draw() -> void:
 	for c in list_box.get_children(): c.queue_free()
 	list_title.text = lst.title; list_note.text = "A jornada salva será apagada: palavras, conversas e salas." if lst.kind == "confirm" else ""
-	var n = lst.rows.size(); var y0 = 78 if n < 4 else 36
+	var n = lst.rows.size(); var y0 = 78 if n < 4 else 36; var tall = lst.kind.begins_with("slots"); var y1 = 44.0
 	for k in n:
-		var q = lst.rows[k]; var on = k == lst.i; var y = y0 + k * 10.6
-		var pn = Panel.new(); pn.add_theme_stylebox_override("panel", _box(GOLD if on else Color(0, 0, 0, 0), GOLD, 0, 2)); pn.position = Vector2(40, y); pn.size = Vector2(240, 11); list_box.add_child(pn)
+		var q = lst.rows[k]; var on = k == lst.i; var y = y1 if tall else y0 + k * 10.6
+		var h = 24 if q.size() > 3 else 11; y1 += h + 6
+		var pn = Panel.new(); pn.add_theme_stylebox_override("panel", _box(GOLD if on else Color(0, 0, 0, 0), GOLD, 0, 2)); pn.position = Vector2(40, y); pn.size = Vector2(240, h); list_box.add_child(pn)
 		var col = Color("#1a0f0a") if on else INK
 		var a = _lbl(q[1], font_vt, 11, col, HORIZONTAL_ALIGNMENT_LEFT if q[2] != "" else HORIZONTAL_ALIGNMENT_CENTER); a.position = Vector2(48, y - 1); a.size = Vector2(224, 12); list_box.add_child(a)
 		var b = _lbl(q[2], font_vt, 11, col, HORIZONTAL_ALIGNMENT_RIGHT); b.position = Vector2(48, y - 1); b.size = Vector2(224, 12); list_box.add_child(b)
+		if q.size() > 3:
+			var s = _lbl(q[3], font_vt, 11, col if on else DIM, HORIZONTAL_ALIGNMENT_LEFT); s.position = Vector2(48, y + 10); s.size = Vector2(224, 12); s.mouse_filter = Control.MOUSE_FILTER_IGNORE; list_box.add_child(s)
+			if on: s.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0))
 		if q[0] in ["mus", "sfx"]:                            # volume em dez degraus
 			for z in 10: var c = ColorRect.new(); c.color = Color(col, 1.0 if z < int(q[2]) else 0.25); c.position = Vector2(190 + z * 6, y + 3); c.size = Vector2(4, 5); c.mouse_filter = Control.MOUSE_FILTER_IGNORE; list_box.add_child(c)
 		if on: for z in [a, b]: z.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0))
@@ -550,10 +570,17 @@ func list_act(a: String) -> void:
 			play_sfx("select")
 			if id == "back": list_close()
 			elif id == "ctrl": do_menu("ctrl")
-			elif id == "new!": list_back = []; show_scr("list", false); new_game()
+			elif id == "new!": list_back = []; show_scr("list", false); slot = slot_pick; new_game()
+			elif id.begins_with("slot"): _slot_ok(int(id.substr(4)))
 			elif id.begins_with("go"): list_back = []; show_scr("list", false); show_scr("pause", false); travel(int(id.substr(2)))
 			return
 	play_sfx("blip"); _save_settings(); list_fill()
+
+func _slot_ok(i: int) -> void:
+	if lst.kind == "slots_new" and load_save(i) != null: slot_pick = i; list_open("confirm"); return
+	var fresh = lst.kind == "slots_new"; list_back = []; show_scr("list", false); slot = i
+	if fresh: new_game()
+	else: continue_game()
 
 func travel(i: int) -> void:
 	_leave(0); state = "play"; freeze = 0; fade_dir = 1; wipe_seed = randi() % 999; on_fade = func(): enter_room(i, 0)
@@ -766,7 +793,7 @@ func refresh_labels() -> void:
 		for b in menus[m].get_children():
 			var a = b.get_meta("a")
 			if a == "assist": b.text = "Assistência: " + ("impulso infinito" if assist else "desligada")
-			elif a == "cont": b.visible = load_save() != null; b.disabled = not b.visible
+			elif a == "cont": b.visible = last_slot() >= 0; b.disabled = not b.visible
 
 func show_scr(n: String, on: bool) -> void:
 	scr[n].visible = on
@@ -776,14 +803,15 @@ func do_menu(a: String) -> void:
 	play_sfx("select")
 	match a:
 		"new":
-			if load_save() != null: list_open("confirm")
-			else: new_game()
+			list_open("slots_new")                            # o cursor já vem na primeira vazia
+			for i in SLOTS: if load_save(i) == null: lst.i = i; list_draw(); break
 		"cont":
-			var d = load_save()
-			if d == null: refresh_labels(); return
-			_use_save(d); show_scr("title", false)
-			if done: enter_room(room_index("0-3"), 0, false); toast("Antes da queda", "todos os andares estão abertos em Pausa, Andares")
-			else: enter_room(idx, entry, true)
+			var last = last_slot()
+			if last < 0: refresh_labels(); return
+			if range(SLOTS).filter(func(i): return load_save(i) != null).size() == 1: slot = last; continue_game(); return
+			list_open("slots_cont")                           # o cursor já vem na jogada por último
+			for k in lst.rows.size(): if lst.rows[k][0] == "slot%d" % last: lst.i = k
+			list_draw()
 		"options", "floors": list_open(a)
 		"credits": show_credits("title")
 		"ctrl":
@@ -804,8 +832,15 @@ func do_menu(a: String) -> void:
 		"quit_game":
 			get_tree().quit()
 
+func continue_game() -> void:
+	var d = load_save()
+	if d == null: to_title(); return
+	_use_save(d); show_scr("title", false)
+	if done: enter_room(room_index("0-3"), 0, false); toast("Antes da queda", "todos os andares estão abertos em Pausa, Andares")
+	else: enter_room(idx, entry, true)
+
 func new_game() -> void:
-	words = {}; deaths = 0; frames = 0; talked = {}; picks = {}; mem = {}; seen = {}; murals = {}; has_dash = false; idx = 0; entry = 0; top = 0; done = false
+	assist = false; words = {}; deaths = 0; frames = 0; talked = {}; picks = {}; mem = {}; seen = {}; murals = {}; has_dash = false; idx = 0; entry = 0; top = 0; done = false
 	show_scr("title", false); start_fall()
 
 func to_title() -> void:
@@ -826,8 +861,19 @@ func _read_json(path: String):
 	if j.parse(FileAccess.get_file_as_string(path)) != OK: return null
 	return j.data if j.data is Dictionary else null
 
-func load_save():
-	for path in [SAVE_PATH, SAVE_PATH + ".bak"]:
+func save_path(i: int) -> String: return SAVE_PATH if i == 0 else "user://save5_%d.json" % (i + 1)
+
+# jornada gravada por último; -1 se não há nenhuma
+func last_slot() -> int:
+	var best = -1; var when = -1
+	for i in SLOTS:
+		if load_save(i) == null: continue
+		var t = maxi(FileAccess.get_modified_time(save_path(i)), FileAccess.get_modified_time(save_path(i) + ".bak"))
+		if t > when or (t == when and i == slot): best = i; when = t
+	return best
+
+func load_save(i: int = slot):
+	for path in [save_path(i), save_path(i) + ".bak"]:
 		var d = _read_json(path)
 		if d == null or room_index(d.get("room", "")) < 0: continue
 		for q in ["words", "talked", "seen", "murals"]: if not d.get(q) is Array: d[q] = []
@@ -863,13 +909,13 @@ func _prog_ok(r, v) -> bool:
 
 func write_save() -> void:
 	if no_talk and testing: return
-	var f = FileAccess.open(SAVE_PATH + ".tmp", FileAccess.WRITE)
+	var path = save_path(slot); var f = FileAccess.open(path + ".tmp", FileAccess.WRITE)
 	if f == null: push_warning("não foi possível salvar"); return
 	f.store_string(JSON.stringify({"v": 5, "room": ROOMS[idx].def.id, "door": entry, "top": ROOMS[top].def.id, "words": words.keys(), "deaths": deaths, "frames": frames, "talked": talked.keys(), "picks": picks, "mem": mem, "seen": seen.keys(), "murals": murals.keys(), "dash": has_dash, "assist": assist, "done": done}))
 	f.close()
 	var d = DirAccess.open("user://")
-	if d.file_exists(SAVE_PATH) and _read_json(SAVE_PATH) != null: d.rename(SAVE_PATH, SAVE_PATH + ".bak")
-	d.rename(SAVE_PATH + ".tmp", SAVE_PATH)
+	if d.file_exists(path) and _read_json(path) != null: d.rename(path, path + ".bak")
+	d.rename(path + ".tmp", path)
 
 func _save_settings() -> void:
 	var f = FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)

@@ -27,6 +27,8 @@ Abra `project.godot` no Godot 4.5 e aperte F5. Para gerar os executáveis: Proje
 
 O jogo reconhece controles de Xbox, PlayStation, Switch e genéricos e mostra os símbolos de cada um. Dá para fixar o tipo em Opções. Quem ficar sem saída numa sala tem "Recomeçar sala" na pausa.
 
+Há três jornadas. "Nova jornada" pergunta em qual começar e só apaga uma ocupada depois de confirmar. A jornada 1 usa o mesmo arquivo das versões 5.x (`save5.json`), então o progresso antigo aparece nela; as outras ficam em `save5_2.json` e `save5_3.json`.
+
 ## Pastas
 
 - `scripts/`: jogo (`main.gd`), física (`phys.gd`), peças dos quebra-cabeças (`pecas.gd`), Boaz (`boaz.gd`), chefe (`boss.gd`), cenas (`cine.gd` a queda e o desabamento, `cenas.gd` o prólogo e as cenas do meio da jornada), controles (`pad.gd`) e provas (`teste.gd`, `teste_fluxo.gd`)
