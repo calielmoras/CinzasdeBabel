@@ -39,6 +39,7 @@ var top = 0                 # sala mais alta alcançada
 var done = false            # já viu o final
 var pad: Pad
 var boaz := Boaz.new()
+var boaz_along := false       # na troca de sala em curso, Boaz vem andando atrás de Dag
 var entry = 0               # porta por onde Dag entrou: é para lá que volta quem cai
 var mem = {}                # sala -> {"s": resolvida, "pg": peças como ficaram}
 var seen = {}               # salas visitadas
@@ -1003,10 +1004,13 @@ func enter_room(i: int, door := 0, show_card = null, sliding := false) -> void:
 	if entry == 1 and not room.solved and not room.boss: Phys.solve(room)      # quem chega pela saída já passou por aqui: a grade não fecha em cima de Dag
 	_new_dag()
 	_set_people(R.def)
-	if not (sliding and boaz.follows() and room.has_boaz): boaz.setup(room.has_boaz, room, p)
+	boaz_along = sliding and boaz.follows() and room.has_boaz      # vem andando; senão (segurava um lugar, ou a tela fechou) já aparece ao lado de Dag
+	if not boaz_along:
+		boaz.setup(room.has_boaz, room, p)
+		if not sliding: boaz.a = 1.0
 	_set_pal(R.floor.pal); title_room = false
 	_load_bg("heart" if room.final else R.floor.pal); room_tex = load("res://art/rooms/" + R.def.id + ".png")
-	check = null; gate_t = 40 if room.open else 0; echo_pos = []; near_who = null; call_t = 0; plate_t = 0; mural_t = 60 if R.def.has("mural") and murals.has(int(R.def.mural.n)) else 0
+	check = null; gate_t = 40 if room.open else 0; near_who = null; call_t = 0; plate_t = 0; mural_t = 60 if R.def.has("mural") and murals.has(int(R.def.mural.n)) else 0
 	boss = null; boss_box.visible = false
 	if room.boss:
 		if talked.has("boss"): _open_summit()
@@ -1048,7 +1052,7 @@ func cross() -> void:
 	var spot = Vector2(p.x, p.y); var w = Vector2(dag.x, dag.y) + sh
 	for q in parts + ghosts + rings: q.x += sh.x; q.y += sh.y
 	for i in scarf.size(): scarf[i] += sh
-	if boaz.follows(): boaz.shift(sh)
+	if boaz_along: boaz.shift(sh, SLIDE, d.s)
 	dag.exited = false; dag.door = -1; dag.push = 0; dag.coyote = 0; p = dag
 	slide = {"k": 0, "from": from, "sh": sh, "c0": from.cam + sh, "hop": []}
 	if d.s in ["L", "R"]:
@@ -1078,7 +1082,6 @@ func _place_hint() -> void:
 # ---------- gente ----------
 var people: Array = []       # quem está na sala: {id, x, feet, a}
 var near_who = null
-var echo_pos: Array = []     # por onde Dag passou, para o eco do andar 6
 var mural_t = 0              # luz subindo no mural
 var lights: Array = []       # lampiões da cidade
 func city_stage() -> int:
@@ -1143,7 +1146,7 @@ func die(silent := false) -> void:
 	p.dead = true; dead_t = 12 if silent else 36
 
 func respawn() -> void:
-	call_t = 0; plate_t = 0; Phys.reset_room(room); _remember(); _new_dag(); scarf = []; trail = []; ghosts = []; echo_pos = []
+	call_t = 0; plate_t = 0; Phys.reset_room(room); _remember(); _new_dag(); scarf = []; trail = []; ghosts = []
 	if check != null: p.x = check.x; p.y = check.y; Phys.load_prog(room, check.pg)
 	cam = cam_goal(); gate_t = 40 if room.open else 0
 	if boss != null: room.enemies = []; boss.restart_phase(); _boss_hud()
@@ -1382,7 +1385,6 @@ func update() -> void:
 		elif p.on_ground: p.vx = 0; start_dialog("rende"); return
 	cam = cam.lerp(cam_goal(), 0.13)
 	boaz.record(room, p, _dag_frame(p))
-	if room.echo > 0: echo_pos.append([p.x, p.y, p.facing, _dag_frame(p)]); if echo_pos.size() > room.echo + 1: echo_pos.pop_front()
 	sq = sq.lerp(Vector2.ONE, 0.16); run_f += absf(p.vx) * 0.16
 	if room.open and gate_t < 40: gate_t += 1
 	if p.dash_t > 0 and t % 3 == 0: ghosts.append({"x": p.x, "y": p.y, "f": p.facing, "life": 16.0})
@@ -1396,6 +1398,7 @@ func update() -> void:
 			l.lit = true; rings.append({"x": l.x, "y": l.y - 4, "r": 2.0, "v": 1.6, "life": 14.0, "c": Color("#8ac0ff") if l.has("torch") else Color("#ffcf6b")}); play_sfx("lamp"); burst(l.x, l.y, P.acc, 10)
 		if not l.has("torch"): check = {"x": l.x - 3.0, "y": l.y + 4.0 - p.h, "pg": Phys.save_prog(room)}   # volta-se para o chão ao lado da lâmpada, com o progresso do quebra-cabeça
 	if room.tz > 0 and room.tz % (30 if room.tz > 90 else 12) == 0: play_sfx("tick")
+	if room.slow > 0 and not room.solved: for q in room.wplates: if q.k > 0 and q.k < room.slow and q.k % (30 if q.k > 60 else 12) == 0: play_sfx("tick")
 	_scenes()
 	if p.dead: die()
 	if p.exited: cross()
@@ -1661,7 +1664,6 @@ func _draw_world() -> void:
 	_draw_room()
 	if boss == null and boaz.on: _draw_boaz()
 	if boss != null: _draw_boss(); for e in room.enemies: _draw_enemy(e)
-	pecas.echo()
 	for g in ghosts:
 		spr("dag", 13, 20, g.x + 3 - 10, g.y + 11 - 19, g.f < 0, Color(1.0, 0.72, 0.3, g.life / 26.0))
 	if wake_t >= 0: spr("dag_chao", 1 if wake_t >= 1000 or (state == "dialog" and dlg.i > 3) else 0, 24, p.x + 3 - 12, p.y + 11 - 19)

@@ -6,7 +6,7 @@ Dag cai do céu numa cidade em ruínas, sem lembrar de nada. Acima dela, uma tor
 
 Uma cidade habitada, dez andares, 157 salas ligadas entre si, 152 palavras perdidas, um companheiro que segura a porta, um mural para descobrir aos pedaços e a luta final contra Sem, o primeiro a crer.
 
-Cada andar tem uma ideia: tijolo solto, o peso de Boaz, luz e espelhos, ritmo, peregrinos, eco, ordem escondida, vento, luz e sombra, e um andar final que mistura tudo. As salas são um lugar só: a porta por onde Dag entrou continua lá, o que foi resolvido fica resolvido e dá para descer da torre até a cidade.
+Cada andar tem uma ideia: tijolo solto, o peso de Boaz, luz e espelhos, ritmo, peregrinos, pedras que demoram a subir, ordem escondida, vento, luz e sombra, e um andar final que mistura tudo. As salas são um lugar só: a porta por onde Dag entrou continua lá, o que foi resolvido fica resolvido e dá para descer da torre até a cidade.
 
 ## Rodar
 
@@ -60,6 +60,7 @@ godot --headless --path . -s tools/replay.gd -- casos.json     # a física do jo
 node tools/lampadas.js --so-conferir            # toda lâmpada tem saída
 node tools/atalhos.js --prova                   # a busca de atalhos acusa um atalho posto de propósito?
 godot --path . --fixed-fps 60 -- --autotest=PASTA                    # atravessa a torre toda pelas portas (--rooms=1-1..3-4 para um trecho)
+godot --path . --fixed-fps 60 -- --autotest=PASTA --boaz             # a mesma travessia, medindo se Boaz troca de sala junto, atrasa ou corre demais
 godot --path . --fixed-fps 60 -- --autotest=PASTA --volta            # desce do cume até a cidade
 godot --path . --fixed-fps 60 -- --autotest=PASTA --denovo           # sobe outra vez, com tudo já resolvido
 godot --path . --fixed-fps 60 -- --autotest=PASTA --flow             # do título aos créditos: menus, conversas, gravação, chefe
