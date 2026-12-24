@@ -31,7 +31,7 @@ Há três jornadas. "Nova jornada" pergunta em qual começar e só apaga uma ocu
 
 ## Pastas
 
-- `scripts/`: jogo (`main.gd`), física (`phys.gd`), peças dos quebra-cabeças (`pecas.gd`), Boaz (`boaz.gd`), chefe (`boss.gd`), cenas (`cine.gd` a queda e o desabamento, `cenas.gd` o prólogo e as cenas do meio da jornada), controles (`pad.gd`) e provas (`teste.gd`, `teste_fluxo.gd`)
+- `scripts/`: jogo (`main.gd`), física (`phys.gd`), peças dos quebra-cabeças (`pecas.gd`), Boaz (`boaz.gd`), o que responde a Dag na cidade (`cidade.gd`), chefe (`boss.gd`), cenas (`cine.gd` a queda e o desabamento, `cenas.gd` o prólogo e as cenas do meio da jornada), controles (`pad.gd`) e provas (`teste.gd`, `teste_fluxo.gd`)
 - `data/`: salas e história exportadas pelas ferramentas
 - `art/`, `audio/`, `fonts/`: arte, sons e fontes
 - `tools/salas/`: fonte das salas, um arquivo por andar; `tools/levels.js` junta e liga as portas
@@ -42,6 +42,7 @@ Há três jornadas. "Nova jornada" pergunta em qual começar e só apaga uma ocu
 - `tools/phys.js`, `tools/solve.js`: a mesma física em JavaScript e o robô que prova que cada sala tem saída
 - `tools/atalhos.js`: tira uma peça da sala e procura um jeito de sair sem ela
 - `tools/lampadas.js`: escolhe os pontos de retorno e prova que dá para terminar a sala a partir de cada um
+- `tools/art_cidade.py`: urubus, ratos, sino grande, balde e peixe da cidade
 - `tools/art_*.py`: geradores da arte
 - `tools/musica/`: a trilha. `baixar_amostras.py` baixa os instrumentos (CC0), `preparar.py` afina, `compor.py` compõe e grava os `.ogg`, `conferir.py` confere emendas e volume. `cenas.py` faz a música das cenas, sem precisar das amostras
 - `docs/superpowers/specs/`: decisões de história e desenho da versão 5. `docs/v4-desenho.md`: as da versão 4
