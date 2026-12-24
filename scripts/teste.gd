@@ -173,16 +173,21 @@ func cena() -> void:
 
 # --cine=fall|collapse|torre|boaz|chama|nata|mural|despedida --de=0 --ate=480 --cada=20: fotografa uma cena sem controle
 func cine() -> void:
-	g.muted = true; g.music.stop(); g.show_scr("title", false); var k: String = args.cine
+	g.muted = not args.has("som"); g.music.stop(); g.show_scr("title", false); var k: String = args.cine
 	if k == "fall": g.start_fall()
 	elif k == "collapse": g.start_collapse()
 	else: for i in 8: g.murals[i + 1] = true
 	if g.cine == null: g.enter_room(g.room_index("2-1"), 0, false); g.play_scene(k)
 	g.fade = 0; g.fade_dir = 0; var a := int(args.get("de", "0")); var b := int(args.get("ate", "480")); var n := int(args.get("cada", "20"))
+	if args.has("som"): await until_cena_acabar(k); return              # com --write-movie=cena.avi grava a cena inteira, com som
 	while g.cine != null and g.state == "cine" and g.cine.t < b:
 		if g.cine.t >= a and (g.cine.t - a) % n == 0: await shot("cine_%s_%04d" % [k, g.cine.t])
 		await get_tree().physics_frame
 	print("CINE OK")
+
+func until_cena_acabar(k: String) -> void:
+	while g.cine != null: await get_tree().physics_frame
+	if k == "fall": await wait(230)
 
 # aperta comandos ao acaso em cada sala, com Boaz junto, e confere que nada sai do lugar nem trava
 func fuzz() -> void:
