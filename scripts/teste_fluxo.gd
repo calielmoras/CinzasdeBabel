@@ -292,9 +292,15 @@ func segredos() -> void:
 # ---------- chefe, cume, desabamento, créditos ----------
 func final() -> void:
 	print("CHEFE E FINAL"); fresh(); for q in ["acordar", "boaz2", "fica", "boaz7", "boaz10"]: g.talked[q] = true
-	g.has_dash = true; await go("10-5"); await until(func(): return g.state == "dialog", 60); ok("Sem fala antes da luta", g.state == "dialog" and g.dlg.id == "luta"); await wait(40); await shot("z_intro"); await talk(); ok("a luta começa", g.state == "play" and g.boss.mode == "idle" and g.cur_music == "boss")
-	g.boss.phase = 1; g.boss.restart_phase(); g.die(); await wait(60); ok("morrer mantém a parte da luta", g.boss.phase == 1)
-	g.p.x = 40; g.p.y = 141; g.boss.phase = 2; g.boss.hits = 1; var ev := []; g.boss._hit(g.p, ev); for e in ev: g.handle_event(e)
+	g.has_dash = true; await go("10-5"); await until(func(): return g.state == "dialog", 60); ok("Sem fala antes da luta", g.state == "dialog" and g.dlg.id == "luta"); await wait(40); await shot("z_intro"); await talk(); ok("a luta começa", g.state == "play" and g.boss.mode == "ergue" and g.cur_music == "boss")
+	await wait(110); ok("depois da chegada, Sem ataca", g.boss.active()); await shot("z_luta")
+	for k in [1, 2]:
+		g.boss.start_phase(k); g.boss.hits = 1; g.die(); await wait(45); ok("morrer na parte %d volta ao começo da luta" % (k + 1), g.boss.phase == 0 and g.boss.hits == Boss.HITS[0] and g.boss.sea > 184 and g.state == "play")
+	# o véu da porta: um impulso não atravessa, empurrar atravessa
+	g.boss.start_phase(0); g.boss.t = -400; g.p.x = 280; g.p.y = 141; await wait(2); m.press([1, 0, 0, 1, 0, 0]); await wait(12); m.free_keys(); await wait(4); ok("o impulso não sai da luta", here() == "10-5" and g.p.x <= 298)
+	g.p.x = 280; m.press([1, 0, 0, 0, 0, 0]); await wait(110); m.free_keys(); await until(func(): return g.state == "play", 90); ok("quem empurra o véu sai pela porta", here() == "10-13")
+	await go("10-5"); await wait(5); ok("ao voltar, a luta recomeça sem repetir a conversa", g.state == "play" and g.boss.active() and g.boss.phase == 0)
+	g.p.x = 40; g.p.y = 141; g.boss.start_phase(2); g.boss.hits = 1; var ev := []; g.boss._hit(g.p, ev); for e in ev: g.handle_event(e)
 	await wait(80); await shot("z_vitoria"); await until(func(): return g.state == "dialog", 400); ok("Sem se rende", g.state == "dialog" and g.dlg.id == "rende"); await wait(40); await shot("z_rendicao"); await talk(1)
 	var k := 0
 	while g.room != null and g.room.boss and k < 900: k += 1; m.press([signi(int(160 - g.p.x - 3)), 0, 0, 0, 0, 0]); await m.get_tree().physics_frame

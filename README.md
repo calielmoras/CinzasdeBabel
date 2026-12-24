@@ -31,7 +31,7 @@ Há três jornadas. "Nova jornada" pergunta em qual começar e só apaga uma ocu
 
 ## Pastas
 
-- `scripts/`: jogo (`main.gd`), física (`phys.gd`), peças dos quebra-cabeças (`pecas.gd`), Boaz (`boaz.gd`), o que responde a Dag na cidade (`cidade.gd`), chefe (`boss.gd`), cenas (`cine.gd` a queda e o desabamento, `cenas.gd` o prólogo e as cenas do meio da jornada), controles (`pad.gd`) e provas (`teste.gd`, `teste_fluxo.gd`)
+- `scripts/`: jogo (`main.gd`), física (`phys.gd`), peças dos quebra-cabeças (`pecas.gd`), Boaz (`boaz.gd`), o que responde a Dag na cidade (`cidade.gd`), luta contra Sem (regras em `boss.gd`, desenho em `boss_draw.gd`), cenas (`cine.gd` a queda e o desabamento, `cenas.gd` o prólogo e as cenas do meio da jornada), controles (`pad.gd`) e provas (`teste.gd`, `teste_fluxo.gd`)
 - `data/`: salas e história exportadas pelas ferramentas
 - `art/`, `audio/`, `fonts/`: arte, sons e fontes
 - `tools/salas/`: fonte das salas, um arquivo por andar; `tools/levels.js` junta e liga as portas
@@ -43,6 +43,7 @@ Há três jornadas. "Nova jornada" pergunta em qual começar e só apaga uma ocu
 - `tools/atalhos.js`: tira uma peça da sala e procura um jeito de sair sem ela
 - `tools/lampadas.js`: escolhe os pontos de retorno e prova que dá para terminar a sala a partir de cada um
 - `tools/art_cidade.py`: urubus, ratos, sino grande, balde e peixe da cidade
+- `tools/boss_bot.gd`: o robô que vence Sem e prova que cada golpe tem saída
 - `tools/art_*.py`: geradores da arte
 - `tools/musica/`: a trilha. `baixar_amostras.py` baixa os instrumentos (CC0), `preparar.py` afina, `compor.py` compõe e grava os `.ogg`, `conferir.py` confere emendas e volume. `cenas.py` faz a música das cenas, sem precisar das amostras
 - `docs/superpowers/specs/`: decisões de história e desenho da versão 5. `docs/v4-desenho.md`: as da versão 4
@@ -63,6 +64,7 @@ python3 tools/art_tiles.py 3-7                  # pinta a sala
 node tools/test_phys.js                         # casos da física
 node tools/paridade.js casos.json               # grava entradas e o resumo de cada quadro
 godot --headless --path . -s tools/replay.gd -- casos.json     # a física do jogo dá o mesmo resultado, quadro a quadro?
+godot --headless --path . -s tools/boss_bot.gd -- 2     # mudou a luta? vence Sem sem cair; a gravação vai para tools/boss_solution.json
 node tools/lampadas.js --so-conferir            # toda lâmpada tem saída
 node tools/atalhos.js --prova                   # a busca de atalhos acusa um atalho posto de propósito?
 godot --path . --fixed-fps 60 -- --autotest=PASTA                    # atravessa a torre toda pelas portas (--rooms=1-1..3-4 para um trecho)

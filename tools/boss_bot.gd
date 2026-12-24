@@ -9,21 +9,20 @@ func copy_p(p):
 	for k in ["x","y","rx","ry","vx","vy","facing","dashes","max_dashes","dash_t","dx","dy","refill_lock","coyote","jump_buf","wj_force","wj_dir","stamina","climbing","on_ground","pj","pd","dead","exited"]: q.set(k, p.get(k))
 	return q
 func goal(b, p) -> float:
-	var px: float = p.x + 3; var py: float = p.y + 5
-	if b.gold_heart or (b.mode == "bow"): return Vector2(px - b.fx, py - b.heart_y()).length()
-	for h in b.hands: if h.gold: return Vector2(px - h.x, py - h.y).length()
-	return absf(px - 160) * 0.12
+	var d: float = (Vector2(p.x + 3, p.y + 5) - b.heart()).length()
+	if b.mode == "aberto": return d
+	return absf(d - 80.0) * 0.3 + absf(p.x - 157) * 0.08      # nem em cima dele, nem encurralado
 func _init():
 	var seed_ := 7
 	for a in OS.get_cmdline_user_args(): seed_ = int(a)
 	var def = null
 	for f in JSON.parse_string(FileAccess.get_file_as_string("res://data/levels.json")): for r in f.rooms: if r.get("boss", false): def = r
 	var room = Phys.make_room(def); Phys.reset_room(room)
-	var p = Phys.make_player(room); var b = Boss.new(); b.seed_ = seed_
+	var p = Phys.make_player(room); var b = Boss.new(); b.seed_ = seed_; b.restart()
 	var rng := RandomNumberGenerator.new(); rng.seed = seed_
 	var deaths := 0; var n := 0; var log: Array = []; var phase_log := []
 	while b.mode != "dead" and n < 6500 and deaths < 12:
-		var best := -1e9; var ba: Array = ACT[0]
+		var best := -1e9; var ba: Array = ACT[0]; var bh := 12
 		for a in ACT:
 			if a[3] == 1 and (p.dashes == 0 or p.pd): continue
 			for hold in ([8, 24] if n % 8 == 0 else [12]):
@@ -37,7 +36,7 @@ func _init():
 				room.enemies = en; room.t = t0
 				s -= goal(c, q) * 0.5 + (0.0 if q.dashes > 0 else 6.0)
 				s += rng.randf() * 14.0
-				if s > best: best = s; ba = a
+				if s > best: best = s; ba = a; bh = hold
 				if a[3] == 1: break
 		if n % 600 == 0: print(seed_, " n=", n, " fase=", b.phase, " vida=", b.hits, " mortes=", deaths, " ms=", Time.get_ticks_msec())
 		for f in 4:
@@ -47,8 +46,8 @@ func _init():
 			for e in ev: if e in ["boss:hit", "boss:phase", "boss:dead"]: phase_log.append(e + "@" + str(n))
 			if p.dead:
 				deaths += 1; phase_log.append("MORTE f%d %s@%d" % [b.phase, b.mode, n])
-				room.enemies = []; p = Phys.make_player(room); b.restart_phase(); break
+				room.enemies = []; p = Phys.make_player(room); b.restart(); break
 	print("CHEFE semente=", seed_, " vencido=", b.mode == "dead", " mortes=", deaths, " quadros=", n, " ", phase_log)
 	if b.mode == "dead" and deaths == 0:
-		var f = FileAccess.open("res://tools/boss_%d.json" % seed_, FileAccess.WRITE); f.store_string(JSON.stringify({"seed": seed_, "inputs": log}))
+		var f = FileAccess.open("res://tools/boss_solution.json", FileAccess.WRITE); f.store_string(JSON.stringify({"seed": seed_, "inputs": log}))
 	quit()
