@@ -1,4 +1,4 @@
-// Procura atalho: tira uma peça de cada vez (tijolos, Boaz, espelhos e tochas, eco, peregrinos, pausa do ritmo) e vê se ainda dá para sair.
+// Procura atalho: tira uma peça de cada vez (tijolos, Boaz, espelhos e tochas, pedra lenta, peregrinos, pausa do ritmo) e vê se ainda dá para sair.
 // Três buscas por peça: direta (corre para a saída), larga (abre o leque) e com o roteiro da solução, só que sem os passos daquela peça.
 // "ATALHO" numa peça que a sala não pede é esperado (Boaz anda junto em quase todas). Sala escondida: a saída é a própria entrada, com a palavra na mão.
 // Uso: node tools/atalhos.js ids... [--n=20000] [--rota]  ·  node tools/atalhos.js --prova (a busca acusa um atalho proposital?)
@@ -10,7 +10,7 @@ function pecas(d) {                                          // [nome, sala sem 
   if (d.blocks && d.blocks.length) { V.push(['sem tijolos', { ...d, blocks: [] }, b]); if (d.blocks.length > 1) d.blocks.forEach((_, i) => V.push(['sem o tijolo ' + i, { ...d, blocks: d.blocks.filter((q, j) => j !== i) }, g => b(g) && g[1] === i, g => b(g) && g[1] > i ? ['b', g[1] - 1, ...g.slice(2)] : g])); }
   if (d.boaz) V.push(['sem Boaz', { ...d, boaz: 0 }, g => g === 'B']);
   if (d.mirrors || d.torches) V.push(['sem girar/acender', { ...d, mirrors: (d.mirrors || []).map(q => [q[0], q[1], q[2], 1]) }, g => g === 'M' || g === 'A']);
-  if (d.echo) V.push(['sem eco', { ...d, echo: 0 }, () => false]);
+  if (d.slow) V.push(['sem pedra lenta', { ...d, slow: 0 }, () => false]);
   if (d.map.some(l => l.includes('T'))) V.push(['sem sino', { ...d, map: sem(d, 'T') }, () => false]);
   if (d.map.some(l => l.includes('R'))) V.push(['sem peregrinos', { ...d, map: sem(d, 'R') }, g => g[0] === 'p' || g[0] === 'f']);
   if (d.beat && d.beatg !== undefined) V.push(['sem parar o ritmo', { ...d, beatg: undefined }, () => false]);

@@ -394,6 +394,12 @@ def sem(expr):
             if o[y, x, 3] and BAY[y % 4, x % 4]+.47 < (y-99)/13.: o[y, x] = 0
     return o
 sheet('sem_corpo', [sem(e) for e in ('calm','rage','hurt','free')])
+def piche(im, pose):                                            # os dedos de Sem têm piche que não sai (é pista da história: docs/roteiro.md)
+    for y in range(im.shape[0]):
+        for x in range(im.shape[1]):
+            r, g, b, a = (int(v) for v in im[y, x]); k = (y-19)/5. if pose == 'open' else (21-y)/5.
+            if a and r > g+12 > b and k+BAY[y % 4, x % 4] < 1 and not (pose == 'fist' and y < 12): l = (r+g+b)/3.; im[y, x, :3] = (int(l*.34)+6, int(l*.29)+3, int(l*.36)+12)
+    return im
 def shand(pose, gold):
     W, H = 52, 40; im = cv(W, H); yy, xx = np.mgrid[0:H, 0:W].astype(float); lt = .92-yy/58-np.abs(xx-20)/70; sk = SK if not gold else GD; e = hx('#4a2428') if not gold else hx('#8a4a10')
     P = lambda *p: poly(p, W, H)
@@ -406,6 +412,7 @@ def shand(pose, gold):
         paintm(im, P((10,1),(38,1),(40,8),(8,8)), RB if not gold else GD, .75+.15*np.sin(xx*.7), hx('#2a2040')); paintm(im, P((11,7),(37,7),(38,11),(10,11)), GD, .8-np.abs(xx-18)/50, hx('#4a2410'))
         paintm(im, P((8,11),(40,11),(46,18),(46,28),(4,28),(3,18)), sk, lt+.08, e)
         for x in (4,15,26,37): paintm(im, P((x,22),(x+3,20),(x+8,20),(x+10,23),(x+10,34),(x+7,37),(x+2,37),(x,34)), sk, lt+.22-(xx-x)/30, e)
+    if not gold: im = piche(im, pose)
     return outline(im, hx('#1a0d20') if not gold else hx('#fff6c0'))
 sheet('sem_mao', [shand('open',0), shand('fist',0), shand('open',1), shand('fist',1)])
 def orb(f):

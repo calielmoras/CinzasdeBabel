@@ -151,6 +151,7 @@ func conversas() -> void:
 					await wait(50); if pick == 0: await shot("f_%s_%s" % [def.id, g.dlg.id])
 					var steps := await talk(pick); total += steps; n += 1; if steps >= 160: ok("conversa sem fim em " + def.id, false)
 	ok("%d conversas, cada uma aberta com E e com as duas respostas" % n, g.state == "play" and n >= 20)
+	await fogueiras()
 	# uma pessoa de cada vez: nunca mais de duas caras novas por andar
 	var by := {}
 	for i in g.ROOMS.size():
@@ -159,6 +160,33 @@ func conversas() -> void:
 	print("BOAZ"); fresh(); g.has_dash = false; g.top = g.room_index("2-1"); await go("2-1"); ok("antes de conversar, sobe-se sem companhia", not g.boaz.on); var bz: Dictionary = g.people[0]; g.p.x = bz.x - 14; g.p.y = bz.feet - 11.0; await wait(8); await tap(KEY_E); await talk(); await wait(20); ok("Boaz se junta a Dag", g.boaz.on and g.with_boaz()); await shot("f_boaz_junto")
 	await botao_boaz()
 	await go("2-2"); ok("e segue para a sala seguinte", g.boaz.on); g.talked["fica"] = true; await go("6-2"); ok("no andar 6, Dag sobe sem companhia", not g.boaz.on); g.talked["boaz7"] = true; await go("7-4"); ok("no 7, Boaz volta", g.boaz.on or int(g.ROOMS[g.idx].def.get("solo", 0)) == 1)
+
+# as conversas sentadas, com e sem as que vieram antes, e a de Natã, que abre sozinha
+func fogueiras() -> void:
+	print("FOGUEIRAS")
+	for id in g.S.FIRES.keys() + ["9-4"]:
+		for before in [false, true]:
+			fresh(); g.has_dash = true; g.top = g.room_index(id); var fl: int = g._floor_n(g.top)
+			for q in ["acordar", "boaz2"]: g.talked[q] = true
+			if fl >= 6: g.talked["fica"] = true; g.talked["nata5"] = true
+			if fl >= 7: g.talked["boaz7"] = true
+			if before: for q in g.S.DIALOGS: if q != "boaz7" or fl >= 7: if (q != "fica") and not g.S.FIRES.get(id, "boaz9") == q: g.talked[q] = true
+			if before and fl == 6: g.talked.erase("boaz7")
+			await go(id); var n: Dictionary = g.people.filter(func(q): return q.id == g.S.FIRES.get(id, "boaz9"))[0]; g.p.x = n.x - 14; g.p.y = n.feet - 11.0; g.p.vx = 0.0; await wait(12)
+			ok("%s convida a sentar" % id, g.prompt.visible and g.prompt_lbl.text.ends_with("sentar")); await tap(KEY_E); ok("%s abre" % id, g.state == "dialog" and g.dlg.id == n.id); await wait(60)
+			if before: await shot("g_%s" % id)
+			await talk(int(before)); ok("%s termina" % id, g.state == "play" and g.talked.has(n.id))
+	fresh(); g.has_dash = true; for q in ["acordar", "boaz2"]: g.talked[q] = true
+	await go("5-14"); var na: Dictionary = g.people.filter(func(q): return q.id == "nata")[0]; g.p.x = na.x - 50; g.p.y = na.feet - 11.0; g.boaz.setup(true, g.room, g.p); await until(func(): return g.state == "dialog", 120)
+	ok("perto de Natã a conversa abre sozinha, e só uma vez", g.state == "dialog" and g.dlg.id == "nata5" and g.talked.has("fica")); await wait(60); await shot("g_nata"); await talk(); await wait(90); ok("depois dela Dag segue sem Boaz", g.state == "play" and not g.boaz.on)
+	var big := []; g.deaths = 1234; g.dlg_panel.visible = true
+	for id in g.S.DIALOGS: for l in g.S.DIALOGS[id]:
+		for r in ([l] if l[0] != "?" else l[2].map(func(o): return o[1][0])): g.dlg_txt.text = g._pauses(g.tr_(r[1])).txt; await wait(1); if g.dlg_txt.get_line_count() > 3: big.append(id + ": " + r[1])
+		if l[0] == "?": g.dlg_txt.text = "\n".join(l[2].map(func(o): return "   " + o[0])); await wait(1); if g.dlg_txt.get_line_count() > l[2].size(): big.append(id + ": escolha " + l[1])
+	g.dlg_panel.visible = false; ok("toda fala, com qualquer condição, cabe em três linhas %s" % [big], big.is_empty())
+	print("CONDIÇÕES"); fresh(); g.deaths = 0; ok("nunca caiu", g._cond("#0") and not g._cond("#1")); g.deaths = 7; ok("caiu 7 vezes", g._cond("#1") and g.tr_("{quedas}") == "7 vezes")
+	g.talked["fogo3"] = true; g.picks = {"medo": 1}; ok("condições juntas", g._cond("@fogo3&medo=1") and not g._cond("@fogo3&medo=0") and g._cond("!@fogo2")); g.deaths = 0
+	var q: Dictionary = g._pauses("Toc. || Toc, toc."); ok("as pausas saem do texto", q.txt == "Toc. Toc, toc." and q.at.values().max() >= 48)
 
 # o botão Chamar Boaz, como quem joga pela primeira vez: só as teclas, seguindo o que a tela mostra
 func botao_boaz() -> void:

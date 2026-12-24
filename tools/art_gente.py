@@ -131,10 +131,10 @@ def candle(im, f, z):
 still('hadassa', ["...wwwww.....","..wWWWWWw....",".wWWWWWWWw...",".wWWsSSSsw.S.",".wWsSeSSew.S.",".wWssSSSsw.s.",".wWwdSmS.wws.",".wWWwwwwwBBw.",".wWbBBBBBBb..",".wWbBBBBBb...","wWWbBBBBBb...","wWWbYYYYYb...","wWwbBBBYBb...",".wwbBBBYBb...","..bbBBBBBb...","..bBBbBBBb...","..bBBbBBBb...",".bBBBbBBBBb..",".bBBBbBBBBb..","...ss..ss...."], {**SK,'w':'#b8b0c8','W':'#efeaf4','b':'#3a4a7a','B':'#5a70a8','Y':'#ffd860','m':'#a03a3a'}, -1, candle)
 CLAY = {'a':'#8a6458','A':'#b98a70','L':'#e0b890','d':'#5c3e44','o':'#ffe9a0','c':'#3a2430','x':'#5a1f24'}
 still('nata', ["....aaaa....","...aALAAa...","..aALAAAAd..","..aAoAAoAd..","..aAoAAoAd..","..aAAAAAdd..","...aAAxxd...","...aAAxAd...","..aaAAAdda..",".aAAALAAdAa.",".aAALAcAdAa.","aAaAALAAddAa","aA.aAAcAd.aA","aA.aALAAd.aA","aA.aAAAAd.aA",".A.aAAAAd.A.","...aAAAAd...","...aAdaAd...","...aA.aAd...","...aA.aAd...","..aAA.aAAd.."], CLAY)
-OIL = {'w':'#cfc4d8','W':'#fbf6ee','s':'#a8704e','S':'#d8a478','d':'#7e4c3a','e':'#1a0f1e','g':'#c98a2a','G':'#ffd860','r':'#a08a70','R':'#e0d0b0','k':'#7a6a6a','j':'#8a4a2a','J':'#c9793f'}
+OIL = {'z':'#33283c','w':'#cfc4d8','W':'#fbf6ee','s':'#a8704e','S':'#d8a478','d':'#7e4c3a','e':'#1a0f1e','g':'#c98a2a','G':'#ffd860','r':'#a08a70','R':'#e0d0b0','k':'#7a6a6a','j':'#8a4a2a','J':'#c9793f'}
 def oil(im, f, z):
     if z: st(im, ["..f..",".fFf.",".gGg.","gGFGg",".gGg.","..g.."] if f else [".f...",".fFf.",".gGg.","gGFGg",".gGg.","..g.."], 25, 14, {'g':'#c98a2a','G':'#ffd860','f':'#ff9a3a','F':'#fff6d0'})
-still('sem', ["....wwww....","..wwWWWWw...","..wWWWWWWw..","..wsSSSSsw..","..wSeSSeSw..","..wsSSSSsw..","..wwSddSww..","..wWWWWWWw..","..wWWWWWWw..",".rRwWWWWwRr.","rRRRwWWwRRrs","rRRRRwwRRRss","rRrRRRRRRrs.","rRrRRggRRr..","sRrRRRRRRr..","SrrRRRRRRr..",".rRRRRRRRr..",".rRRRrRRRr..",".rRRRrRRRr..",".rRRRrRRRRr.","rRRRRrRRRRr.","...ss...ss.."], OIL, -1, oil)
+still('sem', ["....wwww....","..wwWWWWw...","..wWWWWWWw..","..wsSSSSsw..","..wSeSSeSw..","..wsSSSSsw..","..wwSddSww..","..wWWWWWWw..","..wWWWWWWw..",".rRwWWWWwRr.","rRRRwWWwRRrz","rRRRRwwRRRzz","rRrRRRRRRrz.","rRrRRggRRr..","zRrRRRRRRr..","zrrRRRRRRr..",".rRRRRRRRr..",".rRRRrRRRr..",".rRRRrRRRr..",".rRRRrRRRRr.","rRRRRrRRRRr.","...ss...ss.."], OIL, -1, oil)
 
 # ---------------------------------------------------------------- PARADAS: fogueira, tábua, sandálias, dono do nada
 def fire(f):
