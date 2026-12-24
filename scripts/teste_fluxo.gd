@@ -47,7 +47,7 @@ func fresh() -> void: g.talked = {}; g.mem = {}; g.seen = {}; g.murals = {}; g.w
 
 func run() -> void:
 	g.no_talk = false; g.muted = true; wipe(); var part := int(m.args.get("part", "0"))
-	var P := {1: abertura, 2: menus, 3: gravacao, 4: conversas, 5: portas, 6: segredos, 7: final}
+	var P := {1: abertura, 2: menus, 3: gravacao, 4: conversas, 5: portas, 6: segredos, 7: final, 8: cidade}
 	for k in P: if part in [0, k]: await P[k].call()
 	print("FLUXO parte ", part, " falhas=", fails)
 
@@ -285,3 +285,38 @@ func final() -> void:
 		if g.state == "end" and g.end_lines[g.end_i] == "STATS": await shot("z_numeros")
 	ok("créditos", g.state == "credits"); await wait(260); await shot("z_creditos"); await until(func(): return g.state != "credits", 6000); ok("volta ao título", g.state == "title"); ok("a jornada fica guardada", g.load_save() != null and g.load_save().done == true)
 	await tap(KEY_ENTER); await wait(40); ok("Continuar depois do final abre a cidade de antes", g.state == "play" and g._floor_n(g.idx) == 0); await shot("z_depois"); g.act("back"); g.do_menu("quit"); g.sel.title = 1; g.act("ok"); ok("Nova jornada pede confirmação", g.state == "list"); await wait(3); await shot("m_confirma"); g.act("back"); ok("cancelar não apaga", g.state == "title" and g.load_save() != null)
+
+# ---------- a cidade que responde ----------
+func _usa() -> void: g.p.pu = false; await wait(2); m.press([0, 0, 0, 0, 0, 0]); Input.action_press("use"); await wait(2); Input.action_release("use"); await wait(1)
+func cidade() -> void:
+	print("CIDADE INTERATIVA"); var C = g.cidade; fresh(); for q in ["acordar", "boaz0"]: g.talked[q] = true
+	# urubus e ratos
+	for id in ["0-1", "0-2", "0-3", "0-4", "0-5"]:
+		await go(id); var s: Dictionary = C.salas[id]; await wait(5)
+		ok("%s: %d urubus e %d ratos quietos com Dag longe" % [id, s.aves.size(), s.ratos.size()], s.aves.filter(func(q): return q.m == "pousa").size() >= s.aves.size() - 1)
+		if id == "0-5": break
+		var fora: int = g.idx; var k := 0; var voou := false; var correu := false
+		while g.idx == fora and k < 1500:
+			await walk(1, func(): return g.idx != fora or k % 20 == 19 and false, 20); k += 20
+			if not voou and s.aves.any(func(q): return q.m == "voa" and q.t > 12): voou = true; await shot("c_%s_urubus" % id)
+			if not correu and s.ratos.any(func(q): return q.m == "corre"): correu = true; await shot("c_%s_ratos" % id)
+		ok("%s: a passagem espanta os bichos" % id, voou and (correu or s.ratos.is_empty())); await until(func(): return g.state == "play" and g.fade_dir == 0, 200)
+	# sino
+	fresh(); g.talked["boaz2"] = true; g.talked["acordar"] = true; await go("0-4"); g.p.x = 141.0; g.p.y = 141.0; await wait(6); var b = C.salas["0-4"].sino; await shot("c_corda")
+	ok("convite para tocar o sino", g.prompt.visible and g.prompt_lbl.text.contains("sino")); var chamou: int = g.room.boaz.m; await jtap(JOY_BUTTON_B); await wait(3); ok("B toca o sino e não mexe com Boaz", b.toques.size() == 1 and g.room.boaz.m == chamou and g.call_t == 0); await wait(12); await shot("c_sino")
+	ok("todos os urubus da sala fogem do sino", await until(func(): return C.salas["0-4"].aves.all(func(q): return q.m != "pousa"), 60)); await wait(40)
+	ok("tocar à toa não acende a cidade", not g.talked.has("luz0-2:0")); b.toques = []
+	await _usa(); await wait(50); await _usa(); await wait(12); await _usa(); ok("uma, espera, duas: a cidade reconhece", C.salas["0-4"].acende >= 0)
+	await until(func(): return g.toast_t > 0, 400); await wait(70); await shot("c_resposta"); ok("todos os lampiões acesos", g.lights.all(func(q): return q.on) and ["luz0-2:0", "luz0-3:1", "luz0-5:1"].all(func(q): return g.talked.has(q)))
+	b.toques = []; b.v = 0.0; b.a = 0.0; g.p.x = 118.0; g.p.y = 69.0; g.p.vx = 0.0; await wait(4); await walk(1, func(): return b.toques.size() > 0, 60)
+	if b.toques.is_empty(): g.p.x = 122.0; g.p.y = 76.0; g.p.vx = 1.5; await wait(6)
+	ok("saltar contra o sino também o toca", b.toques.size() > 0); await wait(8); await shot("c_salto")
+	await go("0-4"); g.p.x = 342.0; g.p.y = 125.0; await wait(6); await _usa(); await wait(20); ok("velas do templo acesas", g.talked.has("velas")); await shot("c_velas")
+	# lampião, porta, poço
+	fresh(); g.talked["acordar"] = true; await go("0-2"); g.p.x = g.lights[0].x - 3; g.p.y = 141.0; await wait(6); ok("lampião apagado na chegada", not g.lights[0].on); await _usa(); ok("Dag acende o lampião", g.lights[0].on); await wait(8); await shot("c_lampiao")
+	await go("0-3"); await go("0-2"); ok("e ele continua aceso", g.lights[0].on and not g.lights[1].on)
+	for q in [[0, "c_porta_chegada"], [4, "c_porta_andar4"], [8, "c_porta_andar8"]]:
+		for i in g.ROOMS.size(): if g._floor_n(i) == q[0]: g.top = i; break
+		await go("0-2"); g.p.x = 195.0; g.p.y = 141.0; await wait(6); await _usa(); var d = C.salas["0-2"].portas[1]; ok("bater na porta (andar %d)" % q[0], d.t >= 0); await wait(130); await shot(q[1]); await until(func(): return d.t < 0, 500)
+	await go("0-3"); g.p.x = 218.0; g.p.y = 141.0; await wait(6); await shot("c_poco0"); await _usa(); await until(func(): return C.salas["0-3"].poco >= 130, 200); await shot("c_poco"); ok("o balde volta com um peixe", C.salas["0-3"].poco >= 130); await until(func(): return C.salas["0-3"].poco < 0, 100)
+	await go("1-1"); ok("fora da cidade não há nada disso", C.salas.is_empty() and C.near().is_empty())

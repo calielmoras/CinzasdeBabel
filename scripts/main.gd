@@ -47,6 +47,7 @@ var murals = {}             # pedaços da profecia já iluminados
 var has_dash = false        # a chama do andar 3
 var slide = {}              # travessia em curso entre duas salas
 var pecas := Pecas.new(self)
+var cidade := Cidade.new(self)
 var cine: Cine = null
 var wake_t = -1             # Dag acordando na cratera
 var hint_raw = ""
@@ -277,7 +278,7 @@ func _call_now(inp: Dictionary) -> bool:
 	return call_t > 0
 
 func _near_piece() -> bool:
-	return room.mirrors.any(func(q): return not q.fix and Phys.near_piece(p, q)) or room.torches.any(func(q): return Phys.near_piece(p, q))
+	return room.mirrors.any(func(q): return not q.fix and Phys.near_piece(p, q)) or room.torches.any(func(q): return Phys.near_piece(p, q)) or not cidade.near().is_empty()
 
 var axis_on = {}            # eixos empurrados: um empurrão conta uma vez só
 func _input(e: InputEvent) -> void:
@@ -1005,7 +1006,7 @@ func enter_room(i: int, door := 0, show_card = null, sliding := false) -> void:
 	Phys.reset_room(room); _remember()
 	if entry == 1 and not room.solved and not room.boss: Phys.solve(room)      # quem chega pela saída já passou por aqui: a grade não fecha em cima de Dag
 	_new_dag()
-	_set_people(R.def)
+	_set_people(R.def); cidade.enter()
 	boaz_along = sliding and boaz.follows() and room.has_boaz      # vem andando; senão (segurava um lugar, ou a tela fechou) já aparece ao lado de Dag
 	if not boaz_along:
 		boaz.setup(room.has_boaz, room, p)
@@ -1370,7 +1371,7 @@ func update() -> void:
 		if wake_t == 96: play_music("sinar", 3.0)
 		if wake_t > 230: wake_t = 230; start_dialog("acordar")
 		return
-	if state in ["play", "dialog", "slide"] and room != null and p != null: boaz.update(t, room)
+	if state in ["play", "dialog", "slide"] and room != null and p != null: boaz.update(t, room); cidade.update()
 	if state == "dialog":
 		if shake > 0: shake -= 1
 		if _sitting() and boaz.on and boaz.mode == "slot" and absf(boaz.sx - boaz.x) <= 1.2: boaz.fr = 13 if t % 70 > 38 else 12; boaz.f = p.facing      # sentado, como Dag
@@ -1402,6 +1403,7 @@ func update() -> void:
 	_near()
 	if inp.use and not p.pu and near_who != null and p.on_ground:   # conversar tem prioridade sobre as peças
 		p.pu = true; p.vx = 0; p.facing = 1 if near_who.x > p.x + 3 else -1; start_dialog(_say(near_who.id)); return
+	if inp.use and not p.pu and near_who == null and cidade.use(): p.pu = true; p.vx = 0; call_was = true
 	if assist and p.dash_t <= 0: p.dashes = p.max_dashes
 	inp.call = _call_now(inp); var held: bool = room.boaz.m == 2
 	var ev = []
@@ -1465,6 +1467,8 @@ func _update_prompt() -> void:
 		else:
 			for q in room.mirrors: if at == null and not q.fix and Phys.near_piece(p, q): at = Vector2(q.x * T + 4, q.y * T - 16); txt = "girar"
 			for q in room.torches: if at == null and Phys.near_piece(p, q): at = Vector2(q.x * T + 4, q.y * T - 18); txt = "apagar" if q.on else "acender"
+			var ci: Dictionary = cidade.near()
+			if at == null and not ci.is_empty(): at = ci.at; txt = ci.txt
 			var tip = _boaz_tip()
 			if at == null and tip != "": at = Vector2(p.x + 3, p.y - 30); txt = tip; key = "call"
 	prompt.visible = at != null
@@ -1757,7 +1761,7 @@ func _draw_room() -> void:
 		if not Phys.tile_at(room, l.x >> 3, (l.y >> 3) + 1) in ["#", "p", "=", "C"]: _rect(world, l.x, l.y - 30, 1, 34, Color("#3a2a40"))
 		spr("tocha" if l.has("torch") else "lampada", 1 + int(t / 7 + l.x) % 3 if l.lit else 0, 16, l.x - 8, l.y + 4 - 19)
 	for n in room.npcs: spr("fogueira", int(t / 6) % 4, 24, n.x + 4 - 12, n.y + 8 - 25)
-	_draw_people()
+	cidade.draw(); _draw_people()
 	if boss == null: for e in room.enemies: _draw_enemy(e)
 
 func _draw_boaz() -> void:
@@ -1966,7 +1970,7 @@ func _room_glows() -> void:
 		if n.id.begins_with("sem") or n.id == "vulto": _glow(n.x + (-10 if p != null and p.x < n.x else 10), n.feet - 16, 28, Color("#ffc860"), 0.4 * n.a)
 		elif SPR.get(n.id, "") == "fogueira": _glow(n.x, n.feet - 8, 46 + sin(t / 5.0) * 3, Color("#ff9a3a"), 0.3)
 	for e in room.enemies: if e.alive: _glow(e.x + 3, e.y + 1, 13, Color("#d060ff") if e.kind == "floater" else Color("#ffd070"), 0.25)
-	pecas.glows()
+	pecas.glows(); cidade.glows()
 
 func _update_dark() -> void:
 	var L = []; var o = _off - cam.round()
