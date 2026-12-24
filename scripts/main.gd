@@ -1196,8 +1196,8 @@ func _set_people(def: Dictionary) -> void:
 
 # conversa que vale agora para quem está na sala
 func _say(id: String) -> String:
-	if id == "boaz9" or id.begins_with("fogo"):              # na fogueira conversa-se com Boaz do lado; a do andar 6 é a de Dag sem ele
-		if (id == "fogo6") == boaz.follows(): return ""
+	if id == "boaz9" or id.begins_with("fogo"):              # na fogueira conversa-se com Boaz do lado; as dos andares 1 e 6 são as de Dag sem ele
+		if (id in ["fogo1", "fogo6"]) == boaz.follows(): return ""
 	if id == "icabode" and not murals.has(8): return ""      # só conversa quando há o que olhar
 	var d = ""
 	for q in S.TALK.get(id, []): if _floor_n(top) >= int(q[0]): d = q[1]

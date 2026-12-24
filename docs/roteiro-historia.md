@@ -31,6 +31,24 @@ Dag, 13 anos, cai do céu sem lembrar de nada e sobe a torre para descobrir de o
 | Andar 10 | Desce para avisar a cidade, batendo de porta em porta, e estar embaixo quando Dag cair. |
 | Final | A porta vira a de uma casa, sem tranca. |
 
+## A dúvida
+
+Se tudo em alguém muda, ainda é a mesma pessoa? E quem responde pelo que ela fez?
+
+Boaz quer que tenha sido outro o homem que segurou a porta. Só que o mesmo homem pregava tábua com Natã e ria, e esse ele não quer perder. Dag tem o problema ao contrário: não lembra de nada, então pode ter feito qualquer coisa. O jogo não responde. Cada um diz uma parte:
+
+| Quem | Onde | O que diz |
+| --- | --- | --- |
+| Lia | Cidade | A torre troca de porta e de tijolo. "Fica no lugar da mesma torre." |
+| Dag | Fogueira do andar 1 | Vê o próprio rosto e não reconhece. Quem o procura está procurando o de antes |
+| Boaz | Primeira fogueira do andar 5 | A oficina com Natã. Um trocou o cabo do martelo do pai, o outro trocou a cabeça. Ainda é o mesmo? (`martelo`) |
+| Noa | Andar 7, na volta | Vendia certeza de quem a pessoa é. Devolviam em uma semana |
+| Boaz e Dag | Fogueira do andar 8 | O martelo deixa de ser sobre martelo. E se Dag fez uma coisa ruim e não lembra? (`antes`) |
+| Icabode | Andar 8 | O mesmo pincel há quarenta anos. Só trocou os pelos e o cabo |
+| Boaz | Andar 9 | A torre é igual ao martelo, e o martelo, "hoje", é do pai |
+| Sem | Rendição | Foi um menino que encostou na porta. Por que ainda é a mão dele que treme? A resposta de Dag depende de `antes` |
+| Dag | Cume e epílogo | Pergunta, e ninguém responde. Natã troca o cabo de novo, e a discussão recomeça |
+
 ## As cenas
 
 Passam uma vez só, e segurar o botão de pular encerra qualquer uma. As cenas da luta ficam com o chefe.
@@ -66,6 +84,7 @@ Passam uma vez só, e segurar o botão de pular encerra qualquer uma. As cenas d
 ## Referências
 
 - **Gênesis 6 a 11.** O piche na arca, a porta fechada por Deus (7:16), a torre em Sinar e a genealogia de Sem a Abrão, que dá nome aos andares. Sem vive ainda quinhentos anos depois do dilúvio (11:11).
+- **O navio de Teseu.** A dúvida de Plutarco sobre o navio que teve todas as tábuas trocadas, contada como o martelo de uma família. A resposta de John Locke, de que somos aquilo que lembramos, é a que Dag não pode usar.
 - **Hebraico.** *Dag* é peixe, *shem* é nome, e *kofer* é piche e também resgate. Três palavras perdidas novas contam isso a quem as junta: KOFER, TEVAH (arca) e MABUL (dilúvio). DAG também está na torre.
 - **Icabode** quer dizer "sem glória" (1 Samuel 4:21).
 - **Celeste.** As conversas sentadas em volta da fogueira, que dá para pular.
@@ -73,4 +92,4 @@ Passam uma vez só, e segurar o botão de pular encerra qualquer uma. As cenas d
 
 ## O que não se explica, de propósito
 
-De onde Dag veio e por que tem a lanterna. O jogo responde outra pergunta: para onde Dag vai.
+De onde Dag veio e por que tem a lanterna. Se o Dag de antes da queda ainda é ele, e se o martelo ainda é o do pai. O jogo responde outra pergunta: para onde Dag vai.

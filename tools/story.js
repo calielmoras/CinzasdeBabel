@@ -1,6 +1,7 @@
-// BABEL — roteiro e textos (versão 5.2). A história inteira, com as pistas e onde cada uma se paga, está em docs/roteiro.md.
+// BABEL — roteiro e textos (versão 5.5). A história inteira, com as pistas e onde cada uma se paga, está em docs/roteiro.md.
 // Regras da história: Dag não tem pais e a origem nunca é explicada. Deus não existe: as pessoas é que o procuram.
 // A torre está viva, mas não fala. A profecia é só imagem: um mural em oito pedaços, achado aos poucos.
+// A dúvida que atravessa o jogo: se tudo em alguém muda, ainda é a mesma pessoa? E quem responde pelo que ela fez? Cada um diz uma coisa, e ninguém fecha a questão.
 // Pouca gente, uma pessoa de cada vez. Só cinco cenas abrem sozinhas (AUTO); as outras esperam o botão de conversar.
 (function (root) {
   // {k:acao} vira a tecla ou o botão que a pessoa configurou
@@ -44,10 +45,14 @@
       [L, 'Sabia que a porta dela já foi outra? A de quando eu era pequena agora é uma janela, láááá no alto.'],
       [D, 'Como é que uma porta vira janela?'],
       [L, 'Sei lá. Todo mundo só olha para cima. Ninguém repara no que acontece embaixo.'],
+      [D, 'Mas aí ainda é a mesma torre?'],
+      [L, '...Boa pergunta. | Fica no lugar da mesma torre.'],
       [L, 'Se descobrir de onde você caiu, volta e me conta? | As pessoas sobem e esquecem de voltar.']
     ],
     'lia4': [
-      [L, 'Você voltou! | Ninguém volta! Eu já tinha até arrumado o seu lugar na cratera.'],
+      [L, 'Você voltou! | Espera. É você mesmo? Saiu daqui com outra cara.'],
+      [D, 'Eu só tenho esta.'],
+      [L, 'Ninguém volta! Eu já tinha até arrumado o seu lugar na cratera.'],
       [D, 'O meu lugar?'],
       [L, 'Para quando você cair de novo. Tirei as pedras e separei a toalha grande.'],
       [D, 'Eu não vou cair de novo.'],
@@ -74,6 +79,15 @@
       [B, 'Igual a mim. | Só que ria mais.']
     ],
     // ---------- a torre
+    'fogo1': [
+      [_, 'Na tampa da lanterna tem um rosto. Dag leva um susto.'],
+      [D, '...Oi.'],
+      [D, 'Você é mais novo do que eu pensava.'],
+      [_, 'Dag mexe a boca. O rosto também.'],
+      [D, 'A minha mão sabe segurar isto no escuro. Só que eu não lembro de ter aprendido.'],
+      [D + ':triste', 'Se tem alguém me procurando, está procurando o de antes. | Será que eu sirvo?'],
+      [_, 'O rosto na tampa faz cara de quem também queria saber.']
+    ],
     'boaz2': [
       [D + ':susto', 'O homem da porta! Você não ia ficar lá embaixo?', '@boaz0'],
       [D + ':susto', 'Isso nas suas costas é uma porta?', '!@boaz0'],
@@ -155,6 +169,23 @@
       [D, '...'],
       [D, 'Tudo bem. Você me conta quando der.']
     ],
+    'fogo_martelo': [
+      [B, 'Você disse para eu contar quando desse.', '@fogo4'],
+      [B, 'Aquilo ainda não dá. Mas tem uma parte de antes que dá.', '@fogo4'],
+      [D, 'Boaz, como era a sua casa?', '!@fogo4'],
+      [B, 'Era uma oficina com duas camas no fundo. O Natã media, eu pregava.'],
+      [B + ':riso', 'Ele media cantando. Por isso saía tudo meio torto.'],
+      [B, 'O martelo era do nosso pai. Um dia quebrou o cabo, e o Natã fez outro. Depois rachou a cabeça, e eu troquei.'],
+      [D, 'Então não sobrou nada do martelo do seu pai.'],
+      [B, 'Foi o que eu disse! O Natã jurava que era o mesmo. A gente brigou até a sopa esfriar.'],
+      [D, 'E o seu pai achava o quê?'],
+      [B, 'Que a sopa estava fria.'],
+      ['?', 'martelo', [
+        ['É o mesmo martelo.', [[B, 'Você ia se dar bem com o Natã. | Ele também não sabia explicar.']]],
+        ['Já é outro.', [[B, 'Pois é. | Só que eu continuei chamando de "martelo do pai".']]]]],
+      [D, 'Queria ter visto a briga.'],
+      [B + ':triste', 'Eu queria ter deixado ele ganhar.']
+    ],
     'fogo5': [
       [D, 'Você está olhando o rosto de cada um deles.'],
       [B, 'Procuro o nariz do meu pai. Ficou para nós dois.'],
@@ -234,7 +265,9 @@
     'noa8': [
       [N, 'Acabou o estoque. Com esse tanto de tijolo caindo, ninguém compra mais certeza.'],
       [N, 'Agora só me pedem "talvez". Talvez dê tempo. Talvez ele volte.'],
-      [N, 'Dá um trabalho... Certeza eu fazia igual para todo mundo. Talvez tem que ser um por um.']
+      [D, 'Você já vendeu certeza de quem a pessoa é?'],
+      [N, 'Já! Vendia bem. | Devolviam em uma semana. Diziam que não servia mais.'],
+      [N, 'Talvez dá mais trabalho. Certeza eu fazia igual para todo mundo. Talvez tem que ser um por um.']
     ],
     'fogo7': [
       [B, 'Boa noite, Peixe.', '@noa7'],
@@ -255,8 +288,28 @@
       [B, 'Boa noite, Peixe.', '@noa7'],
       [B, 'Boa noite, Dag.', '!@noa7']
     ],
+    'fogo8': [
+      [B, 'Ando pensando naquele martelo.', '@fogo_martelo'],
+      [B, 'Meu pai tinha um martelo. O Natã trocou o cabo, eu troquei a cabeça. Nunca soubemos se ainda era o mesmo.', '!@fogo_martelo'],
+      [B + ':triste', 'O homem que segurou a porta. Tem noite em que eu digo para mim que aquele era outro.'],
+      [D, 'E ajuda?'],
+      [B, 'Dá para dormir. | Aí eu lembro que quem pregava tábua com o Natã também era ele. E esse eu não quero mandar embora.'],
+      [D, 'Não dá para ficar só com um?'],
+      [B, 'Já tentei. Eles vêm juntos.'],
+      [D + ':triste', 'Comigo não veio nenhum.'],
+      [D + ':triste', 'Boaz... e se antes de cair eu fiz uma coisa ruim? Eu não lembro. | Ainda fui eu?'],
+      [B, '...'],
+      [B, 'Se alguém batesse na sua porta para cobrar, o que você ia dizer?'],
+      ['?', 'antes', [
+        ['Ia pedir desculpa.', [[B, 'Por uma coisa que você nem lembra?'], [D, 'Quem bateu lembra.']]],
+        ['Ia dizer que não fui eu.', [[B, 'E ia ser verdade?'], [D + ':triste', 'Não sei. | Acho que eu ia ficar com a mão na porta.']]]]],
+      [B, 'Eu não tenho resposta para isso, Dag.'],
+      [D, 'Eu sei. Só não queria ficar com a pergunta sem ninguém.'],
+      [_, 'Boaz põe mais um graveto no fogo. Dag não dorme logo. Ele também não.']
+    ],
     'icabode8': [
-      [I, 'Não encoste! São quarenta anos limpando essa parede com um pincel de três pelos.'],
+      [I, 'Não encoste! São quarenta anos limpando essa parede, sempre com o mesmo pincel! | Só troquei os pelos. E o cabo.'],
+      [_, 'Dag olha para Boaz. Boaz olha para o teto.', '@fogo_martelo'],
       [D, 'São os desenhos dos outros andares.'],
       [I, 'E este é o último. Uma criança que não é de ninguém cai do céu, sobe com uma luz, e a torre se parte.'],
       [D + ':triste', 'Que não é de ninguém...'],
@@ -295,9 +348,13 @@
       [B, 'Não estou vendo a minha mão.'],
       [_, 'Dag põe a lanterna no chão, entre os dois.'],
       [D, 'Quando isso acabar, o que você vai fazer?'],
-      [B, 'Uma casa. Já tenho a porta.'],
-      [D + ':riso', 'Ha!'],
-      [B, 'É sério. A porta é a parte mais difícil.'],
+      [B, 'Uma casa. Já tenho a porta.', '!@fogo_martelo'],
+      [B, 'Uma casa. Já tenho a porta. E o martelo do meu pai.', '@fogo_martelo'],
+      [D + ':riso', 'Então agora ele é do seu pai?', '@fogo_martelo&martelo=1'],
+      [D + ':riso', 'Então ele é mesmo do seu pai!', '@fogo_martelo&martelo=0'],
+      [B, '...Hoje é.', '@fogo_martelo'],
+      [D + ':riso', 'Ha!', '!@fogo_martelo'],
+      [B, 'É sério. A porta é a parte mais difícil.', '!@fogo_martelo'],
       [B, 'Um quarto para o Natã, se ele quiser. E, nos fundos, um tanque.'],
       [D, 'Tanque para quê?'],
       [B, 'Para peixe.'],
@@ -311,6 +368,8 @@
       [D, 'O mais velho não devia ficar no chão?'],
       [B, 'Numa casa, sim. Mas esta aqui cresce por baixo. O tijolo entra pelos fornos e empurra o resto.'],
       [D, 'Por isso a porta da Lia virou janela!', '@lia0'],
+      [D, 'Todo dia tem tijolo novo, e todo mundo ainda chama de "a torre".'],
+      [B, 'Igual ao martelo.', '@fogo_martelo'],
       [D, 'Então o primeiro tijolo de todos...'],
       [B, 'Está lá no alto. Todo mundo subindo para chegar no lugar de onde saiu.'],
       [D, 'Este andar é Arfaxade. Falta um nome.'],
@@ -359,6 +418,10 @@
       [S + ':medo', 'São muitos. São muitos, batendo.'],
       [D, 'É a cidade. Eles não querem entrar. Estão chamando a gente para sair.'],
       [S + ':triste', 'Eu não sei abrir. Só aprendi a segurar.'],
+      [S + ':triste', 'Quem encostou naquela porta foi um menino. Eu tenho quinhentos anos. | Por que ainda é a minha mão que treme?'],
+      [D, 'Não sei. Mas, se não fosse a sua, não ia adiantar pedir desculpa.', '@fogo8&antes=0'],
+      [D, 'Não sei. Eu também queria poder dizer que não fui eu.', '@fogo8&antes=1'],
+      [D, 'Não sei.', '!@fogo8'],
       ['?', 'perdao', [
         ['É só soltar.', [[S + ':triste', '...Só isso. | Quinhentos anos, e era só isso.']]],
         ['Eu abro com você.', [[S + ':triste', 'A sua mão é tão pequena. | ...A minha também era.']]]]],
@@ -375,7 +438,7 @@
       [D, 'Barro seco. Uma fogueira que o Sem devia acender para ele mesmo.'],
       [D, 'E um tijolo velho, com uma mão marcada em piche.'],
       [_, 'Dag põe a mão em cima. É do mesmo tamanho.'],
-      [D, 'Eu ia perguntar de onde eu vim.'],
+      [D, 'Eu ia perguntar de onde eu vim. E se quem estava lá ainda sou eu.'],
       [D + ':triste', '...'],
       [D, 'Ninguém vai responder, né? | Engraçado. Eu achei que ia doer mais.'],
       [D + ':riso', 'Acho que é porque eu já sei para onde eu vou.'],
@@ -385,7 +448,7 @@
   // Abrem sem apertar nada. nata5 entrou na versão 5.2: Boaz não pode sumir sem que se entenda por quê.
   const AUTO = ['acordar', 'nata5', 'luta', 'rende', 'cume'];
   // Fogueiras onde Dag e Boaz se sentam para conversar (na sala, a letra N marca a fogueira). Quem não quiser parar, passa direto.
-  const FIRES = { '2-6': 'fogo2', '3-6': 'fogo3', '4-8': 'fogo4', '5-6': 'fogo5', '6-8': 'fogo6', '7-6': 'fogo7', '9-6': 'fogo9' };
+  const FIRES = { '1-6': 'fogo1', '2-6': 'fogo2', '3-6': 'fogo3', '4-8': 'fogo4', '5-1': 'fogo_martelo', '5-6': 'fogo5', '6-8': 'fogo6', '7-6': 'fogo7', '8-6': 'fogo8', '9-6': 'fogo9' };
   // o que Sem grita quando perde cada parte da luta
   const BOSS = ['Não batam! Por favor, não batam!', 'Eu seguro! Eu sempre segurei!'];
 
@@ -403,9 +466,9 @@
 
   // diário: [conversa, texto]; vale o último passo já visto
   const PEOPLE = [
-    { face: 'dag', name: 'Dag', steps: [['acordar', 'Caí do céu. Não lembro de nada antes.'], ['noa7', 'Meu nome quer dizer peixe. Boaz riu.'], ['icabode8', 'A criança do mural tem a minha lanterna.'], ['cume', 'Não sei de onde vim. Sei para onde vou.']] },
+    { face: 'dag', name: 'Dag', steps: [['acordar', 'Caí do céu. Não lembro de nada antes.'], ['fogo1', 'Vi o meu rosto pela primeira vez. Eu acho.'], ['noa7', 'Meu nome quer dizer peixe. Boaz riu.'], ['fogo8', 'E se antes de cair eu fiz algo ruim? Fui eu?'], ['icabode8', 'A criança do mural tem a minha lanterna.'], ['cume', 'Não sei de onde vim. Sei para onde vou.']] },
     { face: 'lia', name: 'Lia', steps: [['acordar', 'Guarda tudo o que cai do céu.'], ['lia4', 'Separou uma toalha, caso eu caia de novo.'], ['lia8', 'Perguntaram o nome dela.']] },
-    { face: 'boaz', name: 'Boaz', steps: [['boaz0', 'Carrega uma porta. Muda de assunto.'], ['boaz2', 'Subiu por causa do meu cachecol.'], ['fogo2', 'Guarda a porta para o irmão ter onde bater.'], ['fogo4', 'O irmão voltou uma noite. Falta contar o resto.'], ['nata5', 'Ouviu a batida e não abriu. Ficou com Natã.'], ['boaz7', 'Desta vez ele veio.'], ['fogo9', 'Quer fazer uma casa. Com um tanque.']] },
+    { face: 'boaz', name: 'Boaz', steps: [['boaz0', 'Carrega uma porta. Muda de assunto.'], ['boaz2', 'Subiu por causa do meu cachecol.'], ['fogo2', 'Guarda a porta para o irmão ter onde bater.'], ['fogo4', 'O irmão voltou uma noite. Falta contar o resto.'], ['fogo_martelo', 'Trocou a cabeça do martelo do pai. Natã, o cabo.'], ['nata5', 'Ouviu a batida e não abriu. Ficou com Natã.'], ['boaz7', 'Desta vez ele veio.'], ['fogo8', 'Queria que quem segurou a porta fosse outro.'], ['fogo9', 'Quer fazer uma casa. Com um tanque.']] },
     { face: 'sem', name: 'Sem', steps: [['sem4', 'Acende as lâmpadas. Tem piche nas mãos.'], ['sem8', 'Subiu, achou só vento e disse que faltava pouco.'], ['luta', 'Tinha a minha idade. Estava encostado na porta.'], ['rende', 'Soltou.']] },
     { face: 'noa', name: 'Noa', steps: [['noa7', 'Vende certezas. Estão ao contrário.'], ['noa8', 'Agora faz "talvez", um por um.']] },
     { face: 'icabode', name: 'Icabode', steps: [['icabode8', 'Limpou o mural. Quem pintou estava pedindo.']] }
@@ -444,8 +507,9 @@
     ['Não veio perdão do alto. Veio um banco. Alguém disse: "Senta."'],
     ['Os de pedra desceram devagar, cada um com o seu tijolo. Natã chegou por último e riu da porta durante uma semana.'],
     ['Boaz fez a casa. A porta não tem tranca.'],
+    ['No meio da obra, o cabo do martelo quebrou, e Natã fez outro. A discussão recomeçou de onde tinha parado. A sopa esfriou.', '@fogo_martelo'],
     ['Nos fundos tem um tanque para peixe. O peixe dorme no quarto ao lado do de Natã.', '@fogo9'],
-    ['Dag nunca soube de onde veio. Algumas noites, ainda pergunta.'],
+    ['Dag nunca soube de onde veio, nem quem era antes. Algumas noites, ainda pergunta.'],
     ['Aí alguém bate na parede do quarto. Uma vez. Uma espera comprida. Depois, duas.'],
     ['E Dag bate de volta.']
   ];

@@ -31,6 +31,24 @@ Dag, 13 anos, cai do céu sem lembrar de nada e sobe a torre para descobrir de o
 | Andar 10 | Desce para avisar a cidade, batendo de porta em porta, e estar embaixo quando Dag cair. |
 | Final | A porta vira a de uma casa, sem tranca. |
 
+## A dúvida
+
+Se tudo em alguém muda, ainda é a mesma pessoa? E quem responde pelo que ela fez?
+
+Boaz quer que tenha sido outro o homem que segurou a porta. Só que o mesmo homem pregava tábua com Natã e ria, e esse ele não quer perder. Dag tem o problema ao contrário: não lembra de nada, então pode ter feito qualquer coisa. O jogo não responde. Cada um diz uma parte:
+
+| Quem | Onde | O que diz |
+| --- | --- | --- |
+| Lia | Cidade | A torre troca de porta e de tijolo. "Fica no lugar da mesma torre." |
+| Dag | Fogueira do andar 1 | Vê o próprio rosto e não reconhece. Quem o procura está procurando o de antes |
+| Boaz | Primeira fogueira do andar 5 | A oficina com Natã. Um trocou o cabo do martelo do pai, o outro trocou a cabeça. Ainda é o mesmo? (`martelo`) |
+| Noa | Andar 7, na volta | Vendia certeza de quem a pessoa é. Devolviam em uma semana |
+| Boaz e Dag | Fogueira do andar 8 | O martelo deixa de ser sobre martelo. E se Dag fez uma coisa ruim e não lembra? (`antes`) |
+| Icabode | Andar 8 | O mesmo pincel há quarenta anos. Só trocou os pelos e o cabo |
+| Boaz | Andar 9 | A torre é igual ao martelo, e o martelo, "hoje", é do pai |
+| Sem | Rendição | Foi um menino que encostou na porta. Por que ainda é a mão dele que treme? A resposta de Dag depende de `antes` |
+| Dag | Cume e epílogo | Pergunta, e ninguém responde. Natã troca o cabo de novo, e a discussão recomeça |
+
 ## As cenas
 
 Passam uma vez só, e segurar o botão de pular encerra qualquer uma. As cenas da luta ficam com o chefe.
@@ -66,6 +84,7 @@ Passam uma vez só, e segurar o botão de pular encerra qualquer uma. As cenas d
 ## Referências
 
 - **Gênesis 6 a 11.** O piche na arca, a porta fechada por Deus (7:16), a torre em Sinar e a genealogia de Sem a Abrão, que dá nome aos andares. Sem vive ainda quinhentos anos depois do dilúvio (11:11).
+- **O navio de Teseu.** A dúvida de Plutarco sobre o navio que teve todas as tábuas trocadas, contada como o martelo de uma família. A resposta de John Locke, de que somos aquilo que lembramos, é a que Dag não pode usar.
 - **Hebraico.** *Dag* é peixe, *shem* é nome, e *kofer* é piche e também resgate. Três palavras perdidas novas contam isso a quem as junta: KOFER, TEVAH (arca) e MABUL (dilúvio). DAG também está na torre.
 - **Icabode** quer dizer "sem glória" (1 Samuel 4:21).
 - **Celeste.** As conversas sentadas em volta da fogueira, que dá para pular.
@@ -73,7 +92,7 @@ Passam uma vez só, e segurar o botão de pular encerra qualquer uma. As cenas d
 
 ## O que não se explica, de propósito
 
-De onde Dag veio e por que tem a lanterna. O jogo responde outra pergunta: para onde Dag vai.
+De onde Dag veio e por que tem a lanterna. Se o Dag de antes da queda ainda é ele, e se o martelo ainda é o do pai. O jogo responde outra pergunta: para onde Dag vai.
 
 ## As falas
 
@@ -123,6 +142,10 @@ O nome entre parênteses é a expressão do retrato.
 
 **LIA:** Sei lá. Todo mundo só olha para cima. Ninguém repara no que acontece embaixo.
 
+**DAG:** Mas aí ainda é a mesma torre?
+
+**LIA:** ...Boa pergunta. Fica no lugar da mesma torre.
+
 **LIA:** Se descobrir de onde você caiu, volta e me conta? As pessoas sobem e esquecem de voltar.
 
 ### Cidade: Boaz, no portão
@@ -152,6 +175,24 @@ O nome entre parênteses é a expressão do retrato.
 **DAG:** Eu posso procurar por ele. Como ele é?
 
 **BOAZ:** Igual a mim. Só que ria mais.
+
+### Andar 1: fogueira, Dag sem companhia
+
+`fogo1`
+
+*Na tampa da lanterna tem um rosto. Dag leva um susto.*
+
+**DAG:** ...Oi.
+
+**DAG:** Você é mais novo do que eu pensava.
+
+*Dag mexe a boca. O rosto também.*
+
+**DAG:** A minha mão sabe segurar isto no escuro. Só que eu não lembro de ter aprendido.
+
+**DAG (triste):** Se tem alguém me procurando, está procurando o de antes. Será que eu sirvo?
+
+*O rosto na tampa faz cara de quem também queria saber.*
 
 ### Andar 2: Boaz se junta a Dag
 
@@ -321,7 +362,11 @@ Resposta 2 (`medo`): **Cair eu já sei. O resto é que não.**
 
 `lia4`
 
-**LIA:** Você voltou! Ninguém volta! Eu já tinha até arrumado o seu lugar na cratera.
+**LIA:** Você voltou! Espera. É você mesmo? Saiu daqui com outra cara.
+
+**DAG:** Eu só tenho esta.
+
+**LIA:** Ninguém volta! Eu já tinha até arrumado o seu lugar na cratera.
 
 **DAG:** O meu lugar?
 
@@ -331,7 +376,43 @@ Resposta 2 (`medo`): **Cair eu já sei. O resto é que não.**
 
 **LIA:** Isso é o que diz todo mundo que cai.
 
-### Andar 5: fogueira
+### Andar 5: primeira fogueira, o martelo
+
+`fogo_martelo`
+
+**BOAZ:** Você disse para eu contar quando desse. *(depois de fogo4)*
+
+**BOAZ:** Aquilo ainda não dá. Mas tem uma parte de antes que dá. *(depois de fogo4)*
+
+**DAG:** Boaz, como era a sua casa? *(sem ter visto fogo4)*
+
+**BOAZ:** Era uma oficina com duas camas no fundo. O Natã media, eu pregava.
+
+**BOAZ (riso):** Ele media cantando. Por isso saía tudo meio torto.
+
+**BOAZ:** O martelo era do nosso pai. Um dia quebrou o cabo, e o Natã fez outro. Depois rachou a cabeça, e eu troquei.
+
+**DAG:** Então não sobrou nada do martelo do seu pai.
+
+**BOAZ:** Foi o que eu disse! O Natã jurava que era o mesmo. A gente brigou até a sopa esfriar.
+
+**DAG:** E o seu pai achava o quê?
+
+**BOAZ:** Que a sopa estava fria.
+
+Resposta 1 (`martelo`): **É o mesmo martelo.**
+
+**BOAZ:** Você ia se dar bem com o Natã. Ele também não sabia explicar.
+
+Resposta 2 (`martelo`): **Já é outro.**
+
+**BOAZ:** Pois é. Só que eu continuei chamando de "martelo do pai".
+
+**DAG:** Queria ter visto a briga.
+
+**BOAZ (triste):** Eu queria ter deixado ele ganhar.
+
+### Andar 5: segunda fogueira
 
 `fogo5`
 
@@ -525,11 +606,57 @@ Resposta 2 (`medo`): **Cair eu já sei. O resto é que não.**
 
 **BOAZ:** Boa noite, Dag. *(sem ter visto noa7)*
 
+### Andar 8: fogueira
+
+`fogo8`
+
+**BOAZ:** Ando pensando naquele martelo. *(depois de fogo_martelo)*
+
+**BOAZ:** Meu pai tinha um martelo. O Natã trocou o cabo, eu troquei a cabeça. Nunca soubemos se ainda era o mesmo. *(sem ter visto fogo_martelo)*
+
+**BOAZ (triste):** O homem que segurou a porta. Tem noite em que eu digo para mim que aquele era outro.
+
+**DAG:** E ajuda?
+
+**BOAZ:** Dá para dormir. Aí eu lembro que quem pregava tábua com o Natã também era ele. E esse eu não quero mandar embora.
+
+**DAG:** Não dá para ficar só com um?
+
+**BOAZ:** Já tentei. Eles vêm juntos.
+
+**DAG (triste):** Comigo não veio nenhum.
+
+**DAG (triste):** Boaz... e se antes de cair eu fiz uma coisa ruim? Eu não lembro. Ainda fui eu?
+
+**BOAZ:** ...
+
+**BOAZ:** Se alguém batesse na sua porta para cobrar, o que você ia dizer?
+
+Resposta 1 (`antes`): **Ia pedir desculpa.**
+
+**BOAZ:** Por uma coisa que você nem lembra?
+
+**DAG:** Quem bateu lembra.
+
+Resposta 2 (`antes`): **Ia dizer que não fui eu.**
+
+**BOAZ:** E ia ser verdade?
+
+**DAG (triste):** Não sei. Acho que eu ia ficar com a mão na porta.
+
+**BOAZ:** Eu não tenho resposta para isso, Dag.
+
+**DAG:** Eu sei. Só não queria ficar com a pergunta sem ninguém.
+
+*Boaz põe mais um graveto no fogo. Dag não dorme logo. Ele também não.*
+
 ### Andar 8: Icabode e o mural
 
 `icabode8`
 
-**ICABODE:** Não encoste! São quarenta anos limpando essa parede com um pincel de três pelos.
+**ICABODE:** Não encoste! São quarenta anos limpando essa parede, sempre com o mesmo pincel! Só troquei os pelos. E o cabo.
+
+*Dag olha para Boaz. Boaz olha para o teto.* *(depois de fogo_martelo)*
 
 **DAG:** São os desenhos dos outros andares.
 
@@ -609,7 +736,11 @@ Resposta 2 (`mentira`): **Você guardou isso sem ninguém?**
 
 **NOA:** Agora só me pedem "talvez". Talvez dê tempo. Talvez ele volte.
 
-**NOA:** Dá um trabalho... Certeza eu fazia igual para todo mundo. Talvez tem que ser um por um.
+**DAG:** Você já vendeu certeza de quem a pessoa é?
+
+**NOA:** Já! Vendia bem. Devolviam em uma semana. Diziam que não servia mais.
+
+**NOA:** Talvez dá mais trabalho. Certeza eu fazia igual para todo mundo. Talvez tem que ser um por um.
 
 ### Cidade, para quem volta depois do andar 8: Lia
 
@@ -633,11 +764,19 @@ Resposta 2 (`mentira`): **Você guardou isso sem ninguém?**
 
 **DAG:** Quando isso acabar, o que você vai fazer?
 
-**BOAZ:** Uma casa. Já tenho a porta.
+**BOAZ:** Uma casa. Já tenho a porta. *(sem ter visto fogo_martelo)*
 
-**DAG (riso):** Ha!
+**BOAZ:** Uma casa. Já tenho a porta. E o martelo do meu pai. *(depois de fogo_martelo)*
 
-**BOAZ:** É sério. A porta é a parte mais difícil.
+**DAG (riso):** Então agora ele é do seu pai? *(depois de fogo_martelo, resposta 2 em martelo)*
+
+**DAG (riso):** Então ele é mesmo do seu pai! *(depois de fogo_martelo, resposta 1 em martelo)*
+
+**BOAZ:** ...Hoje é. *(depois de fogo_martelo)*
+
+**DAG (riso):** Ha! *(sem ter visto fogo_martelo)*
+
+**BOAZ:** É sério. A porta é a parte mais difícil. *(sem ter visto fogo_martelo)*
 
 **BOAZ:** Um quarto para o Natã, se ele quiser. E, nos fundos, um tanque.
 
@@ -664,6 +803,10 @@ Resposta 2 (`mentira`): **Você guardou isso sem ninguém?**
 **BOAZ:** Numa casa, sim. Mas esta aqui cresce por baixo. O tijolo entra pelos fornos e empurra o resto.
 
 **DAG:** Por isso a porta da Lia virou janela! *(depois de lia0)*
+
+**DAG:** Todo dia tem tijolo novo, e todo mundo ainda chama de "a torre".
+
+**BOAZ:** Igual ao martelo. *(depois de fogo_martelo)*
 
 **DAG:** Então o primeiro tijolo de todos...
 
@@ -761,6 +904,14 @@ Resposta 2 (`mentira`): **Você guardou isso sem ninguém?**
 
 **SEM (triste):** Eu não sei abrir. Só aprendi a segurar.
 
+**SEM (triste):** Quem encostou naquela porta foi um menino. Eu tenho quinhentos anos. Por que ainda é a minha mão que treme?
+
+**DAG:** Não sei. Mas, se não fosse a sua, não ia adiantar pedir desculpa. *(depois de fogo8, resposta 1 em antes)*
+
+**DAG:** Não sei. Eu também queria poder dizer que não fui eu. *(depois de fogo8, resposta 2 em antes)*
+
+**DAG:** Não sei. *(sem ter visto fogo8)*
+
 Resposta 1 (`perdao`): **É só soltar.**
 
 **SEM (triste):** ...Só isso. Quinhentos anos, e era só isso.
@@ -795,7 +946,7 @@ Resposta 2 (`perdao`): **Eu abro com você.**
 
 *Dag põe a mão em cima. É do mesmo tamanho.*
 
-**DAG:** Eu ia perguntar de onde eu vim.
+**DAG:** Eu ia perguntar de onde eu vim. E se quem estava lá ainda sou eu.
 
 **DAG (triste):** ...
 
@@ -831,9 +982,11 @@ Os de pedra desceram devagar, cada um com o seu tijolo. Natã chegou por último
 
 Boaz fez a casa. A porta não tem tranca.
 
+No meio da obra, o cabo do martelo quebrou, e Natã fez outro. A discussão recomeçou de onde tinha parado. A sopa esfriou. *(depois de fogo_martelo)*
+
 Nos fundos tem um tanque para peixe. O peixe dorme no quarto ao lado do de Natã. *(depois de fogo9)*
 
-Dag nunca soube de onde veio. Algumas noites, ainda pergunta.
+Dag nunca soube de onde veio, nem quem era antes. Algumas noites, ainda pergunta.
 
 Aí alguém bate na parede do quarto. Uma vez. Uma espera comprida. Depois, duas.
 
