@@ -181,7 +181,9 @@ func fuzz() -> void:
 			if g.boaz.on and (is_nan(g.boaz.x) or absf(g.boaz.x - g.p.x) > 1200): bad += 1; print("BOAZ PERDIDO em ", id, " ", g.boaz.x, ",", g.boaz.y)
 			if bad > 5: break
 		free_keys(); var w := 0                               # solta tudo: o jogo precisa voltar sozinho a responder
-		while g.state != "play" and g.state != "title" and w < 400: w += 1; g.act("ok" if g.state in ["dialog", "cine", "end", "credits"] else "back"); await wait(2)
+		while g.state != "play" and g.state != "title" and w < 400:
+			w += 1; if g.state == "cine": g.cine.t = g.cine.end - 1     # a cena final dura mais do que esta espera
+			g.act("ok" if g.state in ["dialog", "cine", "end", "credits"] else "back"); await wait(2)
 		if w >= 400: bad += 1; print("PRESO em ", id, " estado=", g.state)
 		for q in ["pause", "list", "ctrl", "diary", "title", "end", "credits"]: g.show_scr(q, false)
 		g.list_back = []; g._default_binds(); g._apply_binds()
