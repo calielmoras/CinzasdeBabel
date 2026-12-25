@@ -85,9 +85,17 @@ const SFX = {
   mirror: b => { tone(b, 0, 1480, 0.28, 'sine', 0.22, 1865); tone(b, 0.03, 2217, 0.3, 'sine', 0.12); noise(b, 0, 0.05, 0.3, 3200); },
   eye: b => { [659, 988, 1319].forEach((f, i) => tone(b, i * 0.05, f, 0.5, 'sine', 0.24)); tone(b, 0, 330, 0.35, 'triangle', 0.18); },
   torch: b => { noise(b, 0, 0.34, 0.7, 900, 0.6); noise(b, 0.04, 0.3, 0.4, 2600, 0.8); tone(b, 0, 220, 0.25, 'triangle', 0.18, 440); },
+  knock: b => { noise(b, 0, 0.03, 0.7, 900, 1.4); tone(b, 0, 210, 0.13, 'sine', 0.6, 150); tone(b, 0, 430, 0.06, 'triangle', 0.25, 330); },
   hold: b => { noise(b, 0, 0.1, 0.8, 260, 1.2); tone(b, 0, 130, 0.18, 'square', 0.22, 92); tone(b, 0.07, 196, 0.22, 'triangle', 0.24); },
+  // a cidade
+  sino_grande: b => { [[.5, .3, 3.2], [1, .42, 2.8], [1.19, .16, 2.2], [1.5, .13, 1.7], [2, .2, 1.6], [2.74, .1, 1], [4.07, .06, .6]].forEach(([m, v, d]) => { tone(b, 0, 196 * m, d, 'sine', v); tone(b, 0, 196 * m * 1.004, d * .9, 'sine', v * .5); }); noise(b, 0, 0.05, 0.5, 1700); },
+  asas: b => { for (let i = 0; i < 6; i++) noise(b, i * 0.085, 0.075, 0.75 - i * 0.1, 480 - i * 25, 0.8); },
+  urubu: b => { noise(b, 0, 0.26, 0.9, 900, 2.5); tone(b, 0, 150, 0.24, 'sawtooth', 0.3, 105, 0.04); },
+  rato: b => [0, 0.07, 0.16].forEach((t, i) => tone(b, t, 2300 + i * 260, 0.05, 'triangle', 0.22, 3000)),
+  agua: b => { noise(b, 0, 0.22, 0.6, 1100, 0.9); tone(b, 0.02, 420, 0.12, 'sine', 0.3, 900); tone(b, 0.12, 620, 0.1, 'sine', 0.2, 1250); },
+  corda: b => { for (let i = 0; i < 4; i++) { noise(b, i * 0.13, 0.06, 0.8, 700 + i * 60, 3); tone(b, i * 0.13, 240 + i * 14, 0.07, 'sawtooth', 0.2, 200); } },
   gain: b => { [262, 392, 523, 784, 1047, 1319, 1568].forEach((f, i) => { tone(b, i * 0.09, f, 0.9, 'triangle', 0.22); tone(b, i * 0.09, f * 1.003, 0.9, 'sine', 0.16); }); noise(b, 0, 0.9, 0.35, 1600, 0.5); },
   mural: b => { [196, 294, 392, 587].forEach((f, i) => { tone(b, i * 0.16, f, 1.7 - i * 0.16, 'sine', 0.22, 0, 0.25); tone(b, i * 0.16, f * 1.004, 1.7 - i * 0.16, 'triangle', 0.1, 0, 0.3); }); [1175, 1568, 1760].forEach((f, i) => tone(b, 0.7 + i * 0.14, f, 0.9, 'sine', 0.09)); }
 };
 const only = process.argv.slice(2);
-for (const k in SFX) { if (only.length && !only.includes(k)) continue; seed = k.length * 977 + k.charCodeAt(0) * 131 + 3; const b = sfxBuf(2); SFX[k](b); let e = b.length; while (e > 100 && Math.abs(b[e - 1]) < 1e-4) e--; writeWav('sfx_' + k, b.slice(0, e + 50)); }
+for (const k in SFX) { if (only.length && !only.includes(k)) continue; seed = k.length * 977 + k.charCodeAt(0) * 131 + 3; const b = sfxBuf(k === 'sino_grande' ? 3.4 : 2); SFX[k](b); let e = b.length; while (e > 100 && Math.abs(b[e - 1]) < 1e-4) e--; writeWav('sfx_' + k, b.slice(0, e + 50)); }

@@ -6,7 +6,7 @@ Dag cai do céu numa cidade em ruínas, sem lembrar de nada. Acima dela, uma tor
 
 Uma cidade habitada, dez andares, 157 salas ligadas entre si, 152 palavras perdidas, um companheiro que segura a porta, um mural para descobrir aos pedaços e a luta final contra Sem, o primeiro a crer.
 
-Cada andar tem uma ideia: tijolo solto, o peso de Boaz, luz e espelhos, ritmo, peregrinos, eco, ordem escondida, vento, luz e sombra, e um andar final que mistura tudo. As salas são um lugar só: a porta por onde Dag entrou continua lá, o que foi resolvido fica resolvido e dá para descer da torre até a cidade.
+Cada andar tem uma ideia: tijolo solto, o peso de Boaz, luz e espelhos, ritmo, peregrinos, pedras que demoram a subir, ordem escondida, vento, luz e sombra, e um andar final que mistura tudo. As salas são um lugar só: a porta por onde Dag entrou continua lá, o que foi resolvido fica resolvido e dá para descer da torre até a cidade.
 
 ## Rodar
 
@@ -27,18 +27,25 @@ Abra `project.godot` no Godot 4.5 e aperte F5. Para gerar os executáveis: Proje
 
 O jogo reconhece controles de Xbox, PlayStation, Switch e genéricos e mostra os símbolos de cada um. Dá para fixar o tipo em Opções. Quem ficar sem saída numa sala tem "Recomeçar sala" na pausa.
 
+Há três jornadas. "Nova jornada" pergunta em qual começar e só apaga uma ocupada depois de confirmar. A jornada 1 usa o mesmo arquivo das versões 5.x (`save5.json`), então o progresso antigo aparece nela; as outras ficam em `save5_2.json` e `save5_3.json`.
+
 ## Pastas
 
-- `scripts/`: jogo (`main.gd`), física (`phys.gd`), peças dos quebra-cabeças (`pecas.gd`), Boaz (`boaz.gd`), chefe (`boss.gd`), cenas (`cine.gd`), controles (`pad.gd`) e provas (`teste.gd`, `teste_fluxo.gd`)
+- `scripts/`: jogo (`main.gd`), física (`phys.gd`), peças dos quebra-cabeças (`pecas.gd`), Boaz (`boaz.gd`), o que responde a Dag na cidade (`cidade.gd`), luta contra Sem (regras em `boss.gd`, desenho em `boss_draw.gd`), cenas (`cine.gd` a queda e o desabamento, `cenas.gd` o prólogo e as cenas do meio da jornada), controles (`pad.gd`) e provas (`teste.gd`, `teste_fluxo.gd`)
 - `data/`: salas e história exportadas pelas ferramentas
 - `art/`, `audio/`, `fonts/`: arte, sons e fontes
 - `tools/salas/`: fonte das salas, um arquivo por andar; `tools/levels.js` junta e liga as portas
 - `tools/story.js`: falas, palavras e dicas
+- `docs/roteiro.md`: a história inteira, as pistas e todas as falas. Sai de `docs/roteiro-historia.md` e de `tools/story.js` com `node tools/roteiro.js`
+- `tools/art_rostos.py`: as outras expressões dos retratos
+- `tools/art_cenas.py`: os desenhos de perto das cenas
 - `tools/phys.js`, `tools/solve.js`: a mesma física em JavaScript e o robô que prova que cada sala tem saída
 - `tools/atalhos.js`: tira uma peça da sala e procura um jeito de sair sem ela
 - `tools/lampadas.js`: escolhe os pontos de retorno e prova que dá para terminar a sala a partir de cada um
+- `tools/art_cidade.py`: urubus, ratos, sino grande, balde e peixe da cidade
+- `tools/boss_bot.gd`: o robô que vence Sem e prova que cada golpe tem saída
 - `tools/art_*.py`: geradores da arte
-- `tools/musica/`: a trilha. `baixar_amostras.py` baixa os instrumentos (CC0), `preparar.py` afina, `compor.py` compõe e grava os `.ogg`, `conferir.py` confere emendas e volume
+- `tools/musica/`: a trilha. `baixar_amostras.py` baixa os instrumentos (CC0), `preparar.py` afina, `compor.py` compõe e grava os `.ogg`, `conferir.py` confere emendas e volume. `cenas.py` faz a música das cenas, sem precisar das amostras
 - `docs/superpowers/specs/`: decisões de história e desenho da versão 5. `docs/v4-desenho.md`: as da versão 4
 
 ## Mudou uma sala?
@@ -57,12 +64,15 @@ python3 tools/art_tiles.py 3-7                  # pinta a sala
 node tools/test_phys.js                         # casos da física
 node tools/paridade.js casos.json               # grava entradas e o resumo de cada quadro
 godot --headless --path . -s tools/replay.gd -- casos.json     # a física do jogo dá o mesmo resultado, quadro a quadro?
+godot --headless --path . -s tools/boss_bot.gd -- 2     # mudou a luta? vence Sem sem cair; a gravação vai para tools/boss_solution.json
 node tools/lampadas.js --so-conferir            # toda lâmpada tem saída
 node tools/atalhos.js --prova                   # a busca de atalhos acusa um atalho posto de propósito?
 godot --path . --fixed-fps 60 -- --autotest=PASTA                    # atravessa a torre toda pelas portas (--rooms=1-1..3-4 para um trecho)
+godot --path . --fixed-fps 60 -- --autotest=PASTA --boaz             # a mesma travessia, medindo se Boaz troca de sala junto, atrasa ou corre demais
 godot --path . --fixed-fps 60 -- --autotest=PASTA --volta            # desce do cume até a cidade
 godot --path . --fixed-fps 60 -- --autotest=PASTA --denovo           # sobe outra vez, com tudo já resolvido
 godot --path . --fixed-fps 60 -- --autotest=PASTA --flow             # do título aos créditos: menus, conversas, gravação, chefe
+godot --path . --fixed-fps 60 -- --autotest=PASTA --cine=chama --ate=690 --cada=30    # fotografa uma cena: fall, torre, boaz, chama, nata, mural, despedida, collapse
 godot --path . --fixed-fps 60 -- --autotest=PASTA --fuzz=1           # comandos ao acaso
 ```
 

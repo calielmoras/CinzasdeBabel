@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dsvllvp55powh"
-path="res://.godot/imported/coracao.png-a6f8bc321d6cac63c674b0167c09f728.ctex"
+uid="uid://d2clre5rem6qh"
+path="res://.godot/imported/cena_chama.png-14bc66a095eb1a05764355f537d0f204.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/spr/coracao.png"
-dest_files=["res://.godot/imported/coracao.png-a6f8bc321d6cac63c674b0167c09f728.ctex"]
+source_file="res://art/spr/cena_chama.png"
+dest_files=["res://.godot/imported/cena_chama.png-14bc66a095eb1a05764355f537d0f204.ctex"]
 
 [params]
 
