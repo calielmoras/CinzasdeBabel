@@ -8,12 +8,14 @@ def load(n):
     if n not in C:
         z=np.load(S+'npz/'+n+'.npz'); C[n]=(z['nota'],z['real'],[z[f'x{i}'].astype(np.float32)/32767*4 for i in range(len(z['nota']))])
     return C[n]
-SUS={'bowpsal','recT','recB','oca','glass','bowvib','org','orgP','sax','cello','cellotr','viola','violin','vlntr','solov','cb','horn','bsn','flute','tbn'}
+SUS={'bowpsal','recT','recB','oca','glass','bowvib','org','orgP','sax','cello','cellotr','viola','violin','vlntr','solov','cb','horn','bsn','flute','tbn','orgF','orgFP','tpt','tuba','cbtr','vlatr','oboe','coroA','coroO'}
 # ganho, panorama, envio de reverberação, ataque
 MIX={'harp':(1.0,-.25,.35,.002),'psal':(.55,.3,.4,.002),'bowpsal':(.42,.35,.55,.05),'tranh':(.75,-.35,.3,.002),'strum':(.8,.25,.22,.002),'recT':(.62,.12,.4,.03),'recB':(.75,-.1,.4,.03),'oca':(.55,.2,.45,.02),
  'chime':(.7,.1,.6,.002),'glass':(.35,-.3,.7,.3),'bowvib':(.45,.3,.7,.2),'tub':(.6,-.2,.7,.002),'tubL':(.7,-.2,.7,.002),'org':(.4,0,.6,.06),'orgP':(.6,0,.5,.06),'sax':(.42,.2,.4,.03),'bala':(.8,.35,.3,.002),'piano':(1.15,0,.35,.001),
  'cello':(.62,-.2,.4,.09),'cellopz':(.95,-.2,.3,.001),'cellotr':(.55,-.2,.4,.08),'cellosp':(.8,-.25,.28,.004),'viola':(.5,.2,.45,.11),'violin':(.46,-.35,.5,.12),'vlntr':(.42,-.35,.5,.1),'vlnsp':(.62,-.35,.3,.004),'solov':(.5,-.1,.5,.06),
- 'cb':(.75,.08,.25,.08),'cbpz':(1.3,.05,.15,.001),'horn':(.55,.3,.5,.05),'bsn':(.62,.2,.35,.03),'flute':(.45,.1,.45,.03),'tbn':(.5,.35,.45,.04)}
+ 'cb':(.75,.08,.25,.08),'cbpz':(1.3,.05,.15,.001),'horn':(.55,.3,.5,.05),'bsn':(.62,.2,.35,.03),'flute':(.45,.1,.45,.03),'tbn':(.5,.35,.45,.04),
+ 'orgF':(.42,0,.6,.04),'orgFP':(.62,0,.5,.05),'tpt':(.4,.15,.5,.03),'tuba':(.62,.2,.4,.04),'hornst':(.7,.3,.5,.004),'tbnst':(.6,.35,.45,.004),'tubast':(.75,.2,.4,.004),'cbtr':(.7,.08,.3,.06),'vlatr':(.5,.2,.45,.09),'vlasp':(.65,.2,.3,.004),'cbsp':(.95,.08,.25,.004),'oboe':(.45,-.1,.45,.03),
+ 'coroA':(.62,0,.75,.12),'coroO':(.62,0,.75,.18),'tmp':(1.1,-.1,.45,.001)}
 class Song:
     def __init__(s,name,bpm,bars,beats=4,root=62,mode='aeol',rev=2.6,seed=1,loop=True,tail=6.,lufs=-19.):
         s.n=name; s.sp=60./bpm; s.B=beats; s.bars=bars; s.root=root; s.mode=MODES[mode]; s.loop=loop; s.L=bars*beats*s.sp; s.N=int(round((s.L+tail)*SR)); s.dry=np.zeros((s.N,2),np.float32); s.wet=np.zeros((s.N,2),np.float32)
@@ -98,13 +100,27 @@ class Song:
     def groove(s,kit,bar,n,step=.25,v=.7,every=1,var=0.):
         """kit: {'nome': padrão}. x forte, o médio, - fraco"""
         for name,P in kit.items():
-            P=P.replace(' ',''); ins,ids,pan,send,g=KIT[name]
+            P=P.replace(' ',''); ins,ids,pan,send,g,*pt=KIT[name]
             for b in range(0,n,every):
                 for i in range(int(round(s.B*every/step))):
                     q=P[i%len(P)]
                     if q=='.' and var and s.rng.random()<var: q=','
                     if q=='.': continue
-                    s.perc(ins,ids[int(s.rng.integers(0,len(ids)))],(bar+b)*s.B+i*step,v*{'x':1.,'o':.75,'-':.5,',':.33}[q],pan,send,g=g)
+                    s.perc(ins,ids[int(s.rng.integers(0,len(ids)))],(bar+b)*s.B+i*step,v*{'x':1.,'o':.75,'-':.5,',':.33}[q],pan,send,g=g,pitch=pt[0] if pt else 1.)
+    # gestos que se repetem na trilha
+    def golpe(s,bar,v=.8,gongo=2):                                  # a torre cai em cima
+        b=bar*s.B; s.perc('bd',3,b,v,send=.5,g=1.9,pitch=.75); s.perc('giant',18,b,v,send=.5,g=1.6,pitch=.55); s.perc('gongs',gongo,b,v,send=.5,g=.55)
+    def metal(s,bar,c='1',dur=4,v=.7,o=-2):                         # acorde de metais graves e órgão, que cresce
+        r,_,f=s.chord(c,o)[:3]; b=bar*s.B
+        for i,m,q in (('tuba',r,1.),('orgFP',r,.8),('tbn',r+12,1.),('tbn',f+12,.85),('horn',r+12,.9),('horn',f+12,.8),('cbtr',r,.8)): s.note(i,m,b,dur,v*q,swell=.5,rel=.9)
+    def sobe(s,bar,k=5,v=.6,g=.6):                                  # prato que cresce e estoura no começo do compasso
+        t=bar*s.B-{4:1.1,5:1.2,6:3.3,7:7.1}[k]/s.sp; s.perc('cym',k,t%(s.bars*s.B) if s.loop else max(0,t),v,send=.4,g=g)
+    def pulso(s,bar,n,v=.5,passo=4,eco=.42):                        # coração: duas batidas e silêncio
+        for k in range(int(n*s.B/passo)):
+            for d,q in ((0,1.),(eco/s.sp,.7)): s.perc('bd',6,bar*s.B+k*passo+d,v*q,send=.2,g=1.6,pitch=.7)
+    def batida(s,bar,v=.6,m=None):                                  # uma, espera, duas
+        for k,d in enumerate((0,2,2.5)): b=bar*s.B+d; s.note('tmp',m or s.root-12,b,1.2,v+.05*k); s.perc('bd',4,b,v,send=.35,g=1.1); s.perc('log',4,b,v,send=.4,g=.5,pitch=.6)
+    def cochicho(s,bar,v=.4,pan=0.,k=0): s.perc('sussurro',k,bar*s.B,v,pan=pan,send=.6,g=.5)
     def done(s,hp=32):
         n=int(s.rev*SR); r=np.random.default_rng(9); t=np.arange(n)/SR; ir=np.zeros((n,2))
         for ch in range(2):
@@ -118,6 +134,7 @@ class Song:
             n=int(round(s.L*SR)); o=y[:n].copy(); tl=y[n:]; m=min(len(tl),n); o[:m]+=tl[:m]; y=o
             y=sosfiltfilt(butter(2,hp,'high',fs=SR,output='sos'),np.concatenate([y,y,y]),axis=0)[n:2*n]
         else: y=sosfiltfilt(butter(2,hp,'high',fs=SR,output='sos'),y,axis=0); y[-int(.4*SR):]*=np.linspace(1,0,int(.4*SR))[:,None]
+        a=np.concatenate([y[-SR:],y]) if s.loop else np.pad(y,((SR,0),(0,0))); y=y+.4*sosfilt(butter(1,2500,'high',fs=SR,output='sos'),a,axis=0)[SR:]      # brilho, para o grave não abafar em caixa pequena
         import pyloudnorm as pl
         L=pl.Meter(SR).integrated_loudness(y); y*=10**((s.lufs-L)/20)
         # limitador suave de pico (com antecipação circular)
@@ -134,4 +151,5 @@ MODES={'aeol':[0,2,3,5,7,8,10],'dor':[0,2,3,5,7,9,10],'phr':[0,1,3,5,7,8,10],'hi
 KIT={ # nome: instrumento, amostras, pan, reverb, ganho
  'dum':('darb',[2,3],.1,.18,1.),'tek':('darb',[10,11],.3,.18,.7),'ka':('darb',[16,17],-.3,.18,.55),'fr':('frame',[5,6],-.15,.3,1.),'frm':('frame',[12,14],.25,.25,.7),'fs':('frame',[14,15],.2,.3,.8),
  'bd':('bd',[4,5],0,.25,1.3),'bdf':('bd',[2,3],0,.3,1.4),'tam':('tamb',[0],.4,.25,.4),'tams':('tamb',[5,6],.4,.25,.35),'shk':('shk',[4,6],-.45,.15,.35),'shd':('shk',[8,10],-.45,.15,.35),'anv':('anv',[0,3],.35,.4,.28),'anf':('anv',[1,4],.35,.45,.3),
- 'log':('log',[1,4],-.35,.25,.9),'logh':('log',[1],.35,.25,.8),'clap':('clap',[0,1,2,3],.2,.3,.45),'tom':('tom',[2,3,4],-.2,.3,.9),'gia':('giant',[1,2],0,.35,1.3),'gis':('giant',[25,26],.2,.35,.9),'bell':('cym',[9],.4,.4,.25)}
+ 'log':('log',[1,4],-.35,.25,.9),'logh':('log',[1],.35,.25,.8),'clap':('clap',[0,1,2,3],.2,.3,.45),'tom':('tom',[2,3,4],-.2,.3,.9),'gia':('giant',[1,2],0,.35,1.3),'gis':('giant',[25,26],.2,.35,.9),'bell':('cym',[9],.4,.4,.25),
+ 'tai':('giant',[17,18,19],-.1,.45,1.5,.62),'taf':('giant',[25,26,27],.25,.4,1.,.8),'bom':('bd',[2,3],0,.45,1.7,.8),'cx':('snare',[2,3],.15,.35,.5),'cxp':('snare',[6,7,8,9],.15,.35,.45),'cor':('bd',[6,7],0,.2,1.5,.75),'tob':('tom',[0,1],-.3,.35,1.,.75),'cla':('clash',[0,3,4],.1,.5,.4)}

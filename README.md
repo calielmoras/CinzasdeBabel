@@ -45,7 +45,7 @@ Há três jornadas. "Nova jornada" pergunta em qual começar e só apaga uma ocu
 - `tools/art_cidade.py`: urubus, ratos, sino grande, balde e peixe da cidade
 - `tools/boss_bot.gd`: o robô que vence Sem e prova que cada golpe tem saída
 - `tools/art_*.py`: geradores da arte
-- `tools/musica/`: a trilha. `baixar_amostras.py` baixa os instrumentos (CC0), `preparar.py` afina, `compor.py` compõe e grava os `.ogg`, `conferir.py` confere emendas e volume. `cenas.py` faz a música das cenas, sem precisar das amostras
+- `tools/musica/`: a trilha. `baixar_amostras.py` baixa os instrumentos (CC0, uns 2 GB), `preparar.py` afina, `coro.py` calcula as vozes, `compor.py` compõe e grava os `.ogg`, `cenas.py` faz a música das cenas e `conferir.py` confere emendas e volume. Rode nessa ordem. `boss`, `boss2` e `boss3` são as três partes da luta: precisam ter o mesmo tamanho, porque o jogo troca de uma para outra no meio do compasso
 - `docs/superpowers/specs/`: decisões de história e desenho da versão 5. `docs/v4-desenho.md`: as da versão 4
 
 ## Mudou uma sala?
