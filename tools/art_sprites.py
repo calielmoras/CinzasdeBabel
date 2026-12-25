@@ -228,29 +228,9 @@ def boss(expr):
     if expr == 'free':
         for pts in ([(34,40),(38,46),(36,54),(42,66)], [(78,48),(74,66),(77,74),(72,84)], [(56,38),(58,46),(54,50)]): d.line(pts, fill=f(AU[3]), width=1)
     return outline(np.array(I), hx('#160a14'))
-def hand(pose, gold):
-    W, H = 52, 40; m = Image.new('L', (W, H)); d = ImageDraw.Draw(m)
-    if pose == 'open': [d.rounded_rectangle((x, 20-h, x+8, 26), 3, fill=255) for x, h in ((5,12),(15,17),(25,18),(35,14))]; d.rounded_rectangle((4,16,44,36), 5, fill=255); d.polygon([(42,24),(50,18),(51,24),(44,34)], fill=255)
-    else: d.rounded_rectangle((3,8,47,37), 6, fill=255); d.rectangle((14,1,36,10), fill=255)
-    M = np.array(m) > 0; yy, xx = np.mgrid[0:H, 0:W]; im = tex(M, np.clip(.75-yy/62.-np.abs(xx-22)/80., .12, .95), 9, (9, 5)); I = Image.fromarray(im); d = ImageDraw.Draw(I); f = lambda c: (*c, 255)
-    if pose == 'open': [d.line((x,6 if i else 9,x,20), fill=f(C6[0])) for i, x in enumerate((14,24,34))]; d.rectangle((4,30,44,34), fill=f(AU[1])); d.line((4,30,44,30), fill=f(AU[3])); [d.rectangle((x,31,x+2,33), fill=f(LAP[2])) for x in range(8,42,7)]
-    else:
-        for x in (14,25,36): d.line((x,20,x,37), fill=f(C6[0]), width=2)
-        d.line((5,20,45,20), fill=f(C6[1])); [d.rounded_rectangle((x,22,x+7,30), 2, outline=f(C6[1])) for x in (5,16,27,38)]
-        d.rectangle((14,2,36,6), fill=f(AU[1])); d.line((14,2,36,2), fill=f(AU[3])); [d.rectangle((x,3,x+2,5), fill=f(LAP[2])) for x in range(17,35,6)]
-    a = np.array(I)
-    if gold:
-        l = a[..., :3].mean(2); q = np.clip((l/255*4.4).astype(int), 0, 3); g = np.array([hx('#8a4a10'), hx('#e09020'), hx('#ffd84a'), hx('#fffbd8')])[q]; a[..., :3] = np.where(a[..., 3:] > 0, g, 0)
-    return outline(a, hx('#160a14') if not gold else hx('#fff6c0'))
-sheet('sem_mao', [hand('open', 0), hand('fist', 0), hand('open', 1), hand('fist', 1)])
 def brick(k):
     im = cv(16, 12); st(im, ["LLLLLLLLLLLL","LBBBBBBBBBBd","LBBbBBBBbBBd","BBBBBbBBBBbd","BbBBBBBBBBBd","dddddddddddd"] , 2, 3, {'L':'#ffd090','B':'#d9703e','b':'#a8482e','d':'#6a2430'}); return outline(np.rot90(im, 2).copy() if k else im)
 sheet('sem_tijolo', [brick(0)])
-def heart(f):
-    im = cv(32, 32); yy, xx = np.mgrid[0:32, 0:32]; r = np.hypot(xx-15.5, yy-15.5); p = [0,1,2,1][f]
-    for lim, c in ((10+p, '#e08a2a'), (8+p, '#ffc850'), (6+p, '#ffe9a0'), (3.5+p*.5, '#ffffff')): im[r < lim] = (*hx(c), 255)
-    return outline(im, hx('#7a3a1a'))
-sheet('coracao', [heart(f) for f in range(4)])
 # ---------------------------------------------------------------- LOGOTIPO: letras de tijolo
 def logo():
     G = {'B':["####.","##.##","##.##","####.","##.##","##.##","####."],'A':[".###.","##.##","##.##","#####","##.##","##.##","##.##"],'E':["#####","##...","##...","####.","##...","##...","#####"],'L':["##...","##...","##...","##...","##...","##...","#####"]}
@@ -333,81 +313,6 @@ for g in GLY:
     im = cv(12, 12); st(im, g, 1, 1, {'#': '#ffffff'}); gl.append(im)
 sheet('glifos', gl)
 
-
-# --- SEM, em pessoa: um ancião imenso, inchado de fé, com auréola de preces
-SK = [hx(c) for c in ('#3f1f24','#7a4434','#ad7350','#d9a173','#f3cb98','#fff0cc')]; RB = [hx(c) for c in ('#3a2f52','#6f6388','#a89cb6','#d8cdd2','#f4ebdc','#ffffff')]
-BD = [hx(c) for c in ('#5a5478','#8f88ac','#c2bccf','#e6e2ea','#fbf8f4','#ffffff')]; GD = [hx(c) for c in ('#5a2f14','#9a6420','#dc9e30','#ffd050','#fff0a0','#ffffff')]
-BAY = np.array([[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]])/16.-.47
-def poly(pts, W=112, H=112):
-    m = Image.new('L', (W, H)); ImageDraw.Draw(m).polygon([(float(a), float(b)) for a, b in pts], fill=255); return np.array(m) > 0
-def paintm(im, m, ramp, light, edge=None):
-    H, W = m.shape; b = np.tile(BAY, (H//4+1, W//4+1))[:H, :W]; q = np.clip(np.floor(light*6+b*.75), 0, 5).astype(int)
-    im[m] = np.concatenate([np.array(ramp)[q], np.full((H, W, 1), 255)], 2)[m].astype(np.uint8)
-    if edge is not None:
-        i = m.copy(); i[1:-1,1:-1] &= m[:-2,1:-1] & m[2:,1:-1] & m[1:-1,:-2] & m[1:-1,2:]; im[m & ~i] = (*edge, 255)
-def sem(expr):
-    W = H = 112; im = cv(W, H); yy, xx = np.mgrid[0:H, 0:W].astype(float); f = lambda c: (*c, 255)
-    I = Image.fromarray(im); d = ImageDraw.Draw(I)                                        # auréola: anel e raios de preces
-    calmo = expr in ('calm', 'free'); rc = '#ffd860' if calmo else '#ff8a3a'
-    if expr != 'free':
-        for k in range(24):
-            a = k*math.tau/24; r0, r1 = 41, 48 if k % 2 else 52; d.line((56+math.cos(a)*r0, 44+math.sin(a)*r0, 56+math.cos(a)*r1, 44+math.sin(a)*r1), fill=f(hx(rc)), width=2)
-        d.ellipse((17,5,95,83), outline=f(hx('#8a4a1a')), width=4); d.ellipse((18,6,94,82), outline=f(hx(rc)), width=2)
-    im = np.array(I)
-    lx = 1-np.abs(xx-46)/62
-    fold = .10*np.sin(xx*.55+np.sin(yy*.11)*2)
-    paintm(im, poly([(56,60),(84,68),(101,84),(108,112),(4,112),(11,84),(28,68)]), RB, lx*.75+fold+.12-(yy-70)/210, hx('#2a2040'))       # ombros e manto
-    paintm(im, poly([(26,72),(34,68),(50,112),(38,112)]), GD, .55+fold*1.5, None); paintm(im, poly([(86,72),(78,68),(62,112),(74,112)]), GD, .42+fold*1.5, None)
-    paintm(im, poly([(56,4),(78,12),(87,34),(86,64),(80,76),(32,76),(26,64),(25,34),(34,12)]), RB, lx*.85+.05+fold*.5, hx('#2a2040'))         # capuz
-    paintm(im, poly([(56,14),(73,20),(78,38),(76,60),(66,74),(46,74),(36,60),(34,38),(39,20)]), RB, np.full((H, W), .12), None)               # sombra dentro
-    fl = .98-np.hypot((xx-50)/30, (yy-34)/40)*.62; paintm(im, poly([(56,18),(70,23),(75,38),(72,58),(62,70),(50,70),(40,58),(37,38),(42,23)]), SK, fl, hx('#4a2428'))
-    paintm(im, poly([(38,26),(74,26),(75,32),(37,32)]), GD, .72-(yy-26)/14+.12*np.sin(xx*.8), hx('#4a2410'))                                 # diadema
-    paintm(im, poly([(56,12),(62,22),(60,33),(56,36),(52,33),(50,22)]), GD, .95-np.abs(xx-55)/12, hx('#4a2410'))
-    low = {'calm':0,'rage':3,'hurt':-2,'free':0}[expr]
-    bdy = 6 if expr in ('rage','hurt') else 0
-    st_ = .12*np.sin((xx-56)*.9+np.sin(yy*.16)*2.4)
-    I = Image.fromarray(im); d = ImageDraw.Draw(I)
-    for s in (1, -1):
-        P = lambda x, y: (56+s*x, y)
-        d.polygon([P(4,42),P(16,40),P(16,49),P(5,49)], fill=f(SK[1]))                      # órbita
-        if expr == 'free': d.arc((56+s*10-5,40,56+s*10+5,48), 10, 170, fill=f(SK[0]), width=2); d.line([P(12,49),P(12,56)], fill=f(GD[4]))
-        elif expr == 'hurt': d.line([P(5,42),P(14,47)], fill=f(GD[4]), width=2); d.line([P(5,47),P(14,43)], fill=f(GD[4]), width=2)
-        elif expr == 'rage': d.ellipse((56+s*10-5,41,56+s*10+5,49), fill=f(hx('#ff7a2a'))); d.ellipse((56+s*10-3,42,56+s*10+3,48), fill=f(GD[5]))
-        else: d.rectangle((56+s*10-4,44,56+s*10+4,47), fill=f(GD[4])); d.rectangle((56+s*10-1,44,56+s*10+1,47), fill=f(hx('#b87a24'))); d.line((56+s*10-5,43,56+s*10+5,43), fill=f(SK[0]))
-        d.polygon([P(3,39+low),P(17,35-low),P(19,38-low),P(16,40-low//2),P(3,43+low)], fill=f(BD[4])); d.line([P(3,43+low),P(16,40-low//2)], fill=f(BD[1]))
-        d.line([P(7,52),P(14,54)], fill=f(SK[1])); d.line([P(15,58),P(12,64)], fill=f(SK[1]))
-    d.polygon([(54,42),(58,42),(61,55),(56,58),(51,55)], fill=f(SK[3])); d.line((54,43,52,54), fill=f(SK[5])); d.line((59,45,61,55), fill=f(SK[1])); d.line((52,57,60,57), fill=f(SK[1]))
-    im = np.array(I)
-    # barba até o peito, em mechas
-    paintm(im, poly([(36,54),(44,60),(56,58),(68,60),(76,54),(80,74),(74,92),(66,102),(60,108),(56,111),(52,108),(46,102),(38,92),(32,74)]), BD, .78+st_-np.abs(xx-51)/75-(yy-58)/190, hx('#4a4468'))
-    paintm(im, poly([(42,58),(56,56),(70,58),(74,66),(60,63),(56,61),(52,63),(38,66)]), BD, .98+st_*.6-np.abs(xx-54)/70, None)
-    I = Image.fromarray(im); d = ImageDraw.Draw(I)
-    d.ellipse((49,63,63,67+bdy), fill=f(SK[0])); 
-    if bdy: d.rectangle((52,63,60,64), fill=f(BD[5]))
-    for x, y in ((45,86),(66,86),(56,98)): d.rectangle((x-3,y,x+4,y+4), fill=f(GD[1])); d.rectangle((x-3,y,x+3,y+2), fill=f(GD[3])); d.line((x-3,y,x+2,y), fill=f(GD[5]))
-    if expr in ('hurt','free'):
-        for pts in ([(40,24),(43,34),(40,42),(44,52)],[(72,30),(69,40),(73,50)],[(20,84),(27,92),(24,104)],[(92,80),(86,92),(90,106)]): d.line(pts, fill=f(GD[4])); 
-    a = np.array(I)
-    o = outline(a, hx('#1a0d20'))
-    for y in range(100, 112):                                                             # a barra do manto se desfaz em luz
-        for x in range(W):
-            if o[y, x, 3] and BAY[y % 4, x % 4]+.47 < (y-99)/13.: o[y, x] = 0
-    return o
-sheet('sem_corpo', [sem(e) for e in ('calm','rage','hurt','free')])
-def shand(pose, gold):
-    W, H = 52, 40; im = cv(W, H); yy, xx = np.mgrid[0:H, 0:W].astype(float); lt = .92-yy/58-np.abs(xx-20)/70; sk = SK if not gold else GD; e = hx('#4a2428') if not gold else hx('#8a4a10')
-    P = lambda *p: poly(p, W, H)
-    if pose == 'open':
-        for i, (x, h) in enumerate(((4,11),(13,4),(22,2),(31,6))): paintm(im, P((x+1,h+2),(x+4,h),(x+7,h+2),(x+8,25),(x,25)), sk, lt+.1-(xx-x)/40, e)
-        paintm(im, P((39,20),(46,13),(50,14),(49,19),(42,31)), sk, lt+.05, e); paintm(im, P((3,20),(40,20),(43,27),(37,34),(8,34),(3,28)), sk, lt+.05, None)
-        paintm(im, P((5,33),(40,33),(43,39),(2,39)), RB if not gold else GD, .75+.15*np.sin(xx*.7), hx('#2a2040')); paintm(im, P((7,31),(38,31),(39,34),(6,34)), GD, .8-np.abs(xx-18)/50, hx('#4a2410'))
-        I = Image.fromarray(im); d = ImageDraw.Draw(I); d.arc((10,20,34,34), 200, 330, fill=(*sk[1], 255)); d.line((14,29,30,26), fill=(*sk[1], 255)); im = np.array(I)
-    else:
-        paintm(im, P((10,1),(38,1),(40,8),(8,8)), RB if not gold else GD, .75+.15*np.sin(xx*.7), hx('#2a2040')); paintm(im, P((11,7),(37,7),(38,11),(10,11)), GD, .8-np.abs(xx-18)/50, hx('#4a2410'))
-        paintm(im, P((8,11),(40,11),(46,18),(46,28),(4,28),(3,18)), sk, lt+.08, e)
-        for x in (4,15,26,37): paintm(im, P((x,22),(x+3,20),(x+8,20),(x+10,23),(x+10,34),(x+7,37),(x+2,37),(x,34)), sk, lt+.22-(xx-x)/30, e)
-    return outline(im, hx('#1a0d20') if not gold else hx('#fff6c0'))
-sheet('sem_mao', [shand('open',0), shand('fist',0), shand('open',1), shand('fist',1)])
 def orb(f):
     im = cv(14, 14); yy, xx = np.mgrid[0:14, 0:14]; r = np.hypot(xx-6.5, yy-6.5)+(.5 if f else 0)
     for lim, c in ((5.4,'#b8482a'),(4.4,'#ffb040'),(3.1,'#ffe9a0'),(1.8,'#ffffff')): im[r < lim] = (*hx(c), 255)

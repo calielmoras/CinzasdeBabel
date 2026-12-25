@@ -34,6 +34,7 @@ func draw() -> void:
 		var c: Color = COR[q.g]; var y: int = q.y + (1 if q.on else 0)
 		m._rect(g, q.x, q.y + 1, q.w, 1, Color("#1a0f1e")); m._rect(g, q.x + 1, y - 1, q.w - 2, 1, Color("#1a0f1e")); m._rect(g, q.x + 1, y, q.w - 2, 2 - (1 if q.on else 0), c if q.on else c.darkened(0.3)); m._rect(g, q.x + 2, y, q.w - 4, 1, c.lightened(0.45 if q.on else 0.1))
 		sim(q.g, q.x + q.w / 2.0, q.y + 7, q.on)
+		if r.slow > 0 and not r.solved: _slow(r, q, c)
 	for q in r.movers: if q.g >= 0: sim(q.g, q.px + q.w * 4, q.py + 5, r.grp[q.g] or r.solved)
 	for q in r.winds: if q.has("g"): _mouth(r, q)
 	for q in r.beams: _beam(q, t)
@@ -43,6 +44,13 @@ func draw() -> void:
 	for q in r.torches: m.spr("facho", 1 + int(t / 7 + q.x) % 3 if q.on else 0, 16, q.x * T - 4, q.y * T + 8 - 23)
 	for q in r.blocks: m.spr("tijolo", 0, 16, q.x, q.y)
 	for q in r.gain: if not q.got: m.spr("chama", int(t / 6) % 4, 24, q.x - 6, q.y - 8 + sin(t / 20.0) * 1.5)
+
+# pedra lenta: um pavio de luz de cada lado mostra quanto falta para ela subir
+func _slow(r, q: Dictionary, c: Color) -> void:
+	var k: float = q.k / float(r.slow); var h := int(ceilf(12 * k)); var hot: bool = q.k > 0 and q.k < 40 and int(q.k / 5) % 2 == 0
+	for x in [q.x - 4, q.x + q.w + 2]:
+		m._rect(m.world, x - 1, q.y - 12, 4, 14, Color("#1a0f1e")); m._rect(m.world, x, q.y - 11, 2, 12, Color("#3a2a3a"))
+		if h > 0: m._rect(m.world, x, q.y + 1 - h, 2, h, Color.WHITE if hot else c.lightened(0.2))
 
 func _gate(r, q: Dictionary) -> void:
 	var g = m.world; var a: float = q.get("a", 1.0 if q.solid else 0.0); a = move_toward(a, 1.0 if q.solid else 0.0, 0.14); q.a = a
@@ -75,11 +83,6 @@ func _beam(q: Dictionary, t: int) -> void:
 		m._rect(g, x - 2, y, 12, h, Color("#ffcf6b", 0.16)); m._rect(g, x + 1, y, 6, h, Color("#ffcf6b", 0.35)); m._rect(g, x + 3, y, 2, h, Color("#fffbe0", a))
 		for i in int(h / 11): var k = fposmod(i * 11 - t * 1.3, h); m._rect(g, x - 1 + m.hsh(i, 3) * 9, y + k, 1, 3, Color("#fffbe0", 0.8))
 
-# quem pesa e quem repete
-func echo() -> void:
-	if m.room.echo <= 0 or m.echo_pos.size() <= m.room.echo: return
-	var q = m.echo_pos[0]; m.spr("dag", q[3], 20, q[0] + 3 - 10, q[1] + 11 - 19, q[2] < 0, Color(0.62, 0.5, 1.0, 0.62))
-
 func glows() -> void:
 	var r = m.room; var t: int = m.t
 	for q in r.beams:
@@ -89,7 +92,6 @@ func glows() -> void:
 	for q in r.wplates: if q.on: m._glow(q.x + q.w / 2.0, q.y, 18, COR[q.g], 0.35)
 	for q in r.torches: if q.on: m._glow(q.x * T + 4, q.y * T - 6, 40 + sin(t / 6.0 + q.x) * 2, Color("#5a9aff"), 0.42)
 	for q in r.gain: if not q.got: m._glow(q.x + 6, q.y + 6, 60 + sin(t / 8.0) * 5, Color("#ffc040"), 0.6)
-	if r.echo > 0 and m.echo_pos.size() > r.echo: m._glow(m.echo_pos[0][0] + 3, m.echo_pos[0][1] + 5, 16, Color("#9a7aff"), 0.35)
 	var mu = m.ROOMS[m.idx].def.get("mural")
 	if mu != null and m.mural_t > 0: m._glow(mu.x * T + MW / 2.0, mu.y * T + MH / 2.0, 90, Color("#ffc850"), 0.22 * m.mural_t / 60.0 + (0.4 * sin(m.mural_t / 60.0 * PI)))
 

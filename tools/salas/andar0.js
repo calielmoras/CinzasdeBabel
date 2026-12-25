@@ -1,7 +1,7 @@
 // a cidade: sem perigo. who: [quem, coluna, linha, lado]; três valores = na chegada, depois do andar 4, depois do andar 8 (-1: não está).
 // Só Lia e Boaz falam. Os outros não têm nome nem fala: cada um repete um gesto, e com a subida vão ficando mais perto uns dos outros.
 // Os telhados se alcançam só com o pulo (três linhas de cada vez): aqui Dag ainda não tem o impulso.
-// deco: [desenho, coluna, linha do chão, largura, altura]
+// deco: [desenho, coluna, linha do chão, largura, altura]; o varal vai de um telhado a outro: [varal, coluna, telhado, largura, estaca, telhado da outra ponta, estaca de lá]
 module.exports = ({ B, R }) => ({ n: 0, name: 'Sinar', sub: 'A Cidade que Ficou', pal: 'ruin', dash: 0, ordem: '1 2 3 4 5', rooms: [
   B('0-1', 'right', { w: 52, safe: true, who: [['lia', 28]], deco: [['casa', 2, 14, 7, 7], ['arvore', 11, 14, 5, 8], ['casa', 40, 14, 9, 8], ['cratera', 14, 18, 24, 5]] }, g => {
     g.f(0, 0, 52, 23, '.').f(0, 15, 12, 8).f(12, 16, 4, 7).f(16, 17, 4, 6).f(20, 18, 12, 5).f(32, 17, 4, 6).f(36, 16, 4, 7).f(40, 15, 12, 8).a(24, 17, 'P');
@@ -11,7 +11,7 @@ module.exports = ({ B, R }) => ({ n: 0, name: 'Sinar', sub: 'A Cidade que Ficou'
     g.f(0, 0, 92, 19, '.').f(0, 19, 92, 4).a(4, 18, 'P');
     g.f(7, 10, 7, 1, '=').f(23, 8, 8, 1, '=').f(39, 11, 7, 1, '=').f(58, 9, 9, 1, '=').f(75, 7, 8, 1, '=').f(16, 16, 3, 1, '=').f(14, 13, 2, 1, '=').f(19, 13, 2, 1, '=').f(21, 10, 2, 1, '=').f(33, 16, 3, 1, '=').f(36, 13, 3, 1, '=').f(50, 16, 3, 1, '=').f(53, 13, 2, 1, '=').f(55, 11, 2, 1, '=').f(67, 16, 3, 1, '=').f(70, 13, 3, 1, '=').f(72, 10, 2, 1, '=').a(79, 5, '*').f(26, 18, 2, 1).f(86, 18, 2, 1).f(87, 17, 1, 1);
   }),
-  B('0-3', 'right', { w: 100, way: [[53, 15], [51, 13], [48, 10], 'W'], safe: true, back: true, who: [['tirza', [25, 25, 53], 18, [1, 1, -1]], ['judite', 42, 18, 1], ['abner', [-1, 73, 56], 18, -1]], deco: [['casa', 5, 18, 10, 9], ['casa', 14, 18, 8, 7], ['poco', 26, 18, 5, 5], ['casa', 34, 18, 9, 10], ['mesa', 44, 18, 8, 2], ['banca', 60, 18, 8, 6], ['casa', 68, 18, 9, 9], ['balanca', 74, 18, 4, 4], ['casa', 80, 18, 12, 12], ['lamp', 32, 18, 1, 6], ['lamp', 56, 18, 1, 6], ['varal', 15, 8, 20, 3], ['varal', 43, 7, 26, 3]] }, g => {
+  B('0-3', 'right', { w: 100, way: [[53, 15], [51, 13], [48, 10], 'W'], safe: true, back: true, who: [['tirza', [25, 25, 53], 18, [1, 1, -1]], ['judite', 42, 18, 1], ['abner', [-1, 73, 56], 18, -1]], deco: [['casa', 5, 18, 10, 9], ['casa', 14, 18, 8, 7], ['poco', 26, 18, 5, 5], ['casa', 34, 18, 9, 10], ['mesa', 44, 18, 8, 2], ['banca', 60, 18, 8, 6], ['casa', 68, 18, 9, 9], ['balanca', 74, 18, 4, 4], ['casa', 80, 18, 12, 12], ['lamp', 32, 18, 1, 6], ['lamp', 56, 18, 1, 6], ['varal', 18, 12, 18, 4, 9, 3], ['varal', 41, 9, 29, 4, 10, 5]] }, g => {
     g.f(0, 0, 100, 19, '.').f(0, 19, 100, 4).a(4, 18, 'P');
     g.f(6, 10, 8, 1, '=').f(15, 12, 6, 1, '=').f(35, 9, 7, 1, '=').f(69, 10, 7, 1, '=').f(81, 7, 10, 1, '=').f(23, 16, 2, 1, '=').f(21, 14, 2, 1, '=').f(31, 16, 2, 1, '=').f(33, 13, 2, 1, '=').f(33, 11, 2, 1, '=').f(63, 16, 2, 1, '=').f(65, 13, 3, 1, '=').f(77, 9, 3, 1, '=').f(53, 16, 2, 1, '=').f(51, 14, 2, 1, '=').f(47, 11, 4, 1, '=').a(48, 8, '*').f(94, 18, 2, 1);
   }),

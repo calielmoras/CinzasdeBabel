@@ -110,9 +110,7 @@ class Room:
 	var bt := 0
 	var has_boaz := false
 	var boaz := {"m": 0, "x": 0.0, "y": 0.0, "t": 0}
-	var echo := 0
-	var hist: Array = []
-	var em := 0
+	var slow := 0                  # pedra lenta: quadros que a placa ainda fica apertada depois que o peso sai
 	var grp: Array = []
 
 class Player:
@@ -167,7 +165,7 @@ static func make_room(def: Dictionary) -> Room:
 	for m in def.get("movers", []):
 		r.movers.append({"x": m.x, "y": m.y, "w": int(m.w), "dx": m.get("dx", 0), "dy": m.get("dy", 0), "p": int(m.p), "o": int(m.get("o", 0)), "g": int(m.get("g", -1)), "t": 0, "px": int(m.x) * T, "py": int(m.y) * T})
 	for b in def.get("blocks", []): r.blocks.append({"x0": int(b[0]) * T, "y0": int(b[1]) * T, "x": int(b[0]) * T, "y": int(b[1]) * T, "w": BLOCK, "h": BLOCK, "vy": 0.0, "ry": 0.0})
-	for q in def.get("plates", []): r.wplates.append({"x": int(q[0]) * T, "y": int(q[1]) * T + 6, "w": int(q[2]) * T, "h": 2, "g": int(q[3]), "on": false})
+	for q in def.get("plates", []): r.wplates.append({"x": int(q[0]) * T, "y": int(q[1]) * T + 6, "w": int(q[2]) * T, "h": 2, "g": int(q[3]), "on": false, "k": 0})
 	for q in def.get("gates", []):
 		var inv := int(q.get("inv", 0)) == 1
 		r.gates.append({"x": int(q.x), "y": int(q.y), "w": int(q.w), "h": int(q.h), "g": int(q.get("g", 0)), "inv": inv, "s": int(q.get("s", 1 if inv else 0)) == 1, "solid": not inv})
@@ -175,7 +173,7 @@ static func make_room(def: Dictionary) -> Room:
 	for q in def.get("mirrors", []): r.mirrors.append({"x": int(q[0]), "y": int(q[1]), "r0": int(q[2]), "r": int(q[2]), "fix": int(q[3]) == 1})
 	for q in def.get("eyes", []): r.eyes.append({"x": int(q[0]), "y": int(q[1]), "g": int(q[2]), "on": false, "lit": false})
 	for q in def.get("torches", []): r.torches.append({"x": int(q[0]), "y": int(q[1]), "on0": int(q[2]) == 1, "on": int(q[2]) == 1, "r": int(q[3])})
-	r.beat = int(def.get("beat", 0)); r.beatg = int(def.get("beatg", -1)); r.has_boaz = int(def.get("boaz", 0)) == 1; r.echo = int(def.get("echo", 0))
+	r.beat = int(def.get("beat", 0)); r.beatg = int(def.get("beatg", -1)); r.has_boaz = int(def.get("boaz", 0)) == 1; r.slow = int(def.get("slow", 0))
 	var ng := 1
 	for q in r.wplates + r.eyes: ng = maxi(ng, q.g + 1)
 	for i in ng: r.grp.append(false)
@@ -280,7 +278,7 @@ static func solve(r: Room) -> void:
 	for q in r.gates: q.solid = q.s
 
 static func reset_room(r: Room) -> void:
-	r.prog = 0; r.tog = false; r.tp = false; r.tz = 0; r.keys = 0; r.t = 0; r.solved = false; r.bt = 0; r.hist = []; r.em = 0
+	r.prog = 0; r.tog = false; r.tp = false; r.tz = 0; r.keys = 0; r.t = 0; r.solved = false; r.bt = 0;
 	for b in r.bells: b.cd = 0
 	for k in r.keyo: k.got = false
 	for d in r.locks: d.open = false
@@ -293,7 +291,7 @@ static func reset_room(r: Room) -> void:
 	for s in r.springs: s.t = 0
 	for e in r.enemies: e.x = e.x0; e.y = e.y0; e.alive = true; e.dir = -1; e.t = 0; e.vy = 0.0
 	for b in r.blocks: b.x = b.x0; b.y = b.y0; b.vy = 0.0; b.ry = 0.0
-	for q in r.wplates: q.on = false
+	for q in r.wplates: q.on = false; q.k = 0
 	for q in r.eyes: q.on = false
 	for q in r.gates: q.solid = not q.inv
 	for q in r.mirrors: q.r = q.r0
@@ -726,11 +724,11 @@ static func step_objects(r: Room, p: Player, ev: Array, with_enemies: bool) -> v
 		if p.vy >= 0 and overlap(p.x, p.y, p.w, p.h, s.x, s.y, s.w, s.h):
 			p.vy = SPRING; p.dash_t = 0; p.dashes = p.max_dashes; p.stamina = STAMINA; p.coyote = 0; p.climbing = false; p.wj_force = 0; p.ry = 0
 			s.t = 10; ev.append("spring")
-	for c in r.crystals:
+	for c in r.crystals:                                     # o cristal empresta um impulso, mesmo a quem ainda não aprendeu
 		if c.t > 0:
 			c.t -= 1; continue
-		if p.dashes < p.max_dashes and overlap(p.x, p.y, p.w, p.h, c.x, c.y, c.w, c.h):
-			p.dashes = p.max_dashes; p.stamina = STAMINA; c.t = CRYSTAL_RESPAWN; ev.append("crystal")
+		if p.dashes < 1 and overlap(p.x, p.y, p.w, p.h, c.x, c.y, c.w, c.h):
+			p.dashes = 1; p.stamina = STAMINA; c.t = CRYSTAL_RESPAWN; ev.append("crystal")
 	for q in r.gain:
 		if not q.got and overlap(p.x, p.y, p.w, p.h, q.x, q.y, q.w, q.h): q.got = true; p.max_dashes = 1; p.dashes = 1; ev.append("gain")
 	for k in r.crumbles:
@@ -811,19 +809,11 @@ static func step_pieces(r: Room, p: Player, ev: Array) -> void:
 		z.t -= 1
 		if z.t <= 0: z.m = 2; ev.append("boaz:hold")
 	if z.m == 2 and not firm(r, z.x, z.y): z.m = 0; ev.append("boaz:back")
-	if r.echo > 0:                                             # o eco repete, com atraso, os pesos de Dag
-		var mask := 0
-		for i in r.wplates.size():
-			var q = r.wplates[i]
-			if p.vy >= 0 and overlap(p.x, p.y, p.w, p.h, q.x, q.y, q.w, q.h): mask |= 1 << i
-		if r.hist.is_empty() or r.hist[-1][1] != mask: r.hist.append([r.t, mask])
-		while r.hist.size() > 1 and r.hist[1][0] <= r.t - r.echo: r.hist.pop_front()
-		r.em = r.hist[0][1] if r.hist[0][0] <= r.t - r.echo else 0
-	for i in r.wplates.size():
-		var q = r.wplates[i]
-		var on: bool = (p.vy >= 0 and not p.dead and overlap(p.x, p.y, p.w, p.h, q.x, q.y, q.w, q.h)) or _hit_boaz(r, q.x, q.y, q.w, q.h) or (r.em >> i) & 1 == 1
+	for q in r.wplates:
+		var on: bool = (p.vy >= 0 and not p.dead and overlap(p.x, p.y, p.w, p.h, q.x, q.y, q.w, q.h)) or _hit_boaz(r, q.x, q.y, q.w, q.h)
 		if not on: for b in r.blocks: if overlap(b.x, b.y, BLOCK, BLOCK, q.x, q.y, q.w, q.h): on = true; break
 		if not on: for e in r.enemies: if e.alive and e.kind != "floater" and overlap(e.x, e.y, e.w, e.h, q.x, q.y, q.w, q.h): on = true; break
+		q.k = r.slow if on else maxi(0, q.k - 1); on = on or q.k > 0      # pedra lenta
 		if on != q.on: q.on = on; ev.append("press" if on else "release")
 	if not r.torches.is_empty():
 		for q in r.shade:
@@ -914,7 +904,7 @@ static func step_enemies(r: Room, p: Player, ev: Array) -> void:
 
 # retrato do quadro em números inteiros, para comparar com tools/phys.js
 static func sig(r: Room, p: Player) -> Array:
-	var a := [int(p.x), int(p.y), jsround(p.vx * 100), jsround(p.vy * 100), p.dashes, 1 if r.tog else 0, r.boaz.m, int(r.boaz.x), int(r.boaz.y), r.em, r.beams.size()]
+	var a := [int(p.x), int(p.y), jsround(p.vx * 100), jsround(p.vy * 100), p.dashes, 1 if r.tog else 0, r.boaz.m, int(r.boaz.x), int(r.boaz.y), r.wplates.reduce(func(s, q): return s + q.k, 0), r.beams.size()]
 	for b in r.blocks: a.append_array([int(b.x), int(b.y)])
 	for q in r.gates: a.append(1 if q.solid else 0)
 	for q in r.grp: a.append(1 if q else 0)

@@ -26,7 +26,7 @@ def title():
     Q="4 1 6 3 4 5 1sus 1"; s.arp('harp',Q,16,'0243 5342',.5,o=-1,v=.42); s.pad(['cello','viola','violin'],Q,16,center=62,v=.42); s.bass('cb',Q,16,'1:4',v=.45)
     s.mel('solov',"8:2 7:1 5:1 | 5:4 | 6:2 5:1 3:1 | 3:2 2:2 | 4:2 5:1 6:1 | 5:4 | 2:4 | r:4",16,0,.5); s.mel('piano',"r:4 | r:2 5:1 3:1 | 2:4 | r:4 | r:4 | r:4 | 5:1.5 3:.5 2:1 1:1 | 2:4",16,1,.42,1.4)
     s.perc('gong',5,0,.4,send=.6); s.perc('gong',5,32,.4,send=.6); return s
-def fall():
+def fall():                                                     # fora de ALL: a gravação está em fonte/music_fall.ogg e entra no fim da abertura (cenas.py)
     s=Song('fall',60,3,root=62,mode='aeol',rev=3.6,seed=4,loop=False,tail=4.,lufs=-17)
     for k,(m,t) in enumerate([(74,0),(77,.6),(81,1.3),(84,2.2),(86,3.2),(89,4.2)]): s.note('vlntr',m,t,8-t,.35+k*.05,swell=0)
     for k in range(32): 
@@ -178,7 +178,7 @@ def ending():
     for b,p in ((32,P),(40,"1 5 6 4 1 5 4 1")): s.arp('harp',p,b,'0245 6542',.5,o=-1,v=.44); s.pad(['cello','viola','violin'],p,b,center=64,v=.4); s.bass('cb',p,b,'1:4',v=.48)
     s.mel('violin',DAG+' | '+DAG2,32,0,.52,dbl=('flute',12,.5)); s.mel('violin',DAGF+' | '+DAGF,40,0,.54,dbl=('horn',-12,.7)); s.mel('piano',DAGF+' | '+DAGF,40,1,.42,1.5)
     s.groove({'fr':'x.......o.......','shk':'-...o...'},16,8,v=.42); s.groove({'fr':'x.......o...-...','bd':'x...............'},32,14,v=.42); return s
-ALL=[title,fall,sinar,sand,kiln,aqua,wood,city,split,market,garden,dark,summit,boss,heart,collapse,ending]
+ALL=[title,sinar,sand,kiln,aqua,wood,city,split,market,garden,dark,summit,boss,heart,collapse,ending]
 def run(f): return f().done()
 if __name__=='__main__':
     A=[f for f in ALL if not sys.argv[1:] or f.__name__ in sys.argv[1:]]
