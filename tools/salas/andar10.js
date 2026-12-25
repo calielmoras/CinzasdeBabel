@@ -1,5 +1,5 @@
 // andar 10
-module.exports = ({ B, R }) => ({ n: 10, name: 'Sem', sub: 'O Cume que Cresce', pal: 'summit', boaz: 1, flip: 1, ordem: '1 2 7 10 3 8 11 4 12 9 14 13 5 6', rooms: [
+module.exports = ({ B, R }) => ({ n: 10, name: 'Sem nome', sub: 'O Andar Mais Velho', pal: 'summit', boaz: 1, flip: 1, ordem: '1 2 7 10 3 8 11 4 12 9 14 13 5 6', rooms: [
   B('10-1', 'right', { vway: [[34, 12], [28, 7], [21, 13], [10, 10], [4, 13]], rotors: [{ x: 25, y: 10, r: 3, n: 2, p: 220 }] }, g => {
     g.f(2, 14, 6, 7).a(3, 13, 'P').a(7, 13, 'N');
     g.f(8, 18, 30, 3).f(8, 17, 30, 1, '^');

@@ -103,7 +103,7 @@ func cenas() -> void:
 # ---------- menus e botões ----------
 func menus() -> void:
 	print("MENUS"); fresh(); for i in g.ROOMS.size(): if g._floor_n(i) <= 4 and not g.ROOMS[i].def.get("sec", 0): g.seen[g.ROOMS[i].def.id] = true
-	g.top = g.room_index("4-2"); g.murals = {1: true, 2: true, 3: true}; for q in ["acordar", "boaz0", "boaz2", "lia4", "sem4"]: g.talked[q] = true
+	g.top = g.room_index("4-2"); g.murals = {1: true, 2: true, 3: true}; for q in ["acordar", "boaz0", "boaz2", "lia4", "milca4"]: g.talked[q] = true
 	g.has_dash = true; g.mem = {"4-1": {"s": true, "pg": null}, "3-2": {"s": true, "pg": null}}; await go("3-3"); await tap(KEY_ESCAPE); ok("Esc pausa", g.state == "pause"); await shot("m_pausa")
 	await tap(KEY_DOWN); await tap(KEY_ENTER); await wait(2); ok("mapa do andar", g.state == "diary" and g.diary_pg == 0); await shot("m_mapa"); await tap(KEY_RIGHT); await wait(2); await shot("m_mural"); await tap(KEY_RIGHT); await wait(2); await shot("m_gente"); await tap(KEY_ESCAPE); ok("mapa fecha na pausa", g.state == "pause")
 	g.do_menu("floors"); await wait(2); ok("lista de andares", g.state == "list" and g.lst.rows.size() >= 6); await shot("m_andares"); await tap(KEY_DOWN); await tap(KEY_DOWN); await tap(KEY_ENTER); await until(func(): return here() == "2-1" and g.state == "play" and g.fade_dir == 0, 120); ok("viajou para o andar 2", here() == "2-1")

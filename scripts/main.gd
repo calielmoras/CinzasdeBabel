@@ -44,7 +44,7 @@ var boaz_along := false       # na troca de sala em curso, Boaz vem andando atr�
 var entry = 0               # porta por onde Dag entrou: é para lá que volta quem cai
 var mem = {}                # sala -> {"s": resolvida, "pg": peças como ficaram}
 var seen = {}               # salas visitadas
-var murals = {}             # pedaços da profecia já iluminados
+var murals = {}             # pedaços do mural já iluminados
 var has_dash = false        # a chama do andar 3
 var slide = {}              # travessia em curso entre duas salas
 var pecas := Pecas.new(self)
@@ -411,7 +411,7 @@ func ctrl_act(a: String) -> void:
 var diary_box: Control
 var diary_h: Label
 var diary_pg = 0
-# mapa do andar, mural da profecia e quem Dag já conheceu
+# mapa do andar, mural e quem Dag já conheceu
 func diary_draw() -> void:
 	for c in diary_box.get_children(): c.queue_free()
 	diary_pg = posmod(diary_pg, 3); diary_h.text = ["%s" % ROOMS[idx].floor.name, "O mural", "Quem eu conheci"][diary_pg]
@@ -611,7 +611,7 @@ func _setup_nodes() -> void:
 	glow_tex = GradientTexture2D.new(); glow_tex.width = 64; glow_tex.height = 64; glow_tex.fill = GradientTexture2D.FILL_RADIAL
 	glow_tex.fill_from = Vector2(0.5, 0.5); glow_tex.fill_to = Vector2(1.0, 0.5)
 	var gr = Gradient.new(); gr.set_color(0, Color(1, 1, 1, 1)); gr.set_color(1, Color(1, 1, 1, 0)); gr.add_point(0.45, Color(1, 1, 1, 0.38)); glow_tex.gradient = gr
-	for n in ["dag", "dag_chao", "dag_queda", "dag_olhos", "dag_mini", "boaz", "noa", "icabode", "sem", "nata", "passaro", "fogueira", "tirza", "ofer", "judite", "abner", "jubal", "lia", "zimri", "hadassa",
+	for n in ["dag", "dag_chao", "dag_queda", "dag_olhos", "dag_mini", "boaz", "noa", "icabode", "sem", "milca", "milca_barro", "nata", "passaro", "fogueira", "tirza", "ofer", "judite", "abner", "jubal", "lia", "zimri", "hadassa",
 		"tijolo", "espelho", "olho", "farol", "facho", "ferro", "sombra", "chama", "vulto", "peregrino", "boaz_segura", "simbolos", "mural", "sino", "chave", "porta", "cadeado", "placa", "trocas", "grade", "brasa", "tocha", "glifos", "prece", "calado", "sussurro", "cristal", "cristal_off", "mola", "palavra", "lampada", "selo", "portao", "andaime", "balsa", "sem_luta", "sem_tijolo"]:
 		tex[n] = load("res://art/spr/" + n + ".png")
 	for who in S.MOODS: for q in S.MOODS[who]: var f = "face_%s_%s" % [S.FACE[who], q]; tex[f] = load("res://art/spr/" + f + ".png")
@@ -1179,8 +1179,7 @@ func _here(id: String) -> bool:
 		"boaz2": return not talked.has("boaz2")
 		"boaz5": return talked.has("fica") and not talked.has("boaz7")
 		"boaz7": return not talked.has("boaz7")
-		"sem4": return _floor_n(top) <= 4
-		"sem8": return _floor_n(top) <= 8
+		"milca4": return _floor_n(top) < 8
 		"boaz10": return not talked.has("boaz10")
 		"vulto": return not talked.has("vulto" + ROOMS[idx].def.id)
 	return true
@@ -1562,7 +1561,7 @@ func _update_prompt() -> void:
 
 var fica_t = 0
 func _sitting() -> bool: return state == "dialog" and dlg != null and (dlg.id.begins_with("fogo") or dlg.id == "boaz9")
-# pequenas cenas sem texto: o vulto que acende lâmpadas, Boaz que fica com o irmão, o mural que se ilumina
+# pequenas cenas sem texto: o vulto que foge da luz, Boaz que fica com o irmão, o mural que se ilumina
 func _scenes() -> void:
 	if cena_em > 0:
 		if cena_em > 1: cena_em -= 1
@@ -1574,7 +1573,7 @@ func _scenes() -> void:
 			if n.id == "boaz10": n.x += 0.9 * n.f
 		elif n.id == "vulto" and absf(p.x + 3 - n.x) < 92 and absf(p.y + 11 - n.feet) < 60:
 			n.go = 1; talked["vulto" + def.id] = true
-			for l in room.lamps: if absf(l.x - n.x) < 60 and not l.lit: l.lit = true; play_sfx("lamp"); burst(l.x, l.y, P.acc, 12)
+			play_sfx("crumble", 0.6)
 		elif n.id == "nata" and not talked.has("fica") and absf(p.x + 3 - n.x) < 60 and absf(p.y + 11 - n.feet) < 24 and boaz.on:
 			talked["fica"] = true; people.append({"id": "boaz5", "x": n.x - 16.0, "feet": n.feet, "a": 1.0, "go": 0, "f": 1}); room.has_boaz = false; room.boaz.m = 0; boaz.on = false; play_sfx("hold"); fica_t = 40; break
 	people = people.filter(func(n): return n.go < 50)
@@ -1887,7 +1886,7 @@ func _draw_puzzle() -> void:
 	if room.tz > 0:                                        # tempo que falta para a grade fechar
 		var k = room.tz / float(room.tzmax); _rect(world, p.x - 6, p.y - 9, 18, 3, Color("#1a0f1e")); _rect(world, p.x - 5, p.y - 8, 16 * k, 1, Color("#ffd860") if k > 0.3 else Color("#ff6a4a"))
 
-const SPR := {"boaz0": "boaz", "boaz2": "boaz", "boaz5": "boaz", "boaz7": "boaz", "sem4": "sem", "sem8": "sem", "boaz9": "fogueira", "boaz10": "boaz"}
+const SPR := {"boaz0": "boaz", "boaz2": "boaz", "boaz5": "boaz", "boaz7": "boaz", "milca4": "milca", "milca8": "milca_barro", "boaz9": "fogueira", "boaz10": "boaz"}
 func _draw_people() -> void:
 	for q in lights: if q.on: _rect(world, q.x - 3, q.y - 3, 6, 6, Color("#ffcf6b")); _rect(world, q.x - 1, q.y - 2, 3, 4, Color("#fff6d0"))
 	for n in people:
@@ -1987,8 +1986,7 @@ func _room_glows() -> void:
 	for q in lights: if q.on: _glow(q.x, q.y, 38 + sin(t / 9.0 + q.x) * 2, Color("#ffb050"), 0.4)
 	for n in room.npcs: _glow(n.x + 4, n.y, 46 + sin(t / 5.0) * 3, Color("#ff9a3a"), 0.3)
 	for n in people:
-		if n.id.begins_with("sem") or n.id == "vulto": _glow(n.x + (-10 if p != null and p.x < n.x else 10), n.feet - 16, 28, Color("#ffc860"), 0.4 * n.a)
-		elif SPR.get(n.id, "") == "fogueira": _glow(n.x, n.feet - 8, 46 + sin(t / 5.0) * 3, Color("#ff9a3a"), 0.3)
+		if SPR.get(n.id, "") == "fogueira": _glow(n.x, n.feet - 8, 46 + sin(t / 5.0) * 3, Color("#ff9a3a"), 0.3)
 	for e in room.enemies: if e.alive: _glow(e.x + 3, e.y + 1, 13, Color("#d060ff") if e.kind == "floater" else Color("#ffd070"), 0.25)
 	pecas.glows(); cidade.glows()
 

@@ -131,6 +131,9 @@ def candle(im, f, z):
 still('hadassa', ["...wwwww.....","..wWWWWWw....",".wWWWWWWWw...",".wWWsSSSsw.S.",".wWsSeSSew.S.",".wWssSSSsw.s.",".wWwdSmS.wws.",".wWWwwwwwBBw.",".wWbBBBBBBb..",".wWbBBBBBb...","wWWbBBBBBb...","wWWbYYYYYb...","wWwbBBBYBb...",".wwbBBBYBb...","..bbBBBBBb...","..bBBbBBBb...","..bBBbBBBb...",".bBBBbBBBBb..",".bBBBbBBBBb..","...ss..ss...."], {**SK,'w':'#b8b0c8','W':'#efeaf4','b':'#3a4a7a','B':'#5a70a8','Y':'#ffd860','m':'#a03a3a'}, -1, candle)
 CLAY = {'a':'#8a6458','A':'#b98a70','L':'#e0b890','d':'#5c3e44','o':'#ffe9a0','c':'#3a2430','x':'#5a1f24'}
 still('nata', ["....aaaa....","...aALAAa...","..aALAAAAd..","..aAoAAoAd..","..aAoAAoAd..","..aAAAAAdd..","...aAAxxd...","...aAAxAd...","..aaAAAdda..",".aAAALAAdAa.",".aAALAcAdAa.","aAaAALAAddAa","aA.aAAcAd.aA","aA.aALAAd.aA","aA.aAAAAd.aA",".A.aAAAAd.A.","...aAAAAd...","...aAdaAd...","...aA.aAd...","...aA.aAd...","..aAA.aAAd.."], CLAY)
+MI = {**SK,'h':'#3a2a3a','H':'#5e4658','w':'#5a4a52','W':'#8a7478','a':'#8a6458','A':'#b98a70','D':'#5c3e44','o':'#ffe9a0','c':'#3a2430'}
+still('milca', ["...hhhhh....","..hHHhhhh...","..hHhhhhaA..",".hhhsSSAAa..",".hhSeSSoAa..",".hhsSSSAAa..",".hhhdSdAA...","..hhwwwaA...",".hwWWWWaAa..",".wwWWWWAAAa.",".wWWWWWaAcA.",".sSWWWWaAAA.",".sSwWWWaA.A.","..wWWwWWaAA.","..wWWwWWaA..",".wwWwWWWWa..",".wWWwWWWWw..",".wWWwWWWWww.","...ss..aA..."], MI)
+still('milca_barro', ["...hhhhh....","..hHHhaAA...","..hAAaAAAD..",".haAAAAAAD..",".haoAAAoAD..",".haAAAAADD..","..haAccAD...","...aAAAAD...","..aaAAADaA..",".aAAALADAAa.",".aAALAcDAAa.","aAaAALADDaAa","aA.aAAAcD.aA","aA.aALAAD.aA","aA.aAAAAD.aA",".A.aAAAAD.A.","..aAAAAAAD..",".aAAAaAAAAD.",".aAAAaAAAADD","aaAAAAAAAADD"], {**MI,'L':'#e0b890'})
 OIL = {'z':'#33283c','w':'#cfc4d8','W':'#fbf6ee','s':'#a8704e','S':'#d8a478','d':'#7e4c3a','e':'#1a0f1e','g':'#c98a2a','G':'#ffd860','r':'#a08a70','R':'#e0d0b0','k':'#7a6a6a','j':'#8a4a2a','J':'#c9793f'}
 def oil(im, f, z):
     if z: st(im, ["..f..",".fFf.",".gGg.","gGFGg",".gGg.","..g.."] if f else [".f...",".fFf.",".gGg.","gGFGg",".gGg.","..g.."], 25, 14, {'g':'#c98a2a','G':'#ffd860','f':'#ff9a3a','F':'#fff6d0'})
@@ -199,6 +202,15 @@ def f_icabode():
     d.arc((12,7,22,14), 200, 280, fill=(255,240,220,255)); eyes(d, C, '#4a4a7a', '#8d8898', 18, 0, 1); d.line((16,14,24,14), fill=C('#c4997c')); d.point((21,25), fill=C('#947058')); d.point((22,25), fill=C('#947058')); d.line((13,24,16,25), fill=C('#c4997c')); d.line((25,25,28,24), fill=C('#c4997c'))
     for x in range(5, 36, 4): d.rectangle((x, 37-(abs(x-20)//7), x+2, 38-(abs(x-20)//7)), fill=C('#c98a2a'))
     return I
+def f_milca(tudo=False):                                         # metade gente, metade barro: a rachadura passa pelo meio do rosto
+    I, d, C = bgp('#3a2a34'); d.polygon([(5,40),(6,14),(12,4),(27,4),(34,14),(34,40)], fill=C('#3a2a3a')); base(d, C, ('#c28a68','#e6b590','#94614a'), '#5a4a52', '#8a7478', 11, 6)
+    clay = Image.new('L', (40, 40)); m = ImageDraw.Draw(clay); m.polygon([(0,0) if tudo else (21,0),(23,9),(20,14),(24,19),(21,24),(24,29),(21,34),(23,40),(39,40),(39,0)], fill=255); tudo and m.rectangle((0,0,39,39), fill=255); a = np.array(I); k = (np.array(clay) > 0) & (a[..., 0].astype(int) > 120); L = a[..., :3].mean(2)
+    a[k] = np.where((L > 185)[..., None], np.array((*hx('#b98a70'), 255)), np.array((*hx('#8a6458'), 255)))[k]; I = Image.fromarray(a.astype(np.uint8)); d = ImageDraw.Draw(I)
+    d.line([(23,8),(20,14),(24,19),(21,24),(24,29),(21,33)], fill=C('#3a2430')); d.line([(27,9),(30,14),(28,18)], fill=C('#5c3e44')); d.line([(28,26),(31,29)], fill=C('#5c3e44'))
+    d.polygon([(7,24),(7,12),(13,4),(24,4),(20,8),(14,11),(10,17)], fill=C('#3a2a3a')); d.line([(10,11),(14,7),(20,6)], fill=C('#5e4658'), width=2)
+    eyes(d, C, '#4a3a5a', '#3a2a3a', 20, 0, 1, sad=1); d.rectangle((22,15,30,25), fill=C('#b98a70')); d.rectangle((24,20,28,23), fill=C('#3a2430')); d.rectangle((25,21,27,22), fill=C('#ffe9a0')); d.line((13,26,15,26), fill=C('#94614a'))
+    if tudo: d.rectangle((11,14,20,27), fill=C('#b98a70')); d.rectangle((14,20,18,23), fill=C('#3a2430')); d.rectangle((15,21,17,22), fill=C('#ffe9a0'))
+    d.line((17,30,21,30), fill=C('#3a2430' if tudo else '#7a3434')); d.line((22,30,25,31), fill=C('#3a2430')); return I
 def f_sem():
     I, d, C = bgp('#5a3a1a')
     for r, a in ((19,30),(15,40),(11,50)): d.ellipse((33-r,8-r,33+r,8+r), outline=(255,208,96,255) if r == 11 else (120,80,40,255))
@@ -208,4 +220,5 @@ def f_sem():
 def f_lia():
     I, d, C = bgp('#2f5a7a'); [d.ellipse(b, fill=C('#a8442e')) for b in ((1,2,13,14),(27,2,39,14))]; [d.ellipse(b, fill=C('#e07a4a')) for b in ((3,3,9,9),(29,3,35,9))]; base(d, C, ('#e0a884','#ffd6b4','#b87a5c'), '#3f6f8a', '#6aa6c0', 12, 8, 34); d.polygon([(7,22),(7,12),(14,5),(26,5),(33,12),(33,22),(30,15),(25,12),(22,16),(18,12),(14,16),(10,17)], fill=C('#a8442e')); d.line([(12,9),(18,7),(25,8)], fill=C('#e07a4a'), width=2)
     eyes(d, C, '#3a6a4a', '#a8442e', 20, 0); [d.rectangle((x+1,20,x+3,25), fill=C('#3a6a4a')) for x in (15,23)]; [d.point((x,21), fill=(255,255,255,255)) for x in (17,25)]; nose(d, C, '#b87a5c', '#a03a3a', 4, 27, 30, 1); [d.point(p, fill=C('#c98060')) for p in ((12,26),(14,27),(27,27),(29,26))]; return I
-for n in ('boaz','noa','icabode','sem','lia'): globals()['f_'+n]().save(f'{OUT}/face_{n}.png')
+for n in ('boaz','noa','icabode','sem','milca','lia'): globals()['f_'+n]().save(f'{OUT}/face_{n}.png')
+f_milca(True).save(f'{OUT}/face_milca_barro.png')

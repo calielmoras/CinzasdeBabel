@@ -5,7 +5,7 @@ extends Cine
 
 const PROLOGO = 2640         # 44 s antes de Dag aparecer
 const QUEDA = 840            # a queda, que antes levava 8 s, leva 14
-# começo de cada plano do prólogo: a porta no escuro · a água · o primeiro tijolo · a torre cresce · as lâmpadas · o topo
+# começo de cada plano do prólogo: a porta no escuro · a tempestade · o primeiro tijolo · a torre cresce · as lâmpadas · o topo
 const PLANO = [0, 360, 840, 1260, 1860, 2310, PROLOGO]
 # quadro da cena -> quadro da queda (cine.gd): devagar no céu, quase parando quando a mão vai fechar na lanterna; os 8 s da orquestra terminam no impacto
 const TEMPO = [[0, 0], [210, 100], [430, 220], [515, 262], [610, 340], [700, 372], [750, 422], [840, 480]]
@@ -140,7 +140,7 @@ func _prologo() -> void:
 	var a = t - PLANO[i]; var n = PLANO[i + 1] - PLANO[i]
 	match i:
 		0: _porta(a); _veu(maxf(1.0 - a / 60.0, (a - n + 30) / 30.0))
-		1: _agua(a); _abre(a, n, 36)
+		1: _tempestade(a); _abre(a, n, 36)
 		2: _lama(a); _abre(a, n, 30)
 		3: _cresce(a); _abre(a, n, 26)
 		4: _lampadas(a, n); _veu(1.0 - a / 26.0)
@@ -153,27 +153,21 @@ func _porta(a: float) -> void:
 	_r(90, 16, 140, 4, Color("#0c0f1c")); _r(88, 16, 4, 114, Color("#0c0f1c")); _r(228, 16, 4, 114, Color("#0c0f1c"))
 	for j in 9: _r(92 - j * 5, 131 + j * 3, 136 + j * 10, 3, Color("#4a6a9a", (0.2 - j * 0.021) * k))
 	_r(92, 129, 136, 2, Color("#9ac0ea", 0.95 * k)); _luz(160, 130, 70, 0.10 * k, Color("#6a9ae0"))
-	for q in [[134, 13], [160, 12]]:                       # alguém está em pé do outro lado. Depois, não está
-		var x: float = q[0] + sin(a / 31.0) * 1.5
+	var vela = 1.0 - smoothstep(268, 288, a); _luz(188, 131, 34 + sin(a / 5.0) * 2, 0.5 * vela); _r(178, 129, 22, 2, Color("#ffd070", 0.8 * vela))
+	for q in [[118, 13, some], [138, 12, some], [176, 7, 1.0 - vela], [189, 7, 1.0 - vela]]:      # dois do lado de fora: um grande, e um pequeno com uma luz, que some primeiro
+		var x: float = q[0] + sin(a / 31.0 + q[1]) * 1.5; some = q[2]
 		_r(x, 129, q[1], 2, Color(Color("#040309"), 1.0 - some)); for j in 9: _r(x + (x - 154) * 0.06 * j - 1, 131 + j * 3, q[1] + 2 + j * 0.6, 3, Color(Color("#040309"), 0.7 * (1.0 - some)))
 	for j in 26: var u = fmod(a * (0.004 + g.hsh(j, 2) * 0.006) + g.hsh(j, 5), 1.0); _r(96 + g.hsh(j, 7) * 128, 131 + u * 22, 2 + u * 3, 1, Color("#a8c8f0", 0.4 * k * (1.0 - u)))      # a água entra
-# 2: a água, sem margem. Num relâmpago, alguma coisa boia lá longe
-func _agua(a: float) -> void:
-	var raio = maxf(maxf(0.0, 1.0 - absf(a - 156) / 5.0), maxf(0.0, 1.0 - absf(a - 170) / 13.0)) * _claro(); var calma = smoothstep(210, 340, a); var hz = 78
-	for j in 13: _r(-6, j * 6, W_ + 12, 6, Color("#05060f").lerp(Color("#1c2744"), j / 12.0).lerp(Color("#6a7694"), calma * j / 12.0 * 0.55).lerp(Color("#c8d4f4"), raio * 0.7))
-	for j in 7: var x: float = fposmod(g.hsh(j, 1) * 420 + a * (0.2 + g.hsh(j, 3) * 0.3), 460.0) - 90; for m in 3: _r(x + m * 9, 14 + j * 7 + m * 3, 96 - m * 20, 3, Color("#03040a", 0.45))
-	var by = hz - 6 + sin(a / 26.0) * 1.6; var bc = Color("#05060f").lerp(Color("#101830"), 0.4) if raio < 0.05 else Color("#04050c")
-	if raio > 0.02 or calma > 0.1:                         # um casco escuro, com um telhado só
-		var al = maxf(minf(1.0, raio * 2.0), calma * 0.75); for m in 5: _r(214 - (4 - m) * 1.5 + (0 if m < 4 else 2), by + m * 1.6, 44 + (4 - m) * 3 - (0 if m < 4 else 4), 2, Color(bc, al))
-		_r(222, by - 4, 28, 4, Color(bc, al)); _r(225, by - 6, 22, 2, Color(bc, al))
-	for r in 15:                                            # ondas em fileiras, maiores perto de quem olha
-		var u = r / 14.0; var y = hz + pow(u, 1.6) * 100; var h = 8 + u * 22; var amp = (1.0 + u * 11.0) * (1.0 - 0.7 * calma)
-		var c = Color("#0b1122").lerp(Color("#182a48"), 0.5 + 0.5 * sin(r * 2.1)).lerp(Color("#44506e"), calma * (1.0 - u) * 0.6).lerp(Color("#9ab0dc"), raio * 0.4 * (1.0 - u * 0.5)); var cr = c.lightened(0.16 + 0.12 * (1.0 - calma))
-		for i in 41:
-			var x = i * 8 - 4; var o = sin(x / (18.0 + u * 34.0) + a / (17.0 + r) + r * 1.9) + 0.45 * sin(x / (9.0 + u * 13.0) - a / 13.0 + r)
-			var yy = round(y + o * amp); _r(x, yy, 8, h, c); if o < -0.35: _r(x, yy, 8, 1, cr)
-	for s in int(70 * (1.0 - calma)): var y: float = fmod(a * (6.0 + g.hsh(s, 3) * 5) + g.hsh(s, 8) * 220, 220.0) - 20; _r(fposmod(g.hsh(s, 5) * 340 - y * 0.22, 330.0), y, 1, 9 + g.hsh(s, 6) * 10, Color(0.7, 0.8, 1.0, 0.12 + 0.16 * g.hsh(s, 7)))
-# 3: a água baixou. Uma mão preta de piche põe o primeiro tijolo
+# 2: a noite da tempestade. Num relâmpago, uma luz pequena se solta do alto da torre
+func _tempestade(a: float) -> void:
+	var raio = maxf(maxf(0.0, 1.0 - absf(a - 154) / 6.0), maxf(0.0, 1.0 - absf(a - 172) / 16.0)) * _claro()
+	_noite(0, 118, 0.0); _veu(0.62 - 0.5 * raio, Color("#070a1c")); _veu(0.3 * raio, Color("#a8b8e8"))
+	for j in 9: var x: float = fposmod(g.hsh(j, 1) * 420 + a * (0.5 + g.hsh(j, 3) * 0.5), 460.0) - 90; for m in 3: _r(x + m * 9, j * 5 + m * 3, 104 - m * 20, 4, Color("#05060f", 0.42))
+	_r(212, 47, 26, 2, Color("#1a1220")); _r(218, 49, 1, 9, Color("#1a1220"))                    # a ponta do andaime
+	var q = maxf(0.0, a - 158); var x = 233 + q * 0.16 + sin(a / 9.0) * minf(1.0, q); var y = 43 + sin(a / 11.0) * (1.0 if q <= 0.0 else 0.0) + q * q * 0.0085
+	if y < 200: _r(round(x) - 1, round(y) - 2, 3, 4, Color("#ffd878")); _r(round(x), round(y) - 1, 1, 2, Color.WHITE); _luz(x, y, 24, 0.7); if q > 0.0: for i in 7: _r(round(x - i * 0.3), round(y - 4 - i * 3), 1, 2, Color("#ffb84a", 0.5 * (1.0 - i / 7.0)))
+	for s in 90: var yy: float = fmod(a * (6.0 + g.hsh(s, 3) * 5) + g.hsh(s, 8) * 220, 220.0) - 20; _r(fposmod(g.hsh(s, 5) * 340 + yy * 0.3, 330.0), yy, 1, 9 + g.hsh(s, 6) * 10, Color(0.7, 0.8, 1.0, 0.12 + 0.16 * g.hsh(s, 7)))
+# 3: no outro dia. Uma mão suja de barro põe o primeiro tijolo da culpa
 func _lama(a: float) -> void:
 	g.world.draw_texture(_art("cena_lama"), Vector2.ZERO); for q in [[-5, 0], [320, 319]]: g.world.draw_texture_rect_region(_art("cena_lama"), Rect2(q[0], 0, 5, 184), Rect2(q[1], 0, 1, 184))
 	var u = smoothstep(40, 128, a); var x = lerpf(230, 108, u); var y = lerpf(18, 68, smoothstep(60, 128, a)); var s = smoothstep(176, 262, a)
@@ -186,7 +180,7 @@ func _cresce(a: float) -> void:
 	var f = a * a / 60000.0 * 3.4 + a / 260.0; var L = ["ruin", "sand", "city", "ruin"]; var i = int(f) % 3; var k = smoothstep(0.35, 1.0, fmod(f, 1.0))      # os dias passam cada vez mais depressa
 	_ceu(L[i]); _ceu(L[i + 1], Color(1, 1, 1, k))
 	var escuro = (k if i == 1 else (1.0 - k if i == 2 else 0.0)); var tom = Color(1, 0.92, 0.88).lerp(Color("#6a6cae"), escuro)
-	var alt = 10.0 + _fiada(a) * 10.0 + 6.0 * smoothstep(0, 40, a); var T_ := _art("queda_torre"); g.world.draw_texture_rect_region(T_, Rect2(85, round(148 - alt), 150, alt), Rect2(0, 0, 150, alt), tom)
+	var alt = 58.0 + _fiada(a) * 6.8 + 6.0 * smoothstep(0, 40, a); var T_ := _art("queda_torre"); g.world.draw_texture_rect_region(T_, Rect2(85, round(148 - alt), 150, alt), Rect2(0, 0, 150, alt), tom)
 	if escuro > 0.4: _luz(160, 148 - alt * 0.5, 60, 0.12 * escuro)
 	_r(-6, 148, W_ + 12, 42, Color("#3a2430").lerp(Color("#171430"), escuro)); _r(-6, 148, W_ + 12, 1, Color("#e0a878").lerp(Color("#4a4a86"), escuro))
 	for q in 14:                                            # a fila, dos dois lados, um tijolo por pessoa

@@ -7,7 +7,7 @@ import art_queda as Q
 from art_queda import Tela, RAMP, K, hx, limb, line, poly, spline, bez, taper, rnd, BAY
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); OUT = os.path.join(ROOT, 'art', 'spr')
 RAMP.update({'bpele': ['#8a5a44', '#b87c5c', '#d9a07a', '#f2c39c'], 'bcab': ['#1e141c', '#2f2028', '#43302f', '#6b4c46'], 'btun': ['#3b3f38', '#5b5f52', '#7d8470', '#a3a98e'], 'bcal': ['#2a2230', '#40343f', '#5a4a50', '#7a6766'], 'couro': ['#43241e', '#6b3f2a', '#96603a', '#c08a56'],
-             'pedra': ['#4b4552', '#6f6772', '#968d92', '#c3b8b2'], 'piche': ['#0c0810', '#1a1220', '#2e2236', '#5c4a6a'], 'la': ['#6a5a50', '#93806e', '#bba78e', '#e2d2b4'], 'barro': ['#6b2f28', '#93483a', '#c2684a', '#eba274'],
+             'pedra': ['#4b4552', '#6f6772', '#968d92', '#c3b8b2'], 'maos': ['#5a2a22', '#8a4634', '#b8694a', '#dc9a70'], 'la': ['#6a5a50', '#93806e', '#bba78e', '#e2d2b4'], 'barro': ['#6b2f28', '#93483a', '#c2684a', '#eba274'],
              'fogo1': ['#d9501e', '#ff7a24', '#ff9a34', '#ffb850'], 'fogo2': ['#ffb030', '#ffc850', '#ffdc78', '#ffeca8'], 'fogo3': ['#fff0b0', '#fff6d0', '#fffbe8', '#ffffff']})
 ell = lambda d, c, rx, ry=None: d.ellipse([v*K for v in (c[0]-rx, c[1]-(ry or rx), c[0]+rx, c[1]+(ry or rx))], fill=255)
 def salva(fr, nome): im = Image.fromarray(np.concatenate(fr, 1)); im.save(f'{OUT}/{nome}.png'); print(nome, im.size)
@@ -49,7 +49,7 @@ def gente():
     S = SENTADO
     salva([pessoa(S, BOAZ, 0.0), pessoa(dict(S, ang=14, cab=(31, 36)), BOAZ, 0.0), pessoa(dict(S, ang=-6, cab=(30, 35)), BOAZ, 1.0), pessoa(dict(S, ang=-20, cab=(28, 35)), BOAZ, 1.0)], 'cena_boaz')      # cabisbaixo, levantando, olhando, olhando para cima
 
-# ---------------------------------------------------------------- a mão de piche e o tijolo (3 quadros: o tijolo, a mão fechada, a mão aberta)
+# ---------------------------------------------------------------- a mão suja de barro e o tijolo (3 quadros: o tijolo, a mão fechada, a mão aberta)
 def mao():
     D = 76                                                    # folga em cima, para o braço
     T = Tela(290, 168)
@@ -60,10 +60,10 @@ def mao():
     for ab in (0.0, 1.0):
         T = Tela(290, 168); up = D - 7*ab
         T.part(T.mask(lambda d: limb(d, [(296, -70+up), (160, 2+up), (118, 24+up)], [30, 19, 14])), 'la', 12); T.part(T.mask(lambda d: limb(d, [(121, 14+up), (112, 34+up)], [4, 4])), 'la', 4, 0.2)
-        T.part(T.mask(lambda d: limb(d, [(116, 25+up), (92, 33+up)], [9.5, 9])), 'piche', 8)
-        T.part(T.mask(lambda d: limb(d, [(94, 33+up), (72, 35+up)], [12, 11])), 'piche', 9, 0.04)
-        for k, (x, y) in enumerate(((78, 42), (67, 41), (56, 39), (47, 36))): L = 15 - k*1.2; T.part(T.mask(lambda d: limb(d, [(x+7, 33+up), (x-3-3*ab, y-3+up), (x-5-7*ab, y+L+up-5*ab)], [5.0, 4.6, 3.6])), 'piche', 4, 0.05)
-        T.part(T.mask(lambda d: limb(d, [(96, 40+up), (90, 52+up), (84-5*ab, 58+up)], [5.6, 5.0, 4.0])), 'piche', 4.6, 0.1)
+        T.part(T.mask(lambda d: limb(d, [(116, 25+up), (92, 33+up)], [9.5, 9])), 'maos', 8)
+        T.part(T.mask(lambda d: limb(d, [(94, 33+up), (72, 35+up)], [12, 11])), 'maos', 9, 0.04)
+        for k, (x, y) in enumerate(((78, 42), (67, 41), (56, 39), (47, 36))): L = 15 - k*1.2; T.part(T.mask(lambda d: limb(d, [(x+7, 33+up), (x-3-3*ab, y-3+up), (x-5-7*ab, y+L+up-5*ab)], [5.0, 4.6, 3.6])), 'maos', 4, 0.05)
+        T.part(T.mask(lambda d: limb(d, [(96, 40+up), (90, 52+up), (84-5*ab, 58+up)], [5.6, 5.0, 4.0])), 'maos', 4.6, 0.1)
         fr.append(T.done())
     salva(fr, 'cena_mao')
 
@@ -125,7 +125,7 @@ def fachada():
     for i in range(70): x, y = int(rnd(i, 31)*320), H-11+int(rnd(i, 32)*10); im[y, x:x+2] = hx('#4a3c50')
     Image.fromarray(im.astype(np.uint8)).save(f'{ROOT}/art/bg/cena_fachada.png'); print('cena_fachada', W, H)
 
-# ---------------------------------------------------------------- a lama depois da água: 320 x 184
+# ---------------------------------------------------------------- a lama depois da tempestade: 320 x 184
 def lama():
     W, H = 320, 184; hz = 84; im = np.concatenate([Q.degrade(W, hz, [(0, '#3a3a5e'), (40, '#7a6a86'), (68, '#d09a8c'), (hz, '#ffdcae')], 30), Q.degrade(W, H-hz, [(0, '#8a6a68'), (20, '#6a4a50'), (60, '#46303e'), (H-hz, '#241826')], 26)], 0); yy, xx = np.mgrid[0:H, 0:W]
     for i in range(54):                                          # poças: guardam o céu

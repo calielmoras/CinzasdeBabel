@@ -97,11 +97,11 @@ def flame(f):
     return outline(im, '#5a1f14')
 sheet('chama', [flame(f) for f in range(4)])
 
-# ---------------------------------------------------------------- vulto: Sem visto de longe, só o contorno e a lamparina (36x34)
-a = np.array(Image.open(f'{OUT}/sem.png').convert('RGBA')); fr = []
+# ---------------------------------------------------------------- vulto: alguém que mora na torre, visto de longe, só o contorno e os olhos (36x34)
+a = np.array(Image.open(f'{OUT}/milca.png').convert('RGBA')); fr = []
 for f in range(2):
     q = a[:, f*36:(f+1)*36].copy(); m = q[..., 3] > 0; lum = q[..., :3].max(2); yy, xx = np.mgrid[0:q.shape[0], 0:36]
-    lamp = m & (xx >= 24) & (yy >= 12) & (yy <= 22) & (q[..., 0].astype(int) > 180) & (q[..., 2] < 190); s = q.copy(); s[m] = (*hx('#1d1428'), 255); edge = m.copy(); edge[:, 1:] &= m[:, :-1]; s[m & ~edge] = (*hx('#5a4668'), 255); s[lamp] = q[lamp]; fr.append(s)
+    lamp = m & (q == (*hx('#ffe9a0'), 255)).all(2); s = q.copy(); s[m] = (*hx('#1d1428'), 255); edge = m.copy(); edge[:, 1:] &= m[:, :-1]; s[m & ~edge] = (*hx('#5a4668'), 255); s[lamp] = q[lamp]; fr.append(s)
 sheet('vulto', fr)
 
 # ---------------------------------------------------------------- peregrino 20x22: gente que virou pedra com os braços para a luz; pés em y=21
