@@ -36,7 +36,7 @@ func event(e: String) -> void:
 		"boss:hit":
 			m.play_sfx("hit"); m.shake = 16; m.pad.buzz(0.6, 0.9, 0.25); m.hitstop = 0 if m.no_talk else (22 if b.mode == "dead" else 7); m.sq = Vector2(0.7, 1.3); hud()
 			m.burst(h.x, h.y, Color("#ffe08a"), 34); _ring(h, PALE, 4.5)
-			if b.mode == "change": m.play_sfx("gate", 0.7); m.shake = 30
+			if b.mode == "change": m.play_sfx("gate", 0.7); m.shake = 30; m.play_music(m.LUTA[b.phase + 1], 1.2)
 		"boss:phase": m.play_sfx("gate", 0.8); m.shake = 22; hud(); _ring(h, RED, 5.0)
 		"boss:dead":
 			m.play_sfx("free"); m.play_sfx("gold"); m.shake = 40; m.stop_music(1.2); hud()

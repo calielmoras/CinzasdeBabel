@@ -638,15 +638,17 @@ func play_sfx(n: String, pitch := 1.0) -> void:
 
 var music_old: AudioStreamPlayer
 var mus_tw: Tween
+const LUTA := ["boss", "boss2", "boss3"]      # uma por parte da luta: mesmo tamanho e mesma harmonia, cada vez mais pesada
 func play_music(n: String, xf := 0.9) -> void:
 	if cur_music == n: return
+	var from: float = music.get_playback_position() if n in LUTA and cur_music in LUTA and music.playing else 0.0      # de uma parte para outra, a música segue do mesmo compasso
 	cur_music = n
 	if mus_tw: mus_tw.kill()
 	music_old.stop(); var q = music_old; music_old = music; music = q      # a que tocava some aos poucos enquanto a nova entra
 	mus_tw = create_tween(); mus_tw.tween_property(music_old, "volume_db", -50.0, xf); mus_tw.tween_callback(music_old.stop)
 	var st: AudioStreamOggVorbis = load("res://audio/music_" + n + ".ogg"); st.loop = n not in ["collapse"] and n not in Cenas.MUSICA.values()
 	music.stream = st; music.volume_db = 0.0
-	if not muted: music.play()
+	if not muted: music.play(from)
 
 func stop_music(secs := 0.4) -> void:
 	if mus_tw: mus_tw.kill()
@@ -1233,7 +1235,7 @@ func respawn() -> void:
 	call_t = 0; plate_t = 0; Phys.reset_room(room); _remember(); _new_dag(); scarf = []; trail = []; ghosts = []
 	if check != null: p.x = check.x; p.y = check.y; Phys.load_prog(room, check.pg)
 	cam = cam_goal(); gate_t = 40 if room.open else 0
-	if boss != null: boss.restart(); luta.trail = []; _boss_hud()
+	if boss != null: boss.restart(); luta.trail = []; _boss_hud(); play_music(LUTA[0], 0.6)
 	boaz.setup(room.has_boaz, room, p)
 	play_sfx("respawn"); sq = Vector2(0.5, 1.6)
 	rings.append({"x": p.x + 3, "y": p.y + 5, "r": 16.0, "v": -1.3, "life": 11.0, "c": Color("#ffcf6b")})
@@ -1478,7 +1480,7 @@ func update() -> void:
 		if no_talk or talked.has("luta"):
 			play_music("boss")
 			boss.restart(); _boss_hud()
-		elif fade <= 0: start_dialog("luta"); return
+		elif fade <= 0: play_music("sem", 2.0); start_dialog("luta"); return
 	if room.final and not no_talk and not talked.has("cume") and p.on_ground and p.x > 11 * T: p.vx = 0; start_dialog("cume"); return
 	_near()
 	if inp.use and not p.pu and near_who != null and p.on_ground:   # conversar tem prioridade sobre as peças
@@ -1496,7 +1498,7 @@ func update() -> void:
 	for e in ev: handle_event(e)
 	if boss != null and boss.mode == "dead" and boss.t > 150 and room.open == false:
 		if no_talk: talked["boss"] = true; _open_summit()
-		elif p.on_ground: p.vx = 0; start_dialog("rende"); return
+		elif p.on_ground: p.vx = 0; play_music("sem", 3.0); start_dialog("rende"); return
 	cam = cam.lerp(cam_goal(), 0.13)
 	boaz.record(room, p, _dag_frame(p))
 	sq = sq.lerp(Vector2.ONE, 0.16); run_f += absf(p.vx) * 0.16
