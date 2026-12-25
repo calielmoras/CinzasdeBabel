@@ -225,7 +225,7 @@ func _make_rain(px: float) -> void:
 func _kill(p, ev: Array) -> void:
 	if not p.dead and active(): p.dead = true; ev.append("die")
 
-# na parte 3 a água do dilúvio sobe. Para um peixe não é o fim do mundo: dentro dela a luz volta e dá para nadar
+# na parte 3 a água da tempestade volta, a da noite em que Dag caiu. Dag quer dizer peixe: dentro dela a luz volta e dá para nadar
 func _sea(p) -> void:
 	var to := SEA if phase == 2 and mode != "dead" or mode == "change" and phase == 1 else 190.0
 	sea = move_toward(sea, to, 0.9)

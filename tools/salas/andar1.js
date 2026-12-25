@@ -1,5 +1,5 @@
 // andar 1
-module.exports = ({ B, R }) => ({ n: 1, name: 'Abrão', sub: 'As Ruínas do Primeiro Pai', pal: 'sand', dash: 0, ordem: '1 2 7 3 8 4 10 9 6 11 14 12 13 5', rooms: [
+module.exports = ({ B, R }) => ({ n: 1, name: 'Abrão', sub: 'As Ruínas da Primeira Obra', pal: 'sand', dash: 0, ordem: '1 2 7 3 8 4 10 9 6 11 14 12 13 5', rooms: [
   { id: '1-1', exit: 'right', map: R(`
 ########################################
 ########################################

@@ -1,4 +1,4 @@
-# BABEL — Sem na luta: um homem velho, do tamanho de um homem, com as mãos pretas de piche. Desenho original.
+# BABEL — Sem na luta: um homem velho, do tamanho de um homem, com as mãos sujas de barro. Desenho original.
 # Quadros de 40x36, pés em y=33, centro em x=20, virado para a direita.
 # 0-1 paira · 2-3 ora de braços erguidos · 4 lança · 5 toma impulso · 6 risco · 7 queda · 8-9 sem fôlego (aberto) · 10 ferido · 11 rendido · 12 em pé
 import os
@@ -8,7 +8,7 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'art', 'spr
 W, H, CX = 40, 36, 20
 hx = lambda s: tuple(int(s[i:i+2], 16) for i in (1, 3, 5))
 P = {'w':'#cfc4d8','W':'#fbf6ee','s':'#a8704e','S':'#d8a478','d':'#7e4c3a','e':'#1a0f1e','y':'#ffd860','m':'#5a1f24',
-     'g':'#c98a2a','G':'#ffd860','r':'#a08a70','R':'#e0d0b0','L':'#fff4d8','k':'#1f1626','K':'#4a3a56'}
+     'g':'#c98a2a','G':'#ffd860','r':'#a08a70','R':'#e0d0b0','L':'#fff4d8','k':'#7a3a2c','K':'#c2684a'}
 def cv(): return np.zeros((H, W, 4), np.uint8)
 def px(im, x, y, c):
     if 0 <= x < W and 0 <= y < H: im[y, x] = (*hx(P[c]), 255)
@@ -20,7 +20,7 @@ def outline(im):
     a = im[..., 3] > 0; e = np.zeros_like(a); o = im.copy()
     e[1:] |= a[:-1]; e[:-1] |= a[1:]; e[:, 1:] |= a[:, :-1]; e[:, :-1] |= a[:, 1:]
     o[e & ~a] = (*hx('#1a0f1e'), 255); return o
-def arm(im, x0, y0, x1, y1, back=False):                       # manga larga e mão preta de piche
+def arm(im, x0, y0, x1, y1, back=False):                       # manga larga e mão suja de barro
     n = max(abs(x1-x0), abs(y1-y0), 1)
     for i in range(n+1):
         x, y = round(x0+(x1-x0)*i/n), round(y0+(y1-y0)*i/n)

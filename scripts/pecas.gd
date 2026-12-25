@@ -12,7 +12,7 @@ func _init(game) -> void: m = game
 
 func sim(g: int, x: float, y: float, on: bool) -> void: m.spr("simbolos", g * 2 + (1 if on else 0), 8, x - 4, y - 4)
 
-# atrás de tudo: o mural da profecia e as marcas das peças na parede
+# atrás de tudo: o mural e as marcas das peças na parede
 func back() -> void:
 	var mu = m.ROOMS[m.idx].def.get("mural")
 	if mu != null: mural(int(mu.n) - 1, mu.x * T, mu.y * T, m.mural_t / 60.0)
