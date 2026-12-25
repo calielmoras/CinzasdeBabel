@@ -17,8 +17,7 @@
     '1-7': 'Parede azul é lisa: não dá para agarrar. O tijolo dá para empurrar',
     '1-10': 'Junto do tijolo, segure {k:grab} e ande para puxar',
     '1-15': 'O cristal empresta um impulso: no ar, direção + {k:dash}',
-    '5-12': 'Peregrino parado em cima de você? {k:up} + {k:dash} solta ele',
-    '10-5': 'Quando brilhar dourado, atravesse com o impulso'
+    '5-12': 'Peregrino parado em cima de você? {k:up} + {k:dash} solta ele'
   };
 
   const D = 'DAG', B = 'BOAZ', N = 'NOA', I = 'ICABODE', S = 'SEM', L = 'LIA', _ = '', TOC = '*';
@@ -213,7 +212,7 @@
       [B + ':triste', '...Natã.'],
       [D + ':susto', 'É o seu irmão?'],
       [B + ':triste', 'Nosso pai morreu, e ele quis subir para perguntar por quê. Eu disse que, se ele fosse, não precisava mais voltar para casa.'],
-      [B + ':triste', 'Ele foi. | Aí, uma noite, os fornos pegaram fogo. Ele desceu correndo atrás de mim e bateu nesta porta.'],
+      [B + ':triste', 'Ele foi. | Aí, uma noite, os fornos pegaram fogo. Ele desceu correndo para me procurar e bateu nesta porta.'],
       [B + ':triste', 'Uma. | Espera. | Duas. É a nossa batida, desde pequenos.'],
       [D, 'E você não ouviu.'],
       [B + ':triste', 'Ouvi. Eu estava encostado nela. | Quis que ele batesse mais uma vez. Só mais uma, e eu abria.'],
@@ -466,8 +465,6 @@
   const AUTO = ['acordar', 'nata5', 'luta', 'rende', 'cume'];
   // Fogueiras onde Dag e Boaz se sentam para conversar (na sala, a letra N marca a fogueira). Quem não quiser parar, passa direto.
   const FIRES = { '1-6': 'fogo1', '2-6': 'fogo2', '3-6': 'fogo3', '4-8': 'fogo4', '5-1': 'fogo_martelo', '5-6': 'fogo5', '6-8': 'fogo6', '7-6': 'fogo7', '8-6': 'fogo8', '9-6': 'fogo9' };
-  // o que Sem grita quando perde cada parte da luta
-  const BOSS = ['Não batam! Por favor, não batam!', 'Eu seguro! Eu sempre segurei!'];
 
   // quem conversa: [a partir de que andar já alcançado, conversa]; vale a última que servir
   const TALK = {
@@ -554,6 +551,6 @@
     ['', '© 2014-presente Godot Engine contributors. © 2007-2014 Juan Linietsky, Ariel Manzur.'], ['', 'Textos completos das licenças na pasta do jogo, em LICENCAS.txt']
   ];
 
-  const api = { HINTS, DIALOGS, AUTO, FIRES, BOSS, TALK, FACE, MOODS, VOICE, PEOPLE, WORDS, ENDING, ENDING_ALL, ENDING_SOME, CENAS, CREDITS };
+  const api = { HINTS, DIALOGS, AUTO, FIRES, TALK, FACE, MOODS, VOICE, PEOPLE, WORDS, ENDING, ENDING_ALL, ENDING_SOME, CENAS, CREDITS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Story = api;
 })(typeof window !== 'undefined' ? window : globalThis);

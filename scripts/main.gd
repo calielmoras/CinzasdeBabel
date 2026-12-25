@@ -103,7 +103,7 @@ var vp: SubViewport
 var world: Node2D
 var view: ColorRect
 var boss_box: Control
-var boss_pips: Label
+var boss_bar: Array = []       # moldura, o que acabou de sair, o que falta, brilho
 var glow_node: Node2D
 var dark_rect: ColorRect
 var top_node: Node2D
@@ -699,8 +699,10 @@ func _setup_ui() -> void:
 	card.modulate.a = 0
 	# vida do chefe
 	boss_box = Control.new(); boss_box.mouse_filter = Control.MOUSE_FILTER_IGNORE; ui.add_child(boss_box)
-	var bn = _lbl("SEM, O PRIMEIRO A CRER", font_px, 8, GOLD); bn.position = Vector2(0, 160); bn.size = Vector2(W, 10); boss_box.add_child(bn)
-	boss_pips = _lbl("", font_px, 8, INK); boss_pips.position = Vector2(0, 170); boss_pips.size = Vector2(W, 10); boss_box.add_child(boss_pips); boss_box.visible = false
+	var bn = _lbl("SEM", font_px, 8, GOLD); bn.position = Vector2(0, 159); bn.size = Vector2(W, 10); boss_box.add_child(bn)
+	for q in [[60, 171, 200, 7, "#1a0f1e"], [61, 172, 198, 5, "#fff0cf"], [61, 172, 198, 5, "#d98a24"], [61, 172, 198, 2, "#ffd860"]]:
+		var c = ColorRect.new(); c.position = Vector2(q[0], q[1]); c.size = Vector2(q[2], q[3]); c.color = Color(q[4]); c.mouse_filter = Control.MOUSE_FILTER_IGNORE; boss_box.add_child(c); boss_bar.append(c)
+	boss_box.visible = false
 	# diálogo
 	dlg_panel = PanelContainer.new(); dlg_panel.add_theme_stylebox_override("panel", _box(Color("#140c10ee"), Color("#6b4a3a"), 2, 3))
 	dlg_panel.position = Vector2(8, 128); dlg_panel.size = Vector2(W - 16, 50); dlg_panel.custom_minimum_size = Vector2(W - 16, 50)
@@ -1392,7 +1394,7 @@ func hud() -> void:
 
 func toast(big: String, small: String) -> void:
 	toast_big.text = big; toast_small.text = small; toast_t = 150; toast_big.add_theme_font_size_override("font_size", 20 if big.length() < 34 else 12)
-	var ty = 26 if room != null and room.boss else 142
+	var ty = 142
 	toast_big.position.y = ty; toast_small.position.y = ty + 17; hint_t = mini(hint_t, 1)
 
 # ---------- atualização (60 Hz fixos) ----------

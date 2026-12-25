@@ -304,6 +304,11 @@ func final() -> void:
 	print("CHEFE E FINAL"); fresh(); for q in ["acordar", "boaz2", "fica", "boaz7", "boaz10"]: g.talked[q] = true
 	g.has_dash = true; await go("10-5"); await until(func(): return g.state == "dialog", 60); ok("Sem fala antes da luta", g.state == "dialog" and g.dlg.id == "luta"); await wait(40); await shot("z_intro"); await talk(); ok("a luta começa", g.state == "play" and g.boss.mode == "ergue" and g.cur_music == "boss")
 	await wait(110); ok("depois da chegada, Sem ataca", g.boss.active()); await shot("z_luta")
+	ok("a barra de vida começa cheia e nenhuma frase aparece", g.boss_box.visible and g.boss_bar[2].size.x == 198 and g.hint_t <= 0 and g.toast_t <= 0)
+	for k in 3:
+		g.boss.start_phase(k); g.boss.t = -400; g.boss.hits = 1; var ev := []; g.boss._hit(g.p, ev)
+		for e in ev: g.handle_event(e)
+		await wait(2); ok("acerto %d: a barra desce e ninguém fala por cima" % k, g.boss_bar[2].size.x == [149, 83, 0][k] and g.toast_t <= 0); g.boss.restart()
 	for k in [1, 2]:
 		g.boss.start_phase(k); g.boss.hits = 1; g.die(); await wait(45); ok("morrer na parte %d volta ao começo da luta" % (k + 1), g.boss.phase == 0 and g.boss.hits == Boss.HITS[0] and g.boss.sea > 184 and g.state == "play")
 	# o véu da porta: um impulso não atravessa, empurrar atravessa

@@ -9,6 +9,7 @@ const SEA_A := Color("#2f6a9a")
 const SEA_B := Color("#9fe0f0")
 var m                        # o jogo
 var trail: Array = []        # rastro do risco e da queda
+var ghost := 1.0             # vida mostrada em claro, que desce atrás da de verdade
 var bars := 0.0              # faixas de cinema na chegada e nas mudanças de parte
 
 func _init(game) -> void: m = game
@@ -16,7 +17,16 @@ func _init(game) -> void: m = game
 func hud() -> void:
 	var b = m.boss
 	m.boss_box.visible = b != null and b.mode not in ["intro", "ergue", "dead"]
-	if b != null: m.boss_pips.text = "● ".repeat(b.hits) + "○ ".repeat(Boss.HITS[b.phase] - b.hits) + "  parte %d de 3" % (b.phase + 1)
+	if b == null: return
+	if b.health() >= 1.0: ghost = 1.0
+	_life()
+
+# a barra: o que falta em dourado, e em claro o pedaço que acabou de sair
+const BAR := 200
+func _life() -> void:
+	var k: float = m.boss.health()
+	if m.boss.hurt_t == 0 or m.boss.mode == "change": ghost = move_toward(ghost, k, 0.006)
+	m.boss_bar[1].size.x = roundf((BAR - 2) * ghost); m.boss_bar[2].size.x = roundf((BAR - 2) * k); m.boss_bar[3].size.x = m.boss_bar[2].size.x
 
 # ---------- som, tremor e faíscas ----------
 func event(e: String) -> void:
@@ -26,7 +36,7 @@ func event(e: String) -> void:
 		"boss:hit":
 			m.play_sfx("hit"); m.shake = 16; m.pad.buzz(0.6, 0.9, 0.25); m.hitstop = 0 if m.no_talk else (22 if b.mode == "dead" else 7); m.sq = Vector2(0.7, 1.3); hud()
 			m.burst(h.x, h.y, Color("#ffe08a"), 34); _ring(h, PALE, 4.5)
-			if b.mode == "change": m.toast(m.S.BOSS[b.phase], "Sem"); m.play_sfx("gate", 0.7); m.shake = 30
+			if b.mode == "change": m.play_sfx("gate", 0.7); m.shake = 30
 		"boss:phase": m.play_sfx("gate", 0.8); m.shake = 22; hud(); _ring(h, RED, 5.0)
 		"boss:dead":
 			m.play_sfx("free"); m.play_sfx("gold"); m.shake = 40; m.stop_music(1.2); hud()
@@ -134,7 +144,7 @@ func draw() -> void:
 		var w := minf((d.t - d.at + 1) * 34.0, 288); var x0 := 16.0 if d.s < 0 else 304 - w; var y0: float = Boss.BAND[d.b][0]
 		m._rect(g, x0, y0 + 1, w, 24, SEA_A); m._rect(g, x0, y0 + 4, w, 18, Color("#4fa8cc")); m._rect(g, x0, y0 + 9, w, 8, Color("#e8fbff"))
 		for i in 14: m._rect(g, x0 + fposmod(i * 47 - d.s * t * 9, maxf(w - 14, 1)), y0 + 2 + (i * 7) % 21, 14, 1, SEA_B)
-	for q in b.orbs: m.spr("prece", int(t / 5) % 2, 14, q.x - 7, q.y - 7)
+	for q in b.orbs: m.spr("prece", int(t / 5) % 2, 14, q.x - 7, q.y - 7, false, Color(1, 1, 1, minf(1.0, q.life / 10.0)))
 	if b.beam != null: _beam(b, tele())
 
 func tele() -> int: return Boss.TEL[m.boss.phase]
@@ -150,6 +160,7 @@ func _beam(b, tel: int) -> void:
 
 # na frente de Dag: a água e as faixas de cinema
 func front() -> void:
+	_life()
 	var b = m.boss; var g = m.world; var t: int = m.t
 	if b.sea < 152:
 		m._rect(g, 16, b.sea, 288, 152 - b.sea, Color(0.2, 0.5, 0.75, 0.34))
@@ -160,7 +171,7 @@ func front() -> void:
 
 func glows() -> void:
 	var b = m.boss; var h: Vector2 = b.heart()
-	for q in b.orbs: m._glow(q.x, q.y, 14, Color("#ffb040"), 0.5)
+	for q in b.orbs: m._glow(q.x, q.y, 14, Color("#ffb040"), 0.5 * minf(1.0, q.life / 10.0))
 	if b.is_open(): m._glow(h.x, h.y, 40 + sin(m.t / 4.0) * 5, Color("#ffc040"), 0.65)
 	elif b.mode == "dead": m._glow(h.x, h.y, 60, Color("#ffe0a0"), minf(0.35, b.t / 200.0))
 	elif b.mode == "ergue": m._glow(h.x, h.y, 20 + b.t * 0.6, Color("#ffd070"), 0.5)

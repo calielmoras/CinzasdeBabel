@@ -469,7 +469,7 @@ Resposta 2 (`martelo`): **Já é outro.**
 
 **BOAZ (triste):** Nosso pai morreu, e ele quis subir para perguntar por quê. Eu disse que, se ele fosse, não precisava mais voltar para casa.
 
-**BOAZ (triste):** Ele foi. Aí, uma noite, os fornos pegaram fogo. Ele desceu correndo atrás de mim e bateu nesta porta.
+**BOAZ (triste):** Ele foi. Aí, uma noite, os fornos pegaram fogo. Ele desceu correndo para me procurar e bateu nesta porta.
 
 **BOAZ (triste):** Uma. Espera. Duas. É a nossa batida, desde pequenos.
 
