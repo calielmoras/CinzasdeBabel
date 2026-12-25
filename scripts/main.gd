@@ -488,7 +488,7 @@ func list_fill() -> void:
 	match lst.kind:
 		"options":
 			lst.title = "Opções"
-			L = [["mus", "Música", "%d" % mus_vol], ["sfx", "Efeitos", "%d" % sfx_vol], ["fs", "Tela", "cheia" if is_full() else "janela"], ["vib", "Vibração", _on(pad.vibrate)], ["shake", "Tremor da tela", _on(shake_on)], ["flash", "Clarões", _on(flash_on)],
+			L = [["mus", "Música", "%d" % mus_vol], ["sfx", "Efeitos", "%d" % sfx_vol], ["fs", "Tela", "cheia" if is_full() else "janela"], ["vib", "Vibração do controle", "%d" % pad.vib], ["shake", "Tremor da tela", _on(shake_on)], ["flash", "Clarões", _on(flash_on)],
 				["pads", "Símbolos dos botões", pad.style_name()], ["ctrl", "Teclas e botões", ""], ["back", "Voltar", ""]]
 		"floors":
 			lst.title = "Andares"
@@ -523,6 +523,7 @@ func _words_in(def: Dictionary) -> int:
 	for w in words: if w.begins_with(def.id + ":"): n += 1
 	return n
 
+const NIVEIS := ["mus", "sfx", "vib"]      # opções que vão de 0 a 10
 func list_draw() -> void:
 	for c in list_box.get_children(): c.queue_free()
 	list_title.text = lst.title; list_note.text = "A jornada salva será apagada: palavras, conversas e salas." if lst.kind == "confirm" else ""
@@ -537,13 +538,13 @@ func list_draw() -> void:
 		if q.size() > 3:
 			var s = _lbl(q[3], font_vt, 11, col if on else DIM, HORIZONTAL_ALIGNMENT_LEFT); s.position = Vector2(48, y + 10); s.size = Vector2(224, 12); s.mouse_filter = Control.MOUSE_FILTER_IGNORE; list_box.add_child(s)
 			if on: s.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0))
-		if q[0] in ["mus", "sfx"]:                            # volume em dez degraus
+		if q[0] in NIVEIS:                                    # dez degraus
 			for z in 10: var c = ColorRect.new(); c.color = Color(col, 1.0 if z < int(q[2]) else 0.25); c.position = Vector2(190 + z * 6, y + 3); c.size = Vector2(4, 5); c.mouse_filter = Control.MOUSE_FILTER_IGNORE; list_box.add_child(c)
 		if on: for z in [a, b]: z.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0))
 		for z in [a, b]: z.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		pn.gui_input.connect(func(ev):
 			if ev is InputEventMouseButton and ev.pressed and state == "list":
-				if ev.button_index == MOUSE_BUTTON_LEFT: lst.i = k; act("right" if q[0] in ["mus", "sfx"] and ev.position.x > 120 else ("left" if q[0] in ["mus", "sfx"] else "ok"))
+				if ev.button_index == MOUSE_BUTTON_LEFT: lst.i = k; act("right" if q[0] in NIVEIS and ev.position.x > 120 else ("left" if q[0] in NIVEIS else "ok"))
 			elif ev is InputEventMouseMotion and state == "list" and lst.i != k: lst.i = k; list_draw.call_deferred())
 
 func list_close() -> void:
@@ -563,7 +564,7 @@ func list_act(a: String) -> void:
 		"mus": mus_vol = posmod(mus_vol + 1, 11) if press else clampi(mus_vol + d, 0, 10); _apply_volume()
 		"sfx": sfx_vol = posmod(sfx_vol + 1, 11) if press else clampi(sfx_vol + d, 0, 10); _apply_volume()
 		"fs": toggle_fullscreen()
-		"vib": pad.vibrate = not pad.vibrate; pad.buzz(0.5, 0.5, 0.2)
+		"vib": pad.vib = posmod(pad.vib + 1, 11) if press else clampi(pad.vib + d, 0, 10); pad.stop(); pad.buzz(0.5, 0.5, 0.25)      # treme já no nível novo
 		"shake": shake_on = not shake_on
 		"flash": flash_on = not flash_on
 		"pads": pad.forced = posmod(pad.forced + 1 + d, 5) - 1; refresh_prompts()
@@ -623,6 +624,8 @@ func _setup_nodes() -> void:
 func _setup_audio() -> void:
 	for n in ["Musica", "Efeitos"]:
 		AudioServer.add_bus(); AudioServer.set_bus_name(AudioServer.bus_count - 1, n)
+	for e in [radio_hp, radio_grao, radio_lp]: AudioServer.add_bus_effect(AudioServer.get_bus_index("Musica"), e)
+	radio_grao.mode = AudioEffectDistortion.MODE_ATAN; radio_set(0.0)
 	music = AudioStreamPlayer.new(); music.bus = "Musica"; add_child(music)
 	music_old = AudioStreamPlayer.new(); music_old.bus = "Musica"; add_child(music_old)
 	for k in 8:
@@ -655,6 +658,19 @@ func _room_music() -> String: return "heart" if room.final else ("sinar" if ROOM
 func stop_music(secs := 0.4) -> void:
 	if mus_tw: mus_tw.kill()
 	cur_music = ""; mus_tw = create_tween(); mus_tw.tween_property(music, "volume_db", -50.0, secs); mus_tw.tween_callback(music.stop)
+
+# Com a pausa aberta, e em tudo que se abre a partir dela, a música continua, baixa e com som de rádio: sem graves, sem agudos e um pouco rouca.
+const RADIO_DB := 5.0        # os filtros e a rouquidão tiram uns 15 dB; isto devolve parte, e a música fica uns 10 dB mais baixa
+var radio := 0.0             # 0 = música limpa, 1 = rádio
+var radio_hp := AudioEffectHighPassFilter.new()
+var radio_grao := AudioEffectDistortion.new()
+var radio_lp := AudioEffectLowPassFilter.new()
+func radio_set(v: float) -> void:
+	radio = v
+	radio_hp.cutoff_hz = 20.0 * pow(320.0 / 20.0, v); radio_lp.cutoff_hz = 20000.0 * pow(2300.0 / 20000.0, v)      # em oitavas, para o ouvido sentir uma passagem por igual
+	radio_grao.drive = 0.35 * v; radio_grao.post_gain = RADIO_DB * v
+	var b = AudioServer.get_bus_index("Musica")
+	for i in AudioServer.get_bus_effect_count(b): AudioServer.set_bus_effect_enabled(b, i, v > 0.0)      # fora da pausa, a música sai intocada
 
 func _apply_volume() -> void:
 	for q in [["Musica", mus_vol], ["Efeitos", sfx_vol]]:
@@ -927,14 +943,15 @@ func write_save() -> void:
 
 func _save_settings() -> void:
 	var f = FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
-	if f: f.store_string(JSON.stringify({"binds": binds, "music": mus_vol, "sfx": sfx_vol, "vibrate": pad.vibrate, "shake": shake_on, "flash": flash_on, "pads": pad.forced, "fullscreen": is_full()}))
+	if f: f.store_string(JSON.stringify({"binds": binds, "music": mus_vol, "sfx": sfx_vol, "vibrate": pad.vib, "shake": shake_on, "flash": flash_on, "pads": pad.forced, "fullscreen": is_full()}))
 
 func _load_settings() -> void:
 	var s = _read_json(SETTINGS_PATH)
 	if s == null: _apply_volume(); return
 	var num = func(k, d, a, b): return clampi(int(s[k]), a, b) if s.get(k) is float else d
 	mus_vol = num.call("music", 7, 0, 10); sfx_vol = num.call("sfx", 8, 0, 10); pad.forced = num.call("pads", -1, -1, 3)
-	pad.vibrate = s.get("vibrate") != false; shake_on = s.get("shake") != false; flash_on = s.get("flash") != false; _apply_volume()
+	# até a 6.0 a vibração era só ligada ou desligada
+	pad.vib = 0 if s.get("vibrate") is bool and not s.vibrate else num.call("vibrate", Pad.FORCA, 0, 10); shake_on = s.get("shake") != false; flash_on = s.get("flash") != false; _apply_volume()
 	var sb = s.get("binds", {})
 	for a in binds:                                       # só aceita o que estiver completo e válido
 		if sb is Dictionary and sb.has(a) and sb[a] is Dictionary:
@@ -1407,6 +1424,8 @@ func toast(big: String, small: String) -> void:
 var bot_seed = 7
 var hold = false
 func _physics_process(_d: float) -> void:
+	var rv = 1.0 if scr.pause.visible else 0.0
+	if radio != rv: radio_set(move_toward(radio, rv, 1.0 / 18))      # abre e fecha em 0,3 s
 	if not hold: _nav_repeat(); update()
 	world.queue_redraw(); glow_node.queue_redraw(); top_node.queue_redraw()
 

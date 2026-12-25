@@ -101,13 +101,20 @@ func cenas() -> void:
 	g.to_title(); g.new_game(); await wait(60); g.act("ok"); await wait(2); g.cine_skip(); await wait(3); ok("pular a abertura leva à cratera", g.state == "wake" and g.cine == null)
 
 # ---------- menus e botões ----------
+func _radio() -> bool: return AudioServer.is_bus_effect_enabled(AudioServer.get_bus_index("Musica"), 0)
+func _opcoes(txt: String) -> void: var f := FileAccess.open(g.SETTINGS_PATH, FileAccess.WRITE); f.store_string(txt); f.close()
 func menus() -> void:
 	print("MENUS"); fresh(); for i in g.ROOMS.size(): if g._floor_n(i) <= 4 and not g.ROOMS[i].def.get("sec", 0): g.seen[g.ROOMS[i].def.id] = true
 	g.top = g.room_index("4-2"); g.murals = {1: true, 2: true, 3: true}; for q in ["acordar", "boaz0", "boaz2", "lia4", "milca4"]: g.talked[q] = true
-	g.has_dash = true; g.mem = {"4-1": {"s": true, "pg": null}, "3-2": {"s": true, "pg": null}}; await go("3-3"); await tap(KEY_ESCAPE); ok("Esc pausa", g.state == "pause"); await shot("m_pausa")
-	await tap(KEY_DOWN); await tap(KEY_ENTER); await wait(2); ok("mapa do andar", g.state == "diary" and g.diary_pg == 0); await shot("m_mapa"); await tap(KEY_RIGHT); await wait(2); await shot("m_mural"); await tap(KEY_RIGHT); await wait(2); await shot("m_gente"); await tap(KEY_ESCAPE); ok("mapa fecha na pausa", g.state == "pause")
-	g.do_menu("floors"); await wait(2); ok("lista de andares", g.state == "list" and g.lst.rows.size() >= 6); await shot("m_andares"); await tap(KEY_DOWN); await tap(KEY_DOWN); await tap(KEY_ENTER); await until(func(): return here() == "2-1" and g.state == "play" and g.fade_dir == 0, 120); ok("viajou para o andar 2", here() == "2-1")
+	g.has_dash = true; g.mem = {"4-1": {"s": true, "pg": null}, "3-2": {"s": true, "pg": null}}; await go("3-3"); ok("jogando, a música sai limpa", g.radio == 0.0 and not _radio()); await tap(KEY_ESCAPE); ok("Esc pausa", g.state == "pause"); await wait(20); ok("na pausa, a música vira rádio", g.radio == 1.0 and _radio()); await shot("m_pausa")
+	await tap(KEY_DOWN); await tap(KEY_ENTER); await wait(2); ok("mapa do andar", g.state == "diary" and g.diary_pg == 0); await shot("m_mapa"); await tap(KEY_RIGHT); await wait(2); await shot("m_mural"); await tap(KEY_RIGHT); await wait(2); await shot("m_gente"); await tap(KEY_ESCAPE); ok("mapa fecha na pausa, ainda com o rádio", g.state == "pause" and g.radio == 1.0)
+	g.do_menu("floors"); await wait(2); ok("lista de andares", g.state == "list" and g.lst.rows.size() >= 6); await shot("m_andares"); await tap(KEY_DOWN); await tap(KEY_DOWN); await tap(KEY_ENTER); await until(func(): return here() == "2-1" and g.state == "play" and g.fade_dir == 0, 120); await wait(20); ok("viajou para o andar 2, e a música voltou limpa", here() == "2-1" and g.radio == 0.0 and not _radio())
 	await tap(KEY_ESCAPE); g.do_menu("options"); await wait(2); await shot("m_opcoes"); g.mus_vol = 6; var v: int = g.mus_vol; await tap(KEY_RIGHT); ok("volume da música sobe", g.mus_vol == v + 1)
+	g.lst.i = 3; g.list_draw(); await tap(KEY_RIGHT); ok("vibração sobe um nível", g.lst.rows[3][0] == "vib" and g.pad.vib == Pad.FORCA + 1); for q in 7: await tap(KEY_LEFT)
+	ok("vibração desce até desligar", g.pad.vib == 0 and g.pad.force(1.0, 1.0) == Vector2.ZERO); await tap(KEY_LEFT); ok("e para no zero", g.pad.vib == 0); for q in 8: await tap(KEY_RIGHT)
+	await wait(2); await shot("m_vibracao"); g._load_settings(); ok("o nível fica guardado", g.pad.vib == 8); g.pad.vib = 10; ok("no 10, treme o dobro sem passar do máximo", g.pad.force(0.25, 0.7).is_equal_approx(Vector2(0.5, 1.0)))
+	for q in [["true", Pad.FORCA], ["false", 0], ["\"x\"", Pad.FORCA], ["99", 10]]: _opcoes('{"vibrate":%s}' % q[0]); g._load_settings(); ok("vibração gravada como %s vira %d" % q, g.pad.vib == q[1])
+	g.pad.vib = Pad.FORCA; ok("de fábrica, a força é a de sempre", g.pad.force(0.3, 0.6).is_equal_approx(Vector2(0.3, 0.6))); g.mus_vol = 7; g.sfx_vol = 8; g._apply_volume(); g._save_settings(); g.lst.i = 0; g.list_fill()
 	for q in [0.3, 0.7, 0.8, 0.95, 1.0]: mot(1, q)
 	await wait(3); ok("um empurrão no analógico anda uma linha", g.lst.i == 1); mot(1, 0.0); await wait(3)
 	joy(JOY_BUTTON_DPAD_DOWN, true); await wait(3); ok("direcional anda uma linha", g.lst.i == 2); joy(JOY_BUTTON_DPAD_DOWN, false); await wait(3); ok("reconheceu que está no controle", g.using_pad)
