@@ -30,7 +30,7 @@ const pal = t => t.split(/\s+/).filter(Boolean).length, falam = new Set(), regra
 const cond = c => c.split('&').every(k => k === '#0' || k === '#1' || (/^!?@/.test(k) ? k.replace(/^!?@/, '') in ST.DIALOGS : /^\w+=\d$/.test(k)));
 const fala = q => { const [quem, humor] = q[0].split(':'); if (quem && quem !== '*') { falam.add(quem); regra(quem in ST.FACE && (!humor || (ST.MOODS[quem] || []).includes(humor)), 'sem retrato:', q[0]); } if (q[2] !== undefined) regra(cond(q[2]), 'condição que não existe:', q[2]); };
 const conta = l => l.forEach(q => { if (q[0] === '?') q[2].forEach(o => { txt += pal(o[0]); conta(o[1]); }); else { fala(q); txt += pal(q[1]); } });
-Object.values(ST.DIALOGS).forEach(conta); falam.delete('DAG'); const falas = txt, dicas = pal(Object.values(ST.HINTS).join(' ')), tudo = JSON.stringify([ST.DIALOGS, ST.HINTS, ST.PEOPLE.map(q => [q.name, q.steps]), ST.ENDING, ST.BOSS, ST.ENDING_ALL, ST.ENDING_SOME]);
+Object.values(ST.DIALOGS).forEach(conta); falam.delete('DAG'); const falas = txt, dicas = pal(Object.values(ST.HINTS).join(' ')), tudo = JSON.stringify([ST.DIALOGS, ST.HINTS, ST.PEOPLE.map(q => [q.name, q.steps]), ST.ENDING, ST.ENDING_ALL, ST.ENDING_SOME]);
 regra([...falam].sort().join() === 'BOAZ,ICABODE,LIA,NOA,SEM', 'quem fala mudou:', [...falam].join()); regra(ST.DIALOGS.acordar.length <= 12, 'caixas demais antes da torre:', ST.DIALOGS.acordar.length);
 regra(falas + dicas <= 3300, 'palavras demais:', falas + dicas); for (const k in ST.DIALOGS) regra(ST.DIALOGS[k].filter(q => !/^!@/.test(q[2] || '')).length <= 17, 'conversa comprida demais:', k);
 for (const l of ST.ENDING) regra(!l[1] || cond(l[1]), 'condição que não existe no final:', l[1]);
