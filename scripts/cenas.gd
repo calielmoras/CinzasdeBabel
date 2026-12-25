@@ -9,8 +9,8 @@ const QUEDA = 840            # a queda, que antes levava 8 s, leva 14
 const PLANO = [0, 360, 840, 1260, 1860, 2310, PROLOGO]
 # quadro da cena -> quadro da queda (cine.gd): devagar no céu, quase parando quando a mão vai fechar na lanterna; os 8 s da orquestra terminam no impacto
 const TEMPO = [[0, 0], [210, 100], [430, 220], [515, 262], [610, 340], [700, 372], [750, 422], [840, 480]]
-const DUR = {"torre": 540, "boaz": 660, "chama": 690, "nata": 690, "mural": 600, "despedida": 560}
-const MUSICA = {"fall": "abertura", "torre": "torre", "boaz": "memoria", "chama": "luz", "nata": "memoria", "mural": "mural", "despedida": "memoria"}
+const DUR = {"torre": 540, "boaz": 660, "chama": 690, "mural": 600, "despedida": 560}
+const MUSICA = {"fall": "abertura", "torre": "torre", "boaz": "memoria", "chama": "luz", "mural": "mural", "despedida": "memoria"}
 const TOC = [0, 62, 78]      # a batida dos dois: uma, espera, duas
 const OURO := Color("#ffc050")
 
@@ -29,8 +29,8 @@ func _init(main, k: String) -> void:
 	super(main, k)
 	end = PROLOGO + QUEDA if k == "fall" else int(DUR[k])
 	for n in ["queda_ceu", "queda_torre", "cena_lama", "cena_fachada"]: _art(n)
-	for n in ["city", "kiln"]: _bg(n, 0)
-	for n in ["boaz", "nata", "mao", "lanterna", "chama"]: if not g.tex.has("cena_" + n): g.tex["cena_" + n] = load("res://art/spr/cena_%s.png" % n)
+	for n in ["city"]: _bg(n, 0)
+	for n in ["boaz", "mao", "lanterna", "chama"]: if not g.tex.has("cena_" + n): g.tex["cena_" + n] = load("res://art/spr/cena_%s.png" % n)
 	_caixa(); tip_t = 270 if k == "fall" else 150
 
 # faixas pretas, legenda e aviso, na camada da interface
@@ -83,8 +83,6 @@ func step() -> bool:
 			if t == 292: g.play_sfx("gain"); _treme(18); g.pad.buzz(0.6, 0.6, 0.5)
 			if t in DASH: g.play_sfx("dash"); _treme(5); g.pad.buzz(0.25, 0.0, 0.08)
 			if t == 588: g.play_sfx("gold"); _treme(10)
-		"nata":
-			for q in TOC: if t in [96 + q, 446 + q]: _bate(1.0 if t < 330 else 0.8); _treme(2)
 		"mural":
 			if t < 470 and t % 58 == 20: g.play_sfx("lamp", 0.7 + t / 900.0)
 			if t == 492: g.play_sfx("mural")
@@ -121,7 +119,6 @@ func draw() -> void:
 		"torre": _torre()
 		"boaz": _boaz()
 		"chama": _chama()
-		"nata": _nata()
 		"mural": _mural()
 		"despedida": _despedida()
 	for q in pts: _r(round(q.x), round(q.y), q.s, q.s, Color(q.c, q.c.a * minf(1.0, q.life / 12.0)))
@@ -260,10 +257,9 @@ func _boaz_perto(a: float) -> void:
 	_luz(lx, 116, 110, 0.34); _luz(lx, 116, 30, 0.22)
 
 # a porta de Boaz, vista de lado
-func _tabua(x: float, y: float, h: float, risco := false) -> void:
+func _tabua(x: float, y: float, h: float) -> void:
 	_r(x - 1, y - 1, 15, h + 2, Color("#1a0f1e")); _r(x, y, 13, h, Color("#7a4a2c")); _r(x, y, 2, h, Color("#b57a48")); _r(x + 10, y, 3, h, Color("#573220"))
 	for i in 3: _r(x, y + 14 + i * (h - 32) / 2.0, 13, 5, Color("#3a2a2a")); _r(x, y + 14 + i * (h - 32) / 2.0, 13, 1, Color("#8a7a70"))
-	if risco: for i in 9: _r(x - 1, y + 30 + i * 4 + (i % 3), 2 + i % 2, 1, Color("#2a1614"))
 
 # ---------- a chama ----------
 const DASH = [492, 516, 540, 564]
@@ -317,29 +313,6 @@ func _chama_voo(a: float) -> void:
 		var dir = 1 if n == 0 or PONTOS[n].x > PONTOS[n - 1].x else -1; g.spr("dag", 13 if voa else 9, 20, at.x - 10, at.y - 12, dir < 0); _luz(at.x, at.y, 34, 0.6)
 	var k = clampf((b - 584) / 14.0, 0, 1); _r(-6, 58, W_ + 12, 54 * k, Color(0, 0, 0, 0.6 * k)); big.text = "Impulso de luz"; small.text = g.tr_("{k:dash} + direção. Recarrega no chão"); big.modulate.a = k; small.modulate.a = clampf((b - 604) / 16.0, 0, 1)
 	if b > end - 24: big.modulate.a = (end - b) / 24.0; small.modulate.a = big.modulate.a
-
-# ---------- Natã e Boaz, um de cada lado ----------
-func _nata() -> void:
-	var a = float(t); var hoje = a >= 330; var b = a - 330 if hoje else a; var bat = false
-	for i in 3: bat = bat or (b - (116 if hoje else 96) - TOC[i] >= -5 and b - (116 if hoje else 96) - TOC[i] < 4)
-	if not hoje:                                            # aquela noite: fogo do lado de fora, escuro do lado de dentro
-		g.world.draw_texture_rect_region(_bg("kiln", 0), Rect2(-6, 0, 170, 184), Rect2(0, 0, 170, 184))
-		for i in 5: g.world.draw_texture_rect_region(_bg("kiln", 2), Rect2(-6, 34 + 0, 166, 120), Rect2(10, 64, 166, 120), Color(1, 1, 1, 0.25))
-		for i in 7: var y = fposmod(-a * (0.3 + g.hsh(i, 2) * 0.3) + i * 34, 210.0) - 30; for m in 3: _r(g.hsh(i, 4) * 110 - 10 + m * 7, y + m * 4, 74 - m * 15, 4, Color("#1a0a10", 0.28))
-		for i in 26: var y = 160.0 - fmod(a * (0.7 + g.hsh(i, 3) * 1.6) + g.hsh(i, 8) * 170, 170.0); _r(g.hsh(i, 5) * 154 + sin(a / 14.0 + i) * 3, y, 1 + i % 2, 1 + i % 2, Color("#ffb84a", 0.9))
-		_r(160, -6, 170, 196, Color("#0c0812")); _luz(40, 150, 100, 0.34 + 0.05 * sin(a / 4.0), Color("#ff6a2a"))
-		for i in 3: _r(174 + i * 5, 153 + i * 2, 60 - i * 14, 1, Color("#ff8a3a", 0.35 - i * 0.1))
-	else:                                                   # hoje: a mesma porta, no andar dos que viraram pedra
-		_r(-6, -6, W_ + 12, 196, Color("#1a1c2c")); for r in range(-1, 13): for c in 9: _r(c * 42 - (21 if r % 2 else 0) - 8, r * 14, 41, 13, Color("#30344a").darkened(g.hsh(r, c + 3) * 0.28 + 0.12))
-		for i in 6: _r(232 + i * 16, 152 - (i + 1) * 14, 100, 14, Color("#41465e").darkened(0.1)); _r(232 + i * 16, 152 - (i + 1) * 14, 100, 1, Color("#8a90ac"))      # a escada por onde Dag segue
-	_r(-6, 152, W_ + 12, 40, Color("#1c1018") if not hoje else Color("#20222f")); _r(-6, 152, W_ + 12, 1, Color("#7a4030") if not hoje else Color("#6a708c"))
-	var some = smoothstep(232, 300, a) if not hoje else 0.0
-	_spr("cena_nata", (2 if not hoje else 0) + (0 if bat or (hoje and b > 236) else 1), 112, 72 - some * 30, 42, Color(1, 1, 1, 1.0 - some)); _tabua(156, 32, 120, true)
-	if hoje:
-		var u = clampf((b - 10) / 250.0, 0, 1); var i = u * 6.0; var x = 226 + i * 16; var y = 152 - minf(6, ceil(i)) * 14; if u < 1.0: _dag_pe(x, y, 3 + int(b / 7) % 6, 1)
-	_spr("cena_boaz", 0 if not hoje and not (bat or b > 176) else (1 if not hoje or b < 200 else (2 if b < 262 else 3)), 112, 170, 40)
-	if hoje: _veu(0.42 * clampf((b - 10) / 250.0, 0, 1), Color("#080a18"))
-	_abre(b, 330 if not hoje else 360, 26)
 
 # ---------- o mural inteiro ----------
 func _mural() -> void:

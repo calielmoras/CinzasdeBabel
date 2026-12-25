@@ -93,7 +93,7 @@ func cenas() -> void:
 	# segurar o botão pula
 	base.call([]); await go("2-1"); g.play_scene("boaz"); await wait(20); joy(JOY_BUTTON_A, true); await wait(20); await shot("c_segurando"); await wait(24); joy(JOY_BUTTON_A, false); await wait(12); ok("segurar A pula a cena, sem Dag pular", g.state == "play" and g.p.on_ground and g.toast_t > 0); await shot("c_depois")
 	# conversas que terminam em cena
-	for q in [["2-1", "boaz2", "boaz"], ["5-14", "nata5", "nata"], ["10-13", "boaz10", "despedida"]]:
+	for q in [["2-1", "boaz2", "boaz"], ["10-13", "boaz10", "despedida"]]:
 		base.call(["boaz2"] if q[1] != "boaz2" else []); await go(q[0]); g.start_dialog(q[1]); await wait(3); g.dlg_skip(); await wait(2); ok("%s termina na cena %s" % [q[1], q[2]], g.state == "cine" and g.cine.kind == q[2]); await pula(); ok("e o jogo segue", g.state == "play" and g.talked.has(q[1]))
 	# o mural
 	base.call(["boaz2", "fica", "boaz7"]); await go("8-13"); Phys.solve(g.room); await until(func(): return g.state == "cine", 240); ok("a última figura abre a cena do mural", g.state == "cine" and g.cine.kind == "mural"); await pula()

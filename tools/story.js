@@ -1,6 +1,8 @@
-// BABEL — roteiro e textos (versão 5.5). A história inteira, com as pistas e onde cada uma se paga, está em docs/roteiro.md.
+// BABEL — roteiro e textos (versão 5.9). A história inteira, com as pistas e onde cada uma se paga, está em docs/roteiro.md.
 // Regras da história: Dag não tem pais e a origem nunca é explicada. Deus não existe: as pessoas é que o procuram.
 // A torre está viva, mas não fala. A profecia é só imagem: um mural em oito pedaços, achado aos poucos.
+// A regra da torre: cada um sobe para fazer uma pergunta a Deus. Quem espera a resposta não envelhece e acaba virando pedra. É a espera que segura a torre: quem desiste de esperar desce, e um tijolo cai.
+// As cenas que abrem sozinhas contam o essencial. As fogueiras aprofundam, mas ninguém precisa delas para entender o final.
 // A dúvida que atravessa o jogo: se tudo em alguém muda, ainda é a mesma pessoa? E quem responde pelo que ela fez? Cada um diz uma coisa, e ninguém fecha a questão.
 // Pouca gente, uma pessoa de cada vez. Só cinco cenas abrem sozinhas (AUTO); as outras esperam o botão de conversar.
 (function (root) {
@@ -32,13 +34,13 @@
       [D + ':susto', '...Onde eu...?'],
       [L, 'Sinar. Você caiu do céu e errou a minha cabeça por isto aqui, ó. | Obrigada.'],
       [L, 'Eu sou a Lia. E você é... D, A, G. Está riscado na lanterna.'],
-      [D, 'Dag. | ...Acho que sou eu.'],
-      [L, 'Acha? Como é que alguém acha o próprio nome?'],
-      [D, 'Eu não lembro de nada antes de cair.'],
+      [D, 'Dag. | ...Acho que sou eu. Não lembro de nada antes de cair.'],
       [L, 'Nem da sua mãe?'],
       [D + ':triste', '...Nem se eu tinha uma.'],
-      [L, 'Hum. | Quando eu perco uma coisa, procuro no lugar de onde ela caiu.'],
-      [L, 'E você caiu lá de cima. Do lado da torre.']
+      [L, 'Hum. | Quando eu perco uma coisa, procuro no lugar de onde ela caiu. Você caiu lá de cima, do lado da torre.'],
+      [D, 'O que tem lá em cima?'],
+      [L, 'Dizem que é Deus. Todo mundo sobe para perguntar alguma coisa. | Ninguém desceu ainda para contar a resposta.'],
+      [D, 'Então eu vou perguntar de onde eu vim.']
     ],
     'lia0': [
       [L, 'Eu guardo tudo o que cai. Colher, sandália, um sino sem badalo. Gente é a primeira vez.'],
@@ -62,6 +64,8 @@
     ],
     'lia8': [
       [L, 'Agora cai tijolo. Antes era só colher.'],
+      [D, 'Desde quando?'],
+      [L, 'Desde que começou a descer gente. Saem da torre piscando, com poeira na cabeça, e perguntam que ano é.'],
       [D, 'Você está com medo?'],
       [L, 'Estou. Mas aconteceu uma coisa boa. A moça do poço perguntou o meu nome.'],
       [L, 'Ela mora aqui do lado desde que eu nasci.']
@@ -76,9 +80,9 @@
       [B, 'Eu sei.'],
       [D, '...Você vai subir?'],
       [B, 'Faz três anos que eu vou subir.'],
-      [B + ':triste', 'Meu irmão entrou por ali. Eu fico aqui, caso ele saia.'],
+      [B + ':triste', 'Meu irmão entrou por ali com uma pergunta. Eu fico aqui, caso ele saia.'],
       [D, 'Eu posso procurar por ele. Como ele é?'],
-      [B, 'Igual a mim. | Só que ria mais.']
+      [B, 'Natã. Igual a mim. | Só que ria mais.']
     ],
     // ---------- a torre
     'fogo1': [
@@ -110,7 +114,9 @@
       [B, 'Se o meu irmão voltar, vai precisar ter onde bater.'],
       [D, 'Ele pode bater em outra.'],
       [B, 'Pode. | Mas esta ele conhece.'],
-      [D, 'E como você vai saber que é ele?'],
+      [D, 'O que ele foi perguntar lá em cima?'],
+      [B + ':triste', 'Por que o nosso pai morreu.'],
+      [D, 'E se ele bater, como você vai saber que é ele?'],
       [B, 'A gente tem uma batida. Desde pequeno. Uma, espera, e depois duas.'],
       [TOC, 'Toc. || Toc, toc.'],
       [D, 'E se for alguém imitando?'],
@@ -143,11 +149,11 @@
       [S, 'Alguém podia pisar em falso no escuro. Meu nome é Sem.'],
       [D, 'As suas mãos estão pretas.'],
       [S, 'Piche. Não sai. Faz tempo que eu parei de tentar.'],
-      [S, 'Reparei que você subiu sem tijolo. Todo mundo traz um.'],
-      [D, 'Ninguém me avisou que precisava.'],
-      [S, 'Não precisa. É isso que eu acho bonito: ninguém manda, e eles trazem.'],
-      [B, 'Meu irmão trouxe um. Natã. Faz três anos.'],
-      [S, 'Então está mais acima, esperando com os outros. Aqui ninguém fica do lado de fora. Eu cuido disso.'],
+      [S, 'Você subiu sem tijolo. Todo mundo traz um, e a pergunta junto.'],
+      [B, 'Meu irmão trouxe. Natã. Faz três anos.'],
+      [S, 'Então está mais acima, esperando a resposta. Não se preocupe. Quem espera aqui dentro não envelhece.'],
+      [D, 'E você, está esperando há quanto tempo?'],
+      [S, 'Falta pouco.'],
       [_, 'Sem repara na porta. Demora demais olhando para ela.'],
       [S + ':medo', '...Onde você arranjou essa madeira?'],
       [B, 'Era da casa do meu pai.'],
@@ -185,17 +191,19 @@
       ['?', 'martelo', [
         ['É o mesmo martelo.', [[B, 'Você ia se dar bem com o Natã. | Ele também não sabia explicar.']]],
         ['Já é outro.', [[B, 'Pois é. | Só que eu continuei chamando de "martelo do pai".']]]]],
-      [D, 'Queria ter visto a briga.'],
-      [B + ':triste', 'Eu queria ter deixado ele ganhar.']
+      [B, 'No fim daquele inverno, o pai morreu. O martelo ficou.'],
+      [B + ':triste', 'Eu devia ter deixado o Natã ganhar.']
     ],
     'fogo5': [
       [D, 'Você está olhando o rosto de cada um deles.'],
       [B, 'Procuro o nariz do meu pai. Ficou para nós dois.'],
       [D, 'Será que dói, virar pedra?'],
-      [B, 'Acho que não. Acho que a pessoa para um pouquinho para esperar uma resposta. | Depois espera mais um pouquinho.'],
+      [B, 'Acho que não. A pessoa faz a pergunta e para um pouquinho para esperar a resposta. | Depois espera mais um pouquinho.'],
       [D, 'E por que eles andam atrás da minha lanterna? Eu não tenho resposta nenhuma.'],
-      [B, 'Não. Mas você vira a cabeça quando eles passam.'],
-      [B, 'Deve fazer tempo que ninguém vira.'],
+      [B, 'Não. Mas você vira a cabeça quando eles passam. Deve fazer tempo que ninguém vira.'],
+      [_, 'Um deles pisca, sacode a poeira e começa a descer. Em algum lugar da torre, cai um tijolo.'],
+      [D + ':susto', 'Fui eu?'],
+      [B, 'Foi ele. Cansou de esperar.'],
       [D, 'Se você parasse, eu ia te esperar.'],
       [B, 'Não. Se eu parar, você me empurra.'],
       [D, 'Com força?'],
@@ -203,19 +211,21 @@
     ],
     'nata5': [
       [B + ':triste', '...Natã.'],
-      [B + ':triste', 'Os fornos pegaram fogo. Ele largou tudo, correu para casa e bateu.'],
-      [B + ':triste', 'Uma. | Espera. | Duas.'],
-      [B + ':triste', 'Eu estava do outro lado, com as costas na porta. Tinha fumaça, tinha gente gritando. Eu segurei ela fechada.'],
-      [D, 'Você não sabia que era ele.'],
-      [B + ':triste', 'Sabia. | Era a nossa batida, Dag. Eu sabia.'],
-      [B + ':triste', 'De manhã eu abri. Só tinha as pegadas dele na cinza, voltando para cá.'],
+      [D + ':susto', 'É o seu irmão?'],
+      [B + ':triste', 'Nosso pai morreu, e ele quis subir para perguntar por quê. Eu disse que, se ele fosse, não precisava mais voltar para casa.'],
+      [B + ':triste', 'Ele foi. | Aí, uma noite, os fornos pegaram fogo. Ele desceu correndo atrás de mim e bateu nesta porta.'],
+      [B + ':triste', 'Uma. | Espera. | Duas. É a nossa batida, desde pequenos.'],
+      [D, 'E você não ouviu.'],
+      [B + ':triste', 'Ouvi. Eu estava encostado nela. | Quis que ele batesse mais uma vez. Só mais uma, e eu abria.'],
+      [B + ':triste', 'Ele não bateu.'],
+      [B + ':triste', 'De manhã só tinha as pegadas dele na cinza, voltando para cá.'],
       [TOC, 'Toc. || Toc, toc.'],
       [D + ':susto', 'Boaz. | A mão dele.'],
       [B + ':triste', '...No meu ombro. A espera comprida e tudo.'],
       [B + ':triste', 'Eu não posso subir agora. Não vou deixar ele do lado de fora de novo.'],
       [D + ':triste', 'Eu sei. Fica.'],
       [B, 'E você?'],
-      [D, 'Se precisar, eu bato. Já aprendi a espera.']
+      [D, 'Se precisar, eu bato. Uma, espera, duas.']
     ],
     'boaz5': [[B, 'Vai, Dag. Daqui eu escuto.']],
     'fogo6': [
@@ -239,7 +249,7 @@
       [D, 'Eu não queria atrapalhar vocês dois.', '!@fogo6'],
       [B, 'Fiquei sentado, esperando você bater. Aí pensei: eu já esperei demais atrás desta porta.', '!@fogo6'],
       [D, 'E o Natã?'],
-      [B, 'Contei tudo para ele. Desde o começo, sem mudar de assunto.'],
+      [B, 'Pedi desculpa. Contei tudo desde o começo, sem mudar de assunto.'],
       [B + ':triste', 'Quando acabei, ele pôs as duas mãos na porta e me empurrou.'],
       [D + ':triste', 'Ele está com raiva de você?'],
       [B, 'Foi o que eu achei. Levei a noite inteira para reparar em que direção ele empurrava.'],
@@ -256,7 +266,6 @@
       [N, 'Para vocês, nada.'],
       [B, 'Então tem defeito.'],
       [N + ':susto', 'Que ofensa! O cartaz é ótimo! Ele só está... | ao contrário.'],
-      [N + ':susto', 'É essa luz! Eu acabei de dizer a verdade DE GRAÇA! Sabe o que isso faz com um negócio?'],
       [N, 'Espera. Vira a lanterna. D, A, G... Isso não é rabisco, é palavra velha. Eu vendo dessas.'],
       [D + ':susto', 'Você sabe o que quer dizer?!'],
       [N, 'Sei. | "Peixe".'],
@@ -306,8 +315,7 @@
         ['Ia pedir desculpa.', [[B, 'Por uma coisa que você nem lembra?'], [D, 'Quem bateu lembra.']]],
         ['Ia dizer que não fui eu.', [[B, 'E ia ser verdade?'], [D + ':triste', 'Não sei. | Acho que eu ia ficar com a mão na porta.']]]]],
       [B, 'Eu não tenho resposta para isso, Dag.'],
-      [D, 'Eu sei. Só não queria ficar com a pergunta sem ninguém.'],
-      [_, 'Boaz põe mais um graveto no fogo. Dag não dorme logo. Ele também não.']
+      [D, 'Eu sei. Só não queria ficar com a pergunta sem ninguém.']
     ],
     'icabode8': [
       [I, 'Não encoste! São quarenta anos limpando essa parede, sempre com o mesmo pincel! | Só troquei os pelos. E o cabo.'],
@@ -318,8 +326,9 @@
       ['?', 'profecia', [
         ['Sou eu?', [[I, 'Você tem a lanterna e o tamanho. O resto é com você. Parede não escolhe ninguém.']]],
         ['E se eu não quiser?', [[I, 'Aí fica sendo só tinta. | Passei quarenta anos com medo de alguém me perguntar isso.']]]]],
-      [I, 'Eu ensinava que a mão de Deus pintou isto. Aí, debaixo da poeira, achei marca de dedo.'],
-      [I, 'Dedo de gente, grosso de piche. Pintou tudo no escuro, sem ajuda. E o último pedaço, repintou tantas vezes que gastou a pedra.'],
+      [I, 'Eu ensinava que a mão de Deus pintou isto. Aí, debaixo da poeira, achei marca de dedo. De gente, grosso de piche.'],
+      [D + ':susto', 'O Sem tem a mão assim.', '@sem4'],
+      [I, 'E o último pedaço, essa pessoa repintou tantas vezes que gastou a pedra.'],
       [D, 'Por que só o último?'],
       [I, 'Também me perguntei. Quem dá um aviso, pinta uma vez.'],
       [I, 'Quem repete assim não está avisando. | Está pedindo.'],
@@ -330,21 +339,21 @@
       [S, 'Você caiu {quedas} até aqui. Eu contei.', '#1'],
       [D, 'E toda vez tinha uma luz acesa quando eu levantava.', '#1'],
       [S, 'Você não caiu nenhuma vez. Fiquei o caminho todo com o pavio na mão, esperando.', '#0'],
-      [S, 'Acender lâmpada é o que eu sei fazer.'],
       [D, 'Sem. Quem está lá em cima?'],
       [S + ':triste', '...'],
       [S + ':triste', 'Vento.'],
-      [S + ':triste', 'Subi quando ainda dava para subir num dia. Eu tinha uma pergunta só. Esperei a noite inteira.'],
+      [S + ':triste', 'Eu fui o primeiro a subir. Tinha uma pergunta só. Esperei a noite inteira, e ninguém respondeu.'],
       [S + ':triste', 'Quando desci, estavam todos na escada, me olhando. Eu disse que faltava pouco. | Faz quinhentos anos que falta pouco.'],
       ['?', 'mentira', [
-        ['Conta para eles.', [[S, 'E deixo o quê no lugar? Eu sei o que sobra quando se tira isso. Eu moro lá.']]],
+        ['Conta para eles.', [[S, 'E deixo o quê no lugar? É essa espera que segura a torre de pé. E eles moram nela.']]],
         ['Você guardou isso sem ninguém?', [[S + ':triste', 'Não me olhe assim, criança. Guarde essa cara para quem merece.']]]]],
-      [B, 'Meu irmão virou pedra esperando uma resposta sua.'],
+      [B, 'Meu irmão virou pedra esperando essa resposta.'],
       [_, 'Sem estende a mão para a porta de Boaz. A mão treme. Ele não encosta.'],
       [S + ':medo', '...Vocês também ouvem? As batidas?'],
       [B, 'Que batidas?'],
       [S + ':triste', 'Nada. É o vento.'],
-      [S + ':triste', 'Volte daqui. Por favor. Lá em cima eu não vou conseguir ser gentil.']
+      [S + ':triste', 'Volte daqui. Por favor. Se você chegar lá em cima, vai contar para todo mundo. E eu não vou poder deixar.'],
+      [D, 'Eu preciso ver. Ainda não fiz a minha pergunta.']
     ],
     'fogo9': [
       [B, 'Não estou vendo a minha mão.'],
@@ -366,24 +375,26 @@
     ],
     'boaz9': [
       [D, 'Abrão, Terá, Naor, Serugue... Os andares têm nome de gente.'],
-      [B, 'É uma família. Repare na ordem: cada um é o pai do que está embaixo.'],
+      [B, 'De quem estava vivo quando o andar foi feito. Repare: cada um é o pai do que está embaixo.'],
       [D, 'O mais velho não devia ficar no chão?'],
-      [B, 'Numa casa, sim. Mas esta aqui cresce por baixo. O tijolo entra pelos fornos e empurra o resto.'],
+      [B, 'Numa casa, sim. Mas esta aqui cresce por baixo. O tijolo novo entra pelos fornos e empurra o resto.'],
       [D, 'Por isso a porta da Lia virou janela!', '@lia0'],
-      [D, 'Todo dia tem tijolo novo, e todo mundo ainda chama de "a torre".'],
-      [B, 'Igual ao martelo.', '@fogo_martelo'],
-      [D, 'Então o primeiro tijolo de todos...'],
-      [B, 'Está lá no alto. Todo mundo subindo para chegar no lugar de onde saiu.'],
+      [D, 'E por que agora ela está caindo?'],
+      [B, 'Cada um que cansa de esperar e desce, solta um tijolo. Venho reparando desde o andar 5.'],
+      [D, 'Então o que segura a torre não é o barro.'],
+      [B, 'Não. É a espera.'],
       [D, 'Este andar é Arfaxade. Falta um nome.'],
-      [B, 'É. | Falta o pai dele.']
+      [B, 'É. | Falta o pai dele. O que começou.']
     ],
     'boaz10': [
       [B, 'Daqui eu não passo. A porta não cabe no vão.'],
       [D, 'Você podia deixar ela aqui.'],
       [B, 'Podia. Hoje eu até podia.'],
-      [B, 'Mas se a torre cair, tem gente lá embaixo que não sabe. Alguém precisa ir batendo de porta em porta.'],
-      [D, 'E se der errado aqui em cima?'],
-      [B, 'Aí você cai, e eu vou estar embaixo.'],
+      [B, 'Mas, quando você contar que não tem ninguém lá em cima, ela cai. E tem gente morando embaixo.', '@sem8'],
+      [B, 'Mas ela está se soltando. Se cair de uma vez, tem gente morando embaixo.', '!@sem8'],
+      [B, 'Alguém precisa ir batendo de porta em porta.'],
+      [D, 'E eu, que vou estar no alto?'],
+      [B, 'Você cai, e eu vou estar embaixo.'],
       [D, 'Você nem sabe onde eu vou cair.'],
       [B, 'A sua amiga sabe. Ela tirou até as pedras.', '@lia4'],
       [B, 'Vou perguntar para a menina que guarda as coisas. Ela deve ter isso anotado.', '!@lia4'],
@@ -401,14 +412,18 @@
       [D, 'As marcas no mural são dos seus dedos. Foi você que me pediu para vir.', '@icabode8'],
       [D, 'Você acendeu cada lâmpada até aqui. Você queria que eu chegasse.', '!@icabode8'],
       [S + ':triste', 'Queria. | Num dia em que eu tive mais coragem do que hoje.'],
-      [D, 'Qual era a pergunta? A que você veio fazer aqui em cima.'],
+      [D, 'Tem alguém lá em cima?', '!@sem8'],
+      [S + ':triste', 'Vento. Eu fui o primeiro a subir, há quinhentos anos. Desci e disse a todos que faltava pouco.', '!@sem8'],
+      [D, 'Qual era a sua pergunta?'],
       [S + ':triste', 'Eu tinha a sua idade quando a água veio. Meu pai fez um barco. Eu fiquei com as costas na porta.'],
-      [S + ':triste', 'Do lado de fora, bateram. Um dia. Dois. No terceiro, pararam.'],
-      [S + ':triste', 'Meu pai disse que quem fechou aquela porta foi Deus.'],
-      [S + ':triste', 'Eu subi para perguntar se era verdade. | E não tem ninguém aqui.'],
-      [D + ':triste', 'Então quem fechou...'],
+      [S + ':triste', 'Do lado de fora, bateram. Um dia. Dois. | No terceiro, pararam.'],
+      [D + ':susto', 'Os riscos na porta do Boaz...', '@fogo3'],
+      [S + ':medo', 'É a mesma madeira. Eu conheço cada um.', '@fogo3'],
+      [S + ':triste', 'Meu pai disse que quem fechou aquela porta foi Deus. Eu subi para perguntar se era verdade.'],
+      [D + ':triste', 'E não tinha ninguém. Então quem fechou...'],
       [S + ':medo', 'Não diga!'],
-      [S + ':medo', 'Enquanto a torre estiver de pé, ainda pode ter sido Ele! Saia da minha porta, criança!']
+      [S + ':medo', 'Enquanto alguém esperar, a torre fica de pé. E enquanto ela ficar de pé, ainda pode ter sido Ele!'],
+      [S + ':medo', 'Saia da minha porta, criança!']
     ],
     'rende': [
       [S + ':triste', '...'],
@@ -431,7 +446,7 @@
       [S, 'Você teve pena de mim, no jardim. Eu mandei guardar. | Obrigado por não ter guardado.', '@sem8&mentira=1'],
       [S, 'Eu vou descer e contar para eles. De pé, em voz alta. Vou tremer muito.', '!@sem8'],
       [S, 'Eu vou descer e contar para eles. De pé, em voz alta.', '@sem8&mentira=1'],
-      [S, 'Suba enquanto dá. Vá ver com os seus olhos. Chega de acreditar em mim.']
+      [S, 'Suba. Veja com os seus olhos e diga a verdade lá de cima, para todo mundo ouvir. | Pode deixar cair.']
     ],
     'cume': [
       [D, 'Oi?'],
@@ -444,7 +459,7 @@
       [D + ':triste', '...'],
       [D, 'Ninguém vai responder, né? | Engraçado. Eu achei que ia doer mais.'],
       [D + ':riso', 'Acho que é porque eu já sei para onde eu vou.'],
-      [D, 'Ei! Aí embaixo! Podem parar de pedir! | Eu estou descendo!']
+      [D, 'Ei! Vocês aí embaixo! Não tem ninguém aqui! | Podem parar de esperar! Eu estou descendo!']
     ]
   };
   // Abrem sem apertar nada. nata5 entrou na versão 5.2: Boaz não pode sumir sem que se entenda por quê.
@@ -470,7 +485,7 @@
   const PEOPLE = [
     { face: 'dag', name: 'Dag', steps: [['acordar', 'Caí do céu. Não lembro de nada antes.'], ['fogo1', 'Vi o meu rosto pela primeira vez. Eu acho.'], ['noa7', 'Meu nome quer dizer peixe. Boaz riu.'], ['fogo8', 'E se antes de cair eu fiz algo ruim? Fui eu?'], ['icabode8', 'A criança do mural tem a minha lanterna.'], ['cume', 'Não sei de onde vim. Sei para onde vou.']] },
     { face: 'lia', name: 'Lia', steps: [['acordar', 'Guarda tudo o que cai do céu.'], ['lia4', 'Separou uma toalha, caso eu caia de novo.'], ['lia8', 'Perguntaram o nome dela.']] },
-    { face: 'boaz', name: 'Boaz', steps: [['boaz0', 'Carrega uma porta. Muda de assunto.'], ['boaz2', 'Subiu por causa do meu cachecol.'], ['fogo2', 'Guarda a porta para o irmão ter onde bater.'], ['fogo4', 'O irmão voltou uma noite. Falta contar o resto.'], ['fogo_martelo', 'Trocou a cabeça do martelo do pai. Natã, o cabo.'], ['nata5', 'Ouviu a batida e não abriu. Ficou com Natã.'], ['boaz7', 'Desta vez ele veio.'], ['fogo8', 'Queria que quem segurou a porta fosse outro.'], ['fogo9', 'Quer fazer uma casa. Com um tanque.']] },
+    { face: 'boaz', name: 'Boaz', steps: [['boaz0', 'Carrega uma porta. Muda de assunto.'], ['boaz2', 'Subiu por causa do meu cachecol.'], ['fogo2', 'Guarda a porta para o irmão ter onde bater.'], ['fogo4', 'O irmão voltou uma noite. Falta contar o resto.'], ['fogo_martelo', 'Trocou a cabeça do martelo do pai. Natã, o cabo.'], ['nata5', 'Esperou o irmão bater mais uma vez. Ficou com Natã.'], ['boaz7', 'Desta vez ele veio.'], ['fogo8', 'Queria que quem segurou a porta fosse outro.'], ['fogo9', 'Quer fazer uma casa. Com um tanque.']] },
     { face: 'sem', name: 'Sem', steps: [['sem4', 'Acende as lâmpadas. Tem piche nas mãos.'], ['sem8', 'Subiu, achou só vento e disse que faltava pouco.'], ['luta', 'Tinha a minha idade. Estava encostado na porta.'], ['rende', 'Soltou.']] },
     { face: 'noa', name: 'Noa', steps: [['noa7', 'Vende certezas. Estão ao contrário.'], ['noa8', 'Agora faz "talvez", um por um.']] },
     { face: 'icabode', name: 'Icabode', steps: [['icabode8', 'Limpou o mural. Quem pintou estava pedindo.']] }
@@ -507,7 +522,7 @@
     ['Quando a poeira baixou, havia céu onde antes havia torre.'],
     ['Sem contou tudo na praça, de pé, com as mãos pretas para cima. Levou a tarde inteira. Ninguém foi embora.'],
     ['Não veio perdão do alto. Veio um banco. Alguém disse: "Senta."'],
-    ['Os de pedra desceram devagar, cada um com o seu tijolo. Natã chegou por último e riu da porta durante uma semana.'],
+    ['Os de pedra acordaram no meio da poeira, inteiros, cada um com o seu tijolo. Natã foi o último, e riu da porta durante uma semana.'],
     ['Boaz fez a casa. A porta não tem tranca.'],
     ['No meio da obra, o cabo do martelo quebrou, e Natã fez outro. A discussão recomeçou de onde tinha parado. A sopa esfriou.', '@fogo_martelo'],
     ['Nos fundos tem um tanque para peixe. O peixe dorme no quarto ao lado do de Natã.', '@fogo9'],
@@ -523,7 +538,7 @@
       [15.0, 18.0, 'Alguém pôs um tijolo no chão.'],
       [18.5, 21.0, 'E, em cima dele, uma pergunta.'],
       [22.0, 25.8, 'Vieram outros, cada um com o seu tijolo.'],
-      [26.6, 30.6, 'Ninguém lembra de quem foi a ideia.'],
+      [26.6, 30.6, 'Quem chegasse ao alto, diziam, teria resposta.'],
       [31.6, 34.8, 'Toda noite, alguém acende as lâmpadas.'],
       [35.4, 38.4, 'Falta pouco, dizem. Sempre faltou pouco.'],
       [39.6, 43.0, 'Até que, no lugar da resposta, caiu uma luz.']

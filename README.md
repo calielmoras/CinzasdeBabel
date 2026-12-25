@@ -72,7 +72,7 @@ godot --path . --fixed-fps 60 -- --autotest=PASTA --boaz             # a mesma t
 godot --path . --fixed-fps 60 -- --autotest=PASTA --volta            # desce do cume até a cidade
 godot --path . --fixed-fps 60 -- --autotest=PASTA --denovo           # sobe outra vez, com tudo já resolvido
 godot --path . --fixed-fps 60 -- --autotest=PASTA --flow             # do título aos créditos: menus, conversas, gravação, chefe
-godot --path . --fixed-fps 60 -- --autotest=PASTA --cine=chama --ate=690 --cada=30    # fotografa uma cena: fall, torre, boaz, chama, nata, mural, despedida, collapse
+godot --path . --fixed-fps 60 -- --autotest=PASTA --cine=chama --ate=690 --cada=30    # fotografa uma cena: fall, torre, boaz, chama, mural, despedida, collapse
 godot --path . --fixed-fps 60 -- --autotest=PASTA --fuzz=1           # comandos ao acaso
 ```
 

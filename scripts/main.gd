@@ -1325,7 +1325,6 @@ func _dlg_end() -> void:
 		"boaz2", "boaz7":
 			_boaz_joins(id)
 			if id == "boaz2": play_scene("boaz")
-		"nata5": play_scene("nata")
 		"boaz10":
 			for n in people: if n.id == id: n.go = 1       # desce para tirar todo mundo de perto da base
 			play_scene("despedida")

@@ -32,7 +32,7 @@ const fala = q => { const [quem, humor] = q[0].split(':'); if (quem && quem !== 
 const conta = l => l.forEach(q => { if (q[0] === '?') q[2].forEach(o => { txt += pal(o[0]); conta(o[1]); }); else { fala(q); txt += pal(q[1]); } });
 Object.values(ST.DIALOGS).forEach(conta); falam.delete('DAG'); const falas = txt, dicas = pal(Object.values(ST.HINTS).join(' ')), tudo = JSON.stringify([ST.DIALOGS, ST.HINTS, ST.PEOPLE.map(q => [q.name, q.steps]), ST.ENDING, ST.BOSS, ST.ENDING_ALL, ST.ENDING_SOME]);
 regra([...falam].sort().join() === 'BOAZ,ICABODE,LIA,NOA,SEM', 'quem fala mudou:', [...falam].join()); regra(ST.DIALOGS.acordar.length <= 12, 'caixas demais antes da torre:', ST.DIALOGS.acordar.length);
-regra(falas + dicas <= 3300, 'palavras demais:', falas + dicas); for (const k in ST.DIALOGS) regra(ST.DIALOGS[k].filter(q => !/^!@/.test(q[2] || '')).length <= 17, 'conversa comprida demais:', k);
+regra(falas + dicas <= 3400, 'palavras demais:', falas + dicas); for (const k in ST.DIALOGS) regra(ST.DIALOGS[k].filter(q => !/^!@/.test(q[2] || '')).length <= 17, 'conversa comprida demais:', k);
 for (const l of ST.ENDING) regra(!l[1] || cond(l[1]), 'condição que não existe no final:', l[1]);
 for (const id in ST.FIRES) { const r = BY[id]; regra(r && r.map.join('').includes('N'), 'não há fogueira em', id); }
 regra(ST.AUTO.join() === 'acordar,nata5,luta,rende,cume', 'cenas que abrem sozinhas:', ST.AUTO.join());

@@ -6,27 +6,39 @@ Este arquivo conta a história inteira, inclusive o final. As falas, mais abaixo
 
 Dag, 13 anos, cai do céu sem lembrar de nada e sobe a torre para descobrir de onde veio. Boaz sobe atrás com uma porta nas costas, a porta que ele não abriu na noite em que o irmão bateu. Quem acende as lâmpadas do caminho é Sem, que há quinhentos anos diz a todos que falta pouco. Lá em cima não há ninguém, e Sem sabe. O que ele não consegue dizer é outra coisa: aos 13 anos, encostado na porta do barco, ouviu baterem do lado de fora durante o dilúvio e não abriu. O pai disse que foi Deus quem fechou. Se não há Deus, foi ele.
 
+## A regra da torre
+
+1. Cada pessoa sobe com um tijolo e uma pergunta para Deus.
+2. Quem espera a resposta não envelhece. Se fica parado, vira pedra. Sem não para: acende lâmpadas há quinhentos anos.
+3. É essa espera que segura a torre. Quem cansa de esperar acorda, desce, e um tijolo cai.
+4. Dag presta atenção em quem passa, e as pessoas começam a acordar. Por isso a torre se desfaz enquanto Dag sobe.
+5. Lá em cima não há ninguém. Quando Dag diz isso em voz alta, todos param de esperar, e a torre cai.
+
+Sem luta por isto: enquanto a torre estiver de pé, ainda pode ter sido Deus quem fechou a porta.
+
+As cenas que abrem sozinhas (a chegada, Natã, a luta, a rendição e o cume) contam o essencial. Quem pula as fogueiras ainda entende o final.
+
 ## O que aconteceu antes do jogo
 
 1. A água veio. A família de Sem tinha um barco com uma porta só. Bateram durante três dias. A porta não se abriu.
 2. Sem pôs um tijolo no chão e começou a subir, para perguntar quem tinha fechado a porta. Só achou vento. Na descida, disse que faltava pouco.
 3. As pessoas trouxeram tijolos. A torre cresce por baixo: cada tijolo novo empurra os outros. Os andares têm o nome dos descendentes de Sem, do mais novo, embaixo, ao mais velho, em cima. O primeiro tijolo está no topo.
-4. Quem para para esperar uma resposta vira pedra.
-5. Sem pintou o mural com piche, no escuro. Não era profecia, era um pedido: que alguém viesse.
-6. A madeira do barco foi vendida e revendida. Um pedaço virou a porta da casa de Boaz.
-7. Há três anos, os fornos pegaram fogo. Natã correu para casa e deu a batida dos dois. Boaz ouviu e segurou a porta fechada. Natã voltou para a torre e virou pedra.
+4. Sem pintou o mural com piche, no escuro. Não era profecia, era um pedido: que alguém viesse.
+5. A madeira do barco foi vendida e revendida. Um pedaço virou a porta da casa de Boaz.
+6. Há três anos, o pai de Boaz e Natã morreu. Natã quis subir para perguntar por quê. Boaz disse que, se ele fosse, não precisava mais voltar para casa.
+7. Uma noite, os fornos pegaram fogo. Natã desceu correndo e deu a batida dos dois. Boaz ouviu e esperou que ele batesse mais uma vez. Natã não bateu: voltou para a torre, para fazer a pergunta, e virou pedra.
 
 ## Boaz e Dag
 
 | Momento | O que muda entre os dois |
 | --- | --- |
 | Cidade | Boaz responde outra coisa. Espera há três anos na entrada. |
-| Andar 2 | Sobe "por causa do cachecol". Ensina a batida: uma, espera, duas. |
+| Andar 2 | Sobe "por causa do cachecol". Conta que o irmão foi perguntar por que o pai morreu. Ensina a batida: uma, espera, duas. |
 | Andar 3 | Tem medo de ver Dag cair. Promete olhar por Dag. |
 | Andar 4 | Dag cobra: "Eu falo uma coisa e você responde outra." Boaz conta metade. |
-| Andar 5 | Combinam que, se um parar, o outro empurra. Boaz acha Natã, conta tudo e fica. |
+| Andar 5 | Combinam que, se um parar, o outro empurra. Boaz acha Natã, conta por que não abriu a porta e fica. |
 | Andar 6 | Dag segue sem ele e descobre o que é sentir falta. Bate na parede. Ninguém responde. |
-| Andar 7 | Boaz vem. Desta vez alguém bateu e ele foi. Aprende a rir: "Boa noite, Peixe." |
+| Andar 7 | Boaz pediu desculpa a Natã, e Natã o empurrou para cima. Desta vez alguém bateu e ele foi. Aprende a rir: "Boa noite, Peixe." |
 | Andar 9 | O convite: uma casa, um quarto para o irmão, um tanque para peixe. |
 | Andar 10 | Desce para avisar a cidade, batendo de porta em porta, e estar embaixo quando Dag cair. |
 | Final | A porta vira a de uma casa, sem tranca. |
@@ -45,7 +57,7 @@ Boaz quer que tenha sido outro o homem que segurou a porta. Só que o mesmo home
 | Noa | Andar 7, na volta | Vendia certeza de quem a pessoa é. Devolviam em uma semana |
 | Boaz e Dag | Fogueira do andar 8 | O martelo deixa de ser sobre martelo. E se Dag fez uma coisa ruim e não lembra? (`antes`) |
 | Icabode | Andar 8 | O mesmo pincel há quarenta anos. Só trocou os pelos e o cabo |
-| Boaz | Andar 9 | A torre é igual ao martelo, e o martelo, "hoje", é do pai |
+| Boaz | Andar 9 | O martelo, "hoje", é do pai |
 | Sem | Rendição | Foi um menino que encostou na porta. Por que ainda é a mão dele que treme? A resposta de Dag depende de `antes` |
 | Dag | Cume e epílogo | Pergunta, e ninguém responde. Natã troca o cabo de novo, e a discussão recomeça |
 
@@ -59,7 +71,6 @@ Passam uma vez só, e segurar o botão de pular encerra qualquer uma. As cenas d
 | A entrada | Da cidade para o andar 1 | Dag diante do portão, e a torre que não acaba |
 | Boaz decide subir | Depois de `boaz2` | Três anos sentado na entrada, até a lanterna passar |
 | A chama | Ao pegar o impulso, no 3-1 | A chama desce até a lanterna |
-| Natã | Depois de `nata5` | A noite do incêndio, dos dois lados da porta, e a mesma porta hoje |
 | O mural inteiro | Quando a última figura se acende, no andar 8 | As figuras que Dag descobriu, em ordem. As que faltam ficam no escuro |
 | A despedida | Depois de `boaz10` | Uma luz sobe, a outra desce, e uma responde à batida da outra |
 
@@ -79,6 +90,8 @@ Passam uma vez só, e segurar o botão de pular encerra qualquer uma. As cenas d
 | A mão preta que põe o primeiro tijolo | Abertura | Andar 4: as mãos de Sem. Cume: a marca no tijolo |
 | Janelas com forma de portão, cada vez mais no alto | Cena da entrada na torre | Lia, e o andar 9 |
 | As marcas de dedo na última figura | Cena do mural inteiro | Icabode, logo depois |
+| Um peregrino acorda, e um tijolo cai | Segunda fogueira do andar 5; Lia e Noa, na volta | Andar 9: é a espera que segura a torre. Cume: Dag manda parar de esperar |
+| "Falta pouco" | Abertura e andar 4 | Andar 8 e luta: Sem repete isso há quinhentos anos |
 | A toalha grande de Lia | Cidade, depois do andar 4 | O desabamento |
 
 ## Referências

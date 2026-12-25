@@ -1,4 +1,4 @@
-# BABEL v5.4 — desenhos das cenas: a mão do primeiro tijolo, a lanterna e a chama de perto, Boaz e Natã com a porta entre os dois, a fachada da torre.
+# BABEL v5.4 — desenhos das cenas: a mão do primeiro tijolo, a lanterna e a chama de perto, Boaz sentado, a fachada da torre.
 # Mesmo método da queda (tools/art_queda.py): desenha em alta, reduz para poucos tons por material e contorna. Uso: python3 tools/art_cenas.py [gente mao lanterna chama fachada lama]
 import os, sys, math
 import numpy as np
@@ -38,27 +38,16 @@ def pessoa(P, m, olho=1.0, frio=False):
     T.stroke([F(9.6, 12.2), F(14, 12.4)], 1.3, RAMP[m['pele']][0], 0.4)
     T.part(T.mask(lambda d: poly(d, spline([F(-6, 9), F(-12, 7), F(-16.5, -2), F(-14, -12), F(-6, -19), F(5, -20), F(13, -14.5), F(13.6, -9), F(6, -10.5), F(-1, -8), F(-3, -2), F(-5, 3)]))), m['cab'], 8, 0.05)
     T.part(T.mask(lambda d: ell(d, F(-3.4, 1.6), 2.7, 3.6)), m['pele'], 2.4, 0.05)
-    if P.get('pedra'):
-        T.stroke([F(6, 0.4), F(11, 0.8)], 1.6, '#3a3442', 0.4); T.stroke([F(5, -4.4), F(12, -3.4)], 1.8, '#5a525e', 0.4)
-        for i in range(26):                                      # rachas e poeira
-            x, y = int(rnd(i, 3)*FW), int(rnd(i, 4)*FH)
-            for k in range(3 + int(rnd(i, 5)*5)):
-                if 0 <= x < FW and 0 <= y < FH and T.a[y, x]: T.rgb[y, x] = hx('#5a525e')
-                x += int(rnd(i, k)*3) - 1; y += 1
-    else:
-        if olho < 0.4: T.stroke([F(6.2, 0.6), F(8.6, 1.8), F(11.4, 1.0)], 1.5, '#1e141c', 0.4)
-        else: T.stroke([F(9.4, -1.6), F(9.4, 2.0)], 4.2, '#fff8ee', 0.45); T.stroke([F(10.4, -1.4), F(10.4, 2.0)], 2.6, '#1e141c', 0.45); T.stroke([F(6.6, -2.4), F(12, -2.4)], 1.4, '#1e141c', 0.42)
-        T.stroke([F(5.6, -5.6 - olho), F(12.6, -4.6 - olho*1.4)], 2.4, RAMP['bcab'][1], 0.42)
+    if olho < 0.4: T.stroke([F(6.2, 0.6), F(8.6, 1.8), F(11.4, 1.0)], 1.5, '#1e141c', 0.4)
+    else: T.stroke([F(9.4, -1.6), F(9.4, 2.0)], 4.2, '#fff8ee', 0.45); T.stroke([F(10.4, -1.4), F(10.4, 2.0)], 2.6, '#1e141c', 0.45); T.stroke([F(6.6, -2.4), F(12, -2.4)], 1.4, '#1e141c', 0.42)
+    T.stroke([F(5.6, -5.6 - olho), F(12.6, -4.6 - olho*1.4)], 2.4, RAMP['bcab'][1], 0.42)
     braco(o + f*1.0, A['cot1'], A['mao1'], 0.03)
     return T.done()
-BOAZ = dict(pele='bpele', cab='bcab', tun='btun', cal='bcal', bota='couro', cinto='couro'); NATA = dict.fromkeys(BOAZ, 'pedra'); NATA_VIVO = dict(BOAZ, tun='la', cinto='couro')
+BOAZ = dict(pele='bpele', cab='bcab', tun='btun', cal='bcal', bota='couro', cinto='couro')
 SENTADO = dict(qua=(25, 98), om=(23, 60), cab=(31, 38), ang=30, jo1=(58, 74), pe1=(68, 107), jo2=(52, 70), pe2=(58, 105), cot1=(41, 80), mao1=(56, 72), cot2=(44, 76), mao2=(60, 70))
-AJOELHADO = dict(qua=(24, 90), om=(34, 52), cab=(48, 34), ang=14, jo1=(48, 104), pe1=(20, 107), jo2=(54, 104), pe2=(26, 107), cot1=(56, 68), mao1=(72, 52), cot2=(52, 72), mao2=(66, 74), bico=-4)
 def gente():
     S = SENTADO
     salva([pessoa(S, BOAZ, 0.0), pessoa(dict(S, ang=14, cab=(31, 36)), BOAZ, 0.0), pessoa(dict(S, ang=-6, cab=(30, 35)), BOAZ, 1.0), pessoa(dict(S, ang=-20, cab=(28, 35)), BOAZ, 1.0)], 'cena_boaz')      # cabisbaixo, levantando, olhando, olhando para cima
-    N = dict(AJOELHADO); B = dict(N, cot1=(52, 72), mao1=(61, 56))
-    salva([pessoa(dict(N, pedra=1), NATA), pessoa(dict(B, pedra=1), NATA), pessoa(N, NATA_VIVO), pessoa(B, NATA_VIVO)], 'cena_nata')                                                                     # mão na porta, mão recuada; de pedra e antes dela
 
 # ---------------------------------------------------------------- a mão de piche e o tijolo (3 quadros: o tijolo, a mão fechada, a mão aberta)
 def mao():
