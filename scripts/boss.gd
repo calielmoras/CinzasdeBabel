@@ -1,5 +1,6 @@
 # SEM, o primeiro a crer — a luta do último andar. Um homem do tamanho de Dag adulto: o poder está na fé, não no corpo.
 # Estado em dados simples e RNG próprio: dá para clonar e simular (robô de QA). Quem desenha é boss_draw.gd.
+# Um golpe de cada vez: o próximo só começa quando não sobra nada do anterior na sala (left()).
 # Regra da luta: Sem ataca em sequência e só fica sem fôlego no fim dela. É aí, dourado, que o impulso de Dag acerta. Morrer volta tudo à parte 1.
 class_name Boss
 extends RefCounted
@@ -38,7 +39,7 @@ var tx := 0.0             # onde o golpe acaba
 var vis := 1.0            # 0: sumiu
 var bricks: Array = []    # {x,y,vy,wait}
 var waves: Array = []     # {x,v,life}
-var orbs: Array = []      # {x,y,vx,vy,g}
+var orbs: Array = []      # {x,y,vx,vy,g,life}  apaga no ar quando a vida acaba
 var doors: Array = []     # {s,b,t,at}  lado, altura, idade, quando a água sai
 var beam = null           # {t,ax,ay,x,y}
 var hurt_t := 0
@@ -68,6 +69,10 @@ func start_phase(k: int) -> void:
 func restart() -> void: start_phase(0); x = 236.0; y = FLOOR; face = -1; sea = 190.0
 
 func active() -> bool: return mode not in ["intro", "ergue", "change", "dead"]
+func health() -> float:                                    # a barra de vida é uma só, sem marcar onde ele muda
+	var n := 0; var all := 0
+	for k in HITS.size(): all += HITS[k]; n += HITS[k] if k > phase else (hits if k == phase else 0)
+	return n / float(all)
 func is_open() -> bool: return mode == "aberto" and t > 4
 func sharp() -> bool: return (mode == "risco" or mode == "queda") and t > TEL[phase]      # encostar nele agora mata
 func heart() -> Vector2: return Vector2(x, y - 11)
@@ -94,7 +99,7 @@ func step(_room, p, ev: Array) -> void:
 		"dead": y = minf(y + minf(2.4, t * 0.05), FLOOR); vis = 1.0
 		"respiro":
 			if y < FLOOR: y += sin(t / 9.0) * 0.3
-			if t > GAP[phase]:
+			if t > GAP[phase] and left() <= 14:            # 14: o tempo que ele leva para sumir e reaparecer
 				if queue.is_empty(): _pick()
 				next = queue.pop_front(); set_mode("some")
 		"some":                                            # desfaz-se em brasa e reaparece onde o golpe começa
@@ -106,12 +111,12 @@ func step(_room, p, ev: Array) -> void:
 		"preces":
 			face = 1 if px > x else -1
 			for k in (2 if phase == 0 else 3): if t == TEL[phase] + k * 18: _fan(px, py, 5, k % 2 * 0.5); ev.append("boss:orbs")
-			if t > TEL[phase] + 42: _done()
+			if t > TEL[phase] + (20 if phase == 0 else 38): _done()
 		"anel":
 			for k in 2: if t == TEL[phase] + k * 26: _ring(px, py); ev.append("boss:orbs")
-			if t > TEL[phase] + 44: _done()
-		"chuva": if t > 40: _done()
-		"portas": if t > doors_end() - 14: _done()
+			if t > TEL[phase] + 28: _done()
+		"chuva": if left() <= 14: _done()
+		"portas": if left() <= 0: _done()
 		"raio":
 			beam.t += 1; face = 1 if beam.ax > x else -1
 			if beam.t < TEL[phase] - 9: beam.ax = lerpf(beam.ax, px, 0.3); beam.ay = lerpf(beam.ay, py, 0.3)
@@ -139,7 +144,18 @@ func _pick() -> void:
 		if k == last: k = (k + 1) % c.size()
 	last = k; combos += 1; queue = c[k].duplicate()
 
+# quadros até a sala ficar limpa do que Sem já lançou
+func left() -> int:
+	var k := 0
+	for b in bricks: k = maxi(k, b.wait + 54 if b.wait > 0 else ceili((FLOOR - b.y) / maxf(b.vy, 2.0)))
+	for w in waves: k = maxi(k, w.life)
+	for q in orbs: k = maxi(k, q.life)
+	for d in doors: k = maxi(k, d.at + JET - d.t)
+	return k
+
+# só a queda o deixa sem fôlego com as ondas ainda correndo: elas são o próprio golpe
 func _done() -> void:
+	if queue.is_empty() and mode != "queda" and left() > 0: return
 	if queue.is_empty(): set_mode("aberto")
 	else: set_mode("respiro")
 
@@ -181,34 +197,29 @@ func _queda(px: float, ev: Array) -> void:
 		if y >= FLOOR:
 			y = FLOOR; ev.append("boss:slam")
 			if phase < 2:
-				for s in [-1, 1]: waves.append({"x": x + s * 8, "v": s * (2.5 + phase * 0.4), "life": 62})
+				for s in [-1, 1]: waves.append({"x": x + s * 8, "v": s * (2.5 + phase * 0.4), "life": 44})
 			else:                                          # na água não corre onda pelo chão: ela espirra
-				for k in 6: orbs.append({"x": x, "y": sea, "vx": (k - 2.5) * 0.75, "vy": -2.9 + absf(k - 2.5) * 0.25, "g": 0.075})
+				for k in 6: orbs.append({"x": x, "y": sea, "vx": (k - 2.5) * 0.75, "vy": -3.2 + absf(k - 2.5) * 0.25, "g": 0.1, "life": 66})
 			_done()
 
-func _orb(a: float, v: float) -> void: orbs.append({"x": x + cos(a) * 10, "y": y - 14 + sin(a) * 10, "vx": cos(a) * v, "vy": sin(a) * v, "g": 0.0})
+func _orb(a: float, v: float) -> void: orbs.append({"x": x + cos(a) * 10, "y": y - 14 + sin(a) * 10, "vx": cos(a) * v, "vy": sin(a) * v, "g": 0.0, "life": 72})
 
 func _fan(px: float, py: float, n: int, off: float) -> void:
 	var a := atan2(py - y + 14, px - x)
-	for i in n: _orb(a + (i - (n - 1) / 2.0 + off) * 0.36, 2.0 + phase * 0.2)
+	for i in n: _orb(a + (i - (n - 1) / 2.0 + off) * 0.36, 2.2 + phase * 0.2)
 
 func _ring(px: float, py: float) -> void:
 	var n := 15; var a := atan2(py - y + 14, px - x) + (rnd() - 0.5) * 0.9      # a brecha fica perto de Dag
-	for i in n: _orb(a + (i + 2.0) / (n + 3.0) * TAU, 1.75)
+	for i in n: _orb(a + (i + 2.0) / (n + 3.0) * TAU, 2.1)
 
 func _make_rain(px: float) -> void:
 	var g := clampf(px + (rnd() - 0.5) * 120, 44, 276)
-	for w in 2 + phase:
+	for w in 1 + phase:
 		if w > 0: g = clampf(g + (50.0 if rnd() < 0.5 else -50.0), 44, 276)
 		var bx := L + 8
 		while bx < R - 4:
-			if absf(bx - g) > 21: bricks.append({"x": bx, "y": -8.0, "vy": 0.0, "wait": 38 + w * 40 + int(rnd() * 6)})
+			if absf(bx - g) > 21: bricks.append({"x": bx, "y": -8.0, "vy": 0.0, "wait": 38 + w * 34 + int(rnd() * 6)})
 			bx += 16
-
-func doors_end() -> int:
-	var k := 0
-	for d in doors: k = maxi(k, d.at + JET)
-	return k
 
 # ---------- o que fica solto na sala ----------
 func _kill(p, ev: Array) -> void:
@@ -248,9 +259,9 @@ func in_jet(d: Dictionary, p) -> bool:
 func _step_orbs(p, ev: Array) -> void:
 	var keep := []
 	for q in orbs:
-		q.vy += q.g; q.x += q.vx; q.y += q.vy
-		if overlap(p.x, p.y, p.w, p.h, q.x - 3, q.y - 3, 6, 6): _kill(p, ev)
-		if q.x > L - 4 and q.x < R + 4 and q.y < FLOOR - 2 and q.y > -8: keep.append(q)
+		q.vy += q.g; q.x += q.vx; q.y += q.vy; q.life -= 1
+		if q.life > 6 and overlap(p.x, p.y, p.w, p.h, q.x - 3, q.y - 3, 6, 6): _kill(p, ev)
+		if q.life > 0 and q.x > L - 4 and q.x < R + 4 and q.y < FLOOR - 2 and q.y > -8: keep.append(q)
 	orbs = keep
 
 func _step_bricks(p, ev: Array) -> void:

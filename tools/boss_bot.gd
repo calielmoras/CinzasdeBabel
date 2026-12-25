@@ -1,6 +1,7 @@
 extends SceneTree
 # Robô de QA: joga contra Sem simulando futuros possíveis e prova que o chefe é vencível.
 # godot --headless -s tools/boss_bot.gd -- [semente]
+const GOLPES := ["risco", "queda", "preces", "anel", "chuva", "portas", "raio"]
 const ACT := [[0,0,0,0],[1,0,0,0],[-1,0,0,0],[0,0,1,0],[1,0,1,0],[-1,0,1,0],[1,0,0,1],[-1,0,0,1],[0,-1,0,1],[1,-1,0,1],[-1,-1,0,1],[1,1,0,1],[-1,1,0,1],[0,1,0,0]]
 func inp(a: Array, f: int) -> Dictionary:
 	return {"x": a[0], "y": a[1], "jump": a[2] == 1, "dash": a[3] == 1 and f < 3, "grab": false}
@@ -20,7 +21,7 @@ func _init():
 	var room = Phys.make_room(def); Phys.reset_room(room)
 	var p = Phys.make_player(room); var b = Boss.new(); b.seed_ = seed_; b.restart()
 	var rng := RandomNumberGenerator.new(); rng.seed = seed_
-	var deaths := 0; var n := 0; var log: Array = []; var phase_log := []
+	var over := 0; var deaths := 0; var n := 0; var log: Array = []; var phase_log := []
 	while b.mode != "dead" and n < 6500 and deaths < 12:
 		var best := -1e9; var ba: Array = ACT[0]; var bh := 12
 		for a in ACT:
@@ -42,11 +43,13 @@ func _init():
 		for f in 4:
 			var ev := []; n += 1
 			var i = inp(ba, f); log.append([i.x, i.y, int(i.jump), int(i.dash), 0])
-			Phys.step(room, p, i, ev); Phys.step_objects(room, p, ev, true); b.step(room, p, ev)
+			Phys.step(room, p, i, ev); Phys.step_objects(room, p, ev, true); var before: int = b.left(); b.step(room, p, ev)
+			if ev.any(func(e): return e.begins_with("boss:") and e.substr(5) in GOLPES) and before > 0: over += 1; print("SOBREPOSTO: ", ev, " com ", before, " quadros do golpe anterior")
 			for e in ev: if e in ["boss:hit", "boss:phase", "boss:dead"]: phase_log.append(e + "@" + str(n))
 			if p.dead:
 				deaths += 1; phase_log.append("MORTE f%d %s@%d" % [b.phase, b.mode, n])
 				room.enemies = []; p = Phys.make_player(room); b.restart(); break
+	print("golpes sobrepostos=", over)
 	print("CHEFE semente=", seed_, " vencido=", b.mode == "dead", " mortes=", deaths, " quadros=", n, " ", phase_log)
 	if b.mode == "dead" and deaths == 0:
 		var f = FileAccess.open("res://tools/boss_solution.json", FileAccess.WRITE); f.store_string(JSON.stringify({"seed": seed_, "inputs": log}))
