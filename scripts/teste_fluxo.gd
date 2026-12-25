@@ -285,6 +285,14 @@ func segredos() -> void:
 	var id: String = S[0].def.id; await go(id); ok("entrar nela não conta como avanço", g.top < g.room_index(id) or not g.ROOMS[g.top].def.get("sec", 0)); for w in g.room.words: g.words[w.id] = true; w.got = true
 	g.p.door = 0; g.p.exited = true; g.cross(); await until(func(): return here() != id and g.state == "play", 100); ok("achada, aparece no mapa como vencida", g.seen.has(id) and g.room_done(id)); g.act("back"); g.do_menu("map"); await wait(2); await shot("s_mapa"); g.act("back"); g.act("back")
 	print("IMPULSO"); fresh(); await go("3-1"); ok("antes da chama, sem impulso", g.p.max_dashes == 0); g.has_dash = true; await go("1-1"); ok("depois dela, o impulso vale também embaixo", g.p.max_dashes == 1)
+	print("CRISTAL"); fresh(); g.no_talk = true; await go("1-15"); g._new_dag(); Phys.reset_room(g.room); var foi := []; var quedas: int = g.deaths
+	ok("antes da chama, Dag entra na sala dos cristais sem impulso", g.p.max_dashes == 0 and g.p.dashes == 0)
+	for f in m.unroll(m.routes()["1-15"].i):
+		m.press(f); await m.get_tree().physics_frame
+		if here() != "1-15" or g.fade_dir == 1 or g.state == "slide": break
+		if g.p.dashes > 0 and foi.size() < 1: await shot("s_cristal"); foi.append(1)
+	m.free_keys(); ok("de cristal em cristal, pega a palavra e volta sem cair e sem ter aprendido o impulso", g.words.size() == 1 and g.deaths == quedas and not g.has_dash)
+	await until(func(): return here() == "1-5" and g.state == "play", 120); ok("e sai de volta na 1-5, sem levar o impulso emprestado", here() == "1-5" and g.p.max_dashes == 0 and g.p.dashes == 0); g.no_talk = false
 	print("MURAL"); fresh(); g.has_dash = true; for q in ["boaz2", "fica", "boaz7"]: g.talked[q] = true
 	for i in g.ROOMS.size():
 		var def: Dictionary = g.ROOMS[i].def

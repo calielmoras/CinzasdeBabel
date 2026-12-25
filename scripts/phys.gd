@@ -724,11 +724,11 @@ static func step_objects(r: Room, p: Player, ev: Array, with_enemies: bool) -> v
 		if p.vy >= 0 and overlap(p.x, p.y, p.w, p.h, s.x, s.y, s.w, s.h):
 			p.vy = SPRING; p.dash_t = 0; p.dashes = p.max_dashes; p.stamina = STAMINA; p.coyote = 0; p.climbing = false; p.wj_force = 0; p.ry = 0
 			s.t = 10; ev.append("spring")
-	for c in r.crystals:
+	for c in r.crystals:                                     # o cristal empresta um impulso, mesmo a quem ainda não aprendeu
 		if c.t > 0:
 			c.t -= 1; continue
-		if p.dashes < p.max_dashes and overlap(p.x, p.y, p.w, p.h, c.x, c.y, c.w, c.h):
-			p.dashes = p.max_dashes; p.stamina = STAMINA; c.t = CRYSTAL_RESPAWN; ev.append("crystal")
+		if p.dashes < 1 and overlap(p.x, p.y, p.w, p.h, c.x, c.y, c.w, c.h):
+			p.dashes = 1; p.stamina = STAMINA; c.t = CRYSTAL_RESPAWN; ev.append("crystal")
 	for q in r.gain:
 		if not q.got and overlap(p.x, p.y, p.w, p.h, q.x, q.y, q.w, q.h): q.got = true; p.max_dashes = 1; p.dashes = 1; ev.append("gain")
 	for k in r.crumbles:

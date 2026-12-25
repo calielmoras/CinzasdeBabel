@@ -31,6 +31,8 @@ t('sai pelo vão do teto', () => { const s = sala(poco, vaos); s.p.x = 4 * T + 5
 console.log('IMPULSO APRENDIDO');
 t('sem impulso, X não faz nada', () => { const s = chao('#.P....................#', { dash: 0 }).run(5, { x: 1, dash: true }); return all(eq(s.log.includes('dash'), false), eq(s.p.maxDashes, 0)); });
 t('a chama ensina o impulso', () => { const s = chao('#.P...j................#', { dash: 0 }).run(40, { x: 1 }); return all(eq(s.log.includes('gain'), true), eq(s.p.maxDashes, 1), eq(s.p.dashes, 1)); });
+t('o cristal empresta um impulso a quem não aprendeu', () => { const s = chao('#.P...D................#', { dash: 0 }).run(30, { x: 1 }); const d = s.p.dashes; s.run(1, { x: 1, dash: true }); return all(eq(d, 1), eq(s.log.includes('dash'), true), eq(s.p.dashes, 0), eq(s.p.maxDashes, 0)); });
+t('gasto o impulso do cristal, o chão não devolve outro', () => { const s = chao('#.P...D................#', { dash: 0 }).run(30, { x: 1 }).run(1, { x: 1, dash: true }).run(60); return all(eq(s.p.onGround, true), eq(s.p.dashes, 0)); });
 
 console.log('TIJOLO SOLTO');
 t('empurra a 0,8 px por quadro', () => { const s = chao('#.P....................#', { blocks: [[4, 4]] }); s.run(10, { x: 1 }); const x = s.room.blocks[0].x, d = s.run(50, { x: 1 }).room.blocks[0].x - x; return all(eq(d, 40), eq(s.p.x + 6, s.room.blocks[0].x)); });

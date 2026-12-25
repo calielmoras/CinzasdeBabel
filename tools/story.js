@@ -14,6 +14,7 @@
     '1-4': 'Lâmpada acesa é ponto de retorno: se cair, você volta para ela',
     '1-7': 'Parede azul é lisa: não dá para agarrar. O tijolo dá para empurrar',
     '1-10': 'Junto do tijolo, segure {k:grab} e ande para puxar',
+    '1-15': 'O cristal empresta um impulso: no ar, direção + {k:dash}',
     '5-12': 'Peregrino parado em cima de você? {k:up} + {k:dash} solta ele',
     '10-5': 'Quando brilhar dourado, atravesse com o impulso'
   };

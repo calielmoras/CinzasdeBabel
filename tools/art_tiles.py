@@ -224,7 +224,7 @@ def wallback(tile, back, th, rng, solid):
 
 def deco(img, q, solid):
     """casas, poço, templo, torre… pintados atrás de tudo; [tipo, coluna, linha do chão, largura, altura] em blocos"""
-    k, tx, ty, w, h = q; ra = R['ruin']; rng = np.random.default_rng(tx*131+len(k)*7+w); H, W = solid.shape
+    k, tx, ty, w, h = q[:5]; ra = R['ruin']; rng = np.random.default_rng(tx*131+len(k)*7+w); H, W = solid.shape
     X, Y1 = tx*8, (ty+1)*8; w *= 8; h *= 8; Y0 = Y1-h; c = lambda i: tuple(int(v) for v in ra[i]); mix = lambda a, b, t: tuple(int(p+(o-p)*t) for p, o in zip(a, b))
     def P(x, y, col): put(img, x, y, col) if 0 <= y < H and 0 <= x < W and not solid[y, x] else None
     def box(x, y, ww, hh, f):
@@ -272,10 +272,15 @@ def deco(img, q, solid):
         for i, cc in enumerate(('#ffc850','#c8d0e0','#d8434a','#8fd0c0','#ffc850','#e0d0b0','#a86ad0')): x = X+4+i*8; box(x, Y1-20-(i % 3), 4, 4+(i % 3), hx(cc)); P(x, Y1-20-(i % 3), (255,255,255)); (i % 2) and box(x+1, Y0+13, 1, 6, hx('#8a7a68')); (i % 2) and box(x, Y0+19, 3, 4, hx(cc))
     elif k == 'lamp':
         cx = X+4; box(cx-1, Y0+10, 2, h-10, c(1)); box(cx-3, Y1-3, 6, 3, c(2)); box(cx-4, Y0+1, 8, 10, c(0)); box(cx-3, Y0+3, 6, 6, hx('#3a3448')); box(cx-3, Y0, 6, 1, c(4))
-    elif k == 'varal':
-        for i in range(w): y = Y0+int(10*math.sin(i/w*3.14)); P(X+i, y, c(4)); 
-        for n in range(6, w-10, 15):
-            cc = hx(['#8a5a6a','#c9b48c','#5a7a8a','#a5604a'][int(rng.integers(0, 4))]); y = Y0+int(10*math.sin(n/w*3.14)); L = int(8+rng.random()*6); box(X+n, y+1, 8, L, lambda i, j: mix(cc, (0,0,0), .25 if (i-X-n) % 4 == 3 else 0))
+    elif k == 'varal':                                            # [varal, coluna, telhado da esquerda, largura, altura da estaca, telhado da direita, altura da estaca]: as linhas são as dos telhados
+        (ya, yb), x2 = [(ln-n)*8+2 for ln, n in ((ty, q[4]), (q[5], q[6]))], X+w
+        corda = lambda i: int(ya+(yb-ya)*i/w+10*math.sin(i/w*3.14))
+        for px, topo, pe in ((X, ya, ty*8), (x2, yb, q[5]*8)):
+            box(px-2, topo-3, 5, 2, c(0)); box(px-1, topo-2, 3, pe-topo+2, lambda i, j: hx('#8a6248') if i == px else c(0)); box(px-1, topo-3, 3, 1, c(4)); box(px-3, pe-3, 7, 3, lambda i, j: c(2) if j == pe-3 else c(0))
+        for i in range(w+1): P(X+i, corda(i), c(4))
+        for px, topo in ((X, ya), (x2, yb)): box(px-1, topo-1, 3, 3, c(5)); P(px, topo+2, c(4))                      # o nó
+        for n in range(8, w-12, 15):
+            cc = hx(['#8a5a6a','#c9b48c','#5a7a8a','#a5604a'][int(rng.integers(0, 4))]); y = corda(n+4); L = int(8+rng.random()*6); box(X+n, y+1, 8, L, lambda i, j: mix(cc, (0,0,0), .25 if (i-X-n) % 4 == 3 else 0))
     elif k == 'arvore':
         cx = X+w//2; st = [(cx, Y1, -1.57, h*.42, 4)]
         while st:

@@ -469,9 +469,9 @@ function stepObjects(room, p, ev, withEnemies) {
       s.t = 10; ev.push('spring');
     }
   }
-  for (const c of room.crystals) {
+  for (const c of room.crystals) {                            // o cristal empresta um impulso, mesmo a quem ainda não aprendeu
     if (c.t > 0) { c.t--; continue; }
-    if (p.dashes < p.maxDashes && overlap(p, c)) { p.dashes = p.maxDashes; p.stamina = K.STAMINA; c.t = K.CRYSTAL_RESPAWN; ev.push('crystal'); }
+    if (p.dashes < 1 && overlap(p, c)) { p.dashes = 1; p.stamina = K.STAMINA; c.t = K.CRYSTAL_RESPAWN; ev.push('crystal'); }
   }
   for (const q of room.gain) if (!q.got && overlap(p, q)) { q.got = true; p.maxDashes = 1; p.dashes = 1; ev.push('gain'); }
   for (const k in room.crumbles) {
