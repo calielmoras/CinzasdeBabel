@@ -1,4 +1,4 @@
-# BABEL — peças dos quebra-cabeças da versão 5 e Boaz segurando a porta. Desenho original.
+# BABEL — peças dos quebra-cabeças da versão 5 e Abrão segurando a tenda. Desenho original.
 import math, sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
@@ -97,11 +97,11 @@ def flame(f):
     return outline(im, '#5a1f14')
 sheet('chama', [flame(f) for f in range(4)])
 
-# ---------------------------------------------------------------- vulto: Sem visto de longe, só o contorno e a lamparina (36x34)
-a = np.array(Image.open(f'{OUT}/sem.png').convert('RGBA')); fr = []
+# ---------------------------------------------------------------- vulto: alguém que mora na torre, visto de longe, só o contorno e os olhos (36x34)
+a = np.array(Image.open(f'{OUT}/mae.png').convert('RGBA')); fr = []
 for f in range(2):
     q = a[:, f*36:(f+1)*36].copy(); m = q[..., 3] > 0; lum = q[..., :3].max(2); yy, xx = np.mgrid[0:q.shape[0], 0:36]
-    lamp = m & (xx >= 24) & (yy >= 12) & (yy <= 22) & (q[..., 0].astype(int) > 180) & (q[..., 2] < 190); s = q.copy(); s[m] = (*hx('#1d1428'), 255); edge = m.copy(); edge[:, 1:] &= m[:, :-1]; s[m & ~edge] = (*hx('#5a4668'), 255); s[lamp] = q[lamp]; fr.append(s)
+    lamp = m & (q == (*hx('#ffe9a0'), 255)).all(2); s = q.copy(); s[m] = (*hx('#1d1428'), 255); edge = m.copy(); edge[:, 1:] &= m[:, :-1]; s[m & ~edge] = (*hx('#5a4668'), 255); s[lamp] = q[lamp]; fr.append(s)
 sheet('vulto', fr)
 
 # ---------------------------------------------------------------- peregrino 20x22: gente que virou pedra com os braços para a luz; pés em y=21
@@ -114,18 +114,18 @@ def pil(f):
     return outline(im)
 sheet('peregrino', [pil(f) for f in range(4)])
 
-# ---------------------------------------------------------------- Boaz segurando a porta sobre a cabeça (36x40, pés em y=39; topo da porta 24 px acima dos pés)
+# ---------------------------------------------------------------- Abrão segurando a tenda sobre a cabeça (36x40, pés em y=39; topo da tenda 24 px acima dos pés)
 import art_gente as G
 def hold(f):
     im = cv(36, 40); P = G.BP
     st(im, G.LEG['i'], 14, 34, P); st(im, ["S.cCCLCCCc.S","ScCCLCCCCCcS",".cCLCCCCCCc.","..LCCCCCCn..","..nCCCCCCn..","..llllllll..","..nCCCCCCn.."], 12, 27+f, P)
     st(im, G.BH, 13, 18+f, P); st(im, ["S","S","S","S","S","S"], 11, 19+f, P); st(im, ["S","S","S","S","S","S"], 24, 19+f, P); st(im, ["d","d","d"], 10, 21+f, P); st(im, ["d","d","d"], 25, 21+f, P)
     im = outline(im); D = {**G.DO, 'k':'#1a0f1e'}
-    st(im, ["kLLLLLLLLLLLLLLLLk","kAAaAAAaAAAaAAAagk","kaadaaadaaadaaaddk","kkkkkkkkkkkkkkkkkk"], 9, 15, D); return im
-sheet('boaz_segura', [hold(0), hold(1)])
+    st(im, [".kkkkkkkkkkkkkkkk.","kLLLrRLLLLLLrRLLLk","kAAArRAAAAAArRAAak","kaaarraaaaaarraaak",".kkkkkkkkkkkkkkkk."], 9, 15, D); return im
+sheet('abrao_segura', [hold(0), hold(1)])
 
 if __name__ == '__main__':
-    names = ['simbolos','tijolo','ferro','espelho','olho','farol','facho','sombra','chama','vulto','peregrino','boaz_segura']; S = Image.new('RGB', (300, 260), (90, 80, 110)); y = 2
+    names = ['simbolos','tijolo','ferro','espelho','olho','farol','facho','sombra','chama','vulto','peregrino','abrao_segura']; S = Image.new('RGB', (300, 260), (90, 80, 110)); y = 2
     x = 2; rh = 0
     for n in names:
         i = Image.open(f'{OUT}/{n}.png').convert('RGBA')

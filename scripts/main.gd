@@ -4,7 +4,8 @@ extends Node2D
 const W := 320
 const H := 184
 const T := 8
-const SAVE_PATH := "user://save5.json"
+const SAVE_PATH := "user://save5.json"      # jornada 1: o arquivo de quem já jogava antes das três jornadas
+const SLOTS := 3
 const SETTINGS_PATH := "user://settings.json"
 
 var FLOORS: Array
@@ -38,14 +39,17 @@ var ctrl_col = 0
 var top = 0                 # sala mais alta alcançada
 var done = false            # já viu o final
 var pad: Pad
-var boaz := Boaz.new()
+var abrao := Abrao.new()
+var abrao_along := false       # na troca de sala em curso, Abrão vem andando atrás de Dag
 var entry = 0               # porta por onde Dag entrou: é para lá que volta quem cai
 var mem = {}                # sala -> {"s": resolvida, "pg": peças como ficaram}
 var seen = {}               # salas visitadas
-var murals = {}             # pedaços da profecia já iluminados
+var murals = {}             # pedaços do mural já iluminados
 var has_dash = false        # a chama do andar 3
 var slide = {}              # travessia em curso entre duas salas
 var pecas := Pecas.new(self)
+var cidade := Cidade.new(self)
+var luta := BossDraw.new(self)      # desenho e som da luta contra Sem
 var cine: Cine = null
 var wake_t = -1             # Dag acordando na cratera
 var hint_raw = ""
@@ -57,6 +61,8 @@ var testing = false
 var frames = 0
 var talked = {}
 var assist = false
+var slot = 0                # jornada em uso (0 a 2): é nela que o jogo grava
+var slot_pick = 0           # jornada escolhida para apagar, à espera do sim
 var dead_t = 0
 var fade = 0.0
 var fade_dir = 0
@@ -97,7 +103,7 @@ var vp: SubViewport
 var world: Node2D
 var view: ColorRect
 var boss_box: Control
-var boss_pips: Label
+var boss_bar: Array = []       # moldura, o que acabou de sair, o que falta, brilho
 var glow_node: Node2D
 var dark_rect: ColorRect
 var top_node: Node2D
@@ -169,7 +175,7 @@ func _ready() -> void:
 	if "--autotest=" in " ".join(OS.get_cmdline_user_args()): add_child(load("res://scripts/teste.gd").new(self))
 
 # ---------- entrada ----------
-const ACTIONS := [["left", "Esquerda"], ["right", "Direita"], ["up", "Cima"], ["down", "Baixo"], ["jump", "Pular"], ["dash", "Impulso de luz"], ["grab", "Agarrar"], ["use", "Conversar / agir"], ["call", "Chamar Boaz"], ["pause", "Pausa"]]
+const ACTIONS := [["left", "Esquerda"], ["right", "Direita"], ["up", "Cima"], ["down", "Baixo"], ["jump", "Pular"], ["dash", "Impulso de luz"], ["grab", "Agarrar"], ["use", "Conversar / agir"], ["call", "Chamar Abrão"], ["pause", "Pausa"]]
 var binds = {}   # acao -> {"k": [teclas físicas], "j": ["b0", "a5+"...]}  (b = botão, a = eixo e sentido)
 
 func _default_binds() -> void:
@@ -193,10 +199,10 @@ func _apply_binds() -> void:
 			var e = InputEventKey.new(); e.physical_keycode = int(k); InputMap.action_add_event(a, e)
 		for c in binds[a].j: InputMap.action_add_event(a, _joy_event(c))
 
-# conversar e chamar Boaz podem dividir o mesmo botão
+# conversar e chamar Abrão podem dividir o mesmo botão
 func _share(a: String, b: String) -> bool: return a in ["use", "call"] and b in ["use", "call"]
 
-# opções gravadas antes do botão de Boaz: até a versão 4 o B também dava o impulso, e isso ficava guardado
+# opções gravadas antes do botão de Abrão: até a versão 4 o B também dava o impulso, e isso ficava guardado
 func _old_binds() -> void:
 	if binds.dash.j.size() > 1: binds.dash.j.erase("b1")
 	for q in [["k", [KEY_E, KEY_Q, KEY_F, KEY_R, KEY_T, KEY_G, KEY_H]], ["j", ["b1", "b3", "a4+", "b7", "b8"]]]:
@@ -232,6 +238,7 @@ func tr_(txt: String) -> String:
 		if txt.contains("{k:" + a + "}"):
 			var dev = "j" if using_pad else "k"
 			txt = txt.replace("{k:" + a + "}", code_name(dev, binds[a][dev][0]))
+	if txt.contains("{quedas}"): txt = txt.replace("{quedas}", "uma vez" if deaths == 1 else "%d vezes" % deaths)
 	return txt
 
 func _set_pad(on: bool, d := -1) -> void:
@@ -264,18 +271,18 @@ func read_input() -> Dictionary:
 	var y = (1 if Input.is_action_pressed("down") else 0) - (1 if Input.is_action_pressed("up") else 0)
 	return {"x": x, "y": y, "jump": Input.is_action_pressed("jump"), "dash": Input.is_action_pressed("dash"), "grab": Input.is_action_pressed("grab"), "use": Input.is_action_pressed("use"), "call": Input.is_action_pressed("call")}
 
-# chamar Boaz: vale o aperto. Quem aperta no ar é atendido ao pousar.
-# No controle, B serve para conversar e para chamar Boaz: perto de alguém ou de uma peça, vale a conversa ou a peça.
+# chamar Abrão: vale o aperto. Quem aperta no ar é atendido ao pousar.
+# No controle, B serve para conversar e para chamar Abrão: perto de alguém ou de uma peça, vale a conversa ou a peça.
 var call_was = false
 var call_t = 0
 func _call_now(inp: Dictionary) -> bool:
 	if call_t > 0: call_t -= 1
-	if inp.call and not call_was and room.has_boaz and not (inp.use and (near_who != null or _near_piece())): call_t = 1 if no_talk else 24
+	if inp.call and not call_was and room.has_abrao and not (inp.use and (near_who != null or _near_piece())): call_t = 1 if no_talk else 24
 	call_was = inp.call
 	return call_t > 0
 
 func _near_piece() -> bool:
-	return room.mirrors.any(func(q): return not q.fix and Phys.near_piece(p, q)) or room.torches.any(func(q): return Phys.near_piece(p, q))
+	return room.mirrors.any(func(q): return not q.fix and Phys.near_piece(p, q)) or room.torches.any(func(q): return Phys.near_piece(p, q)) or not cidade.near().is_empty()
 
 var axis_on = {}            # eixos empurrados: um empurrão conta uma vez só
 func _input(e: InputEvent) -> void:
@@ -404,13 +411,19 @@ func ctrl_act(a: String) -> void:
 var diary_box: Control
 var diary_h: Label
 var diary_pg = 0
-# mapa do andar, mural da profecia e quem Dag já conheceu
+# mapa do andar, mural e quem Dag já conheceu
 func diary_draw() -> void:
 	for c in diary_box.get_children(): c.queue_free()
-	diary_pg = posmod(diary_pg, 3); diary_h.text = ["%s" % ROOMS[idx].floor.name, "O mural", "Quem eu conheci"][diary_pg]
+	var known = []
+	for q in S.PEOPLE:
+		var last = ""
+		for st in q.steps: if talked.has(st[0]): last = st[1]
+		if last != "": known.append([q, last])
+	var pages = 2 + maxi(1, ceili(known.size() / 6.0))
+	diary_pg = posmod(diary_pg, pages); diary_h.text = ["%s" % ROOMS[idx].floor.name, "O mural", "Quem eu conheci"][mini(diary_pg, 2)]
 	var put = func(txt: String, x: float, y: float, w: float, size: int, col: Color, al: int) -> Label:
 		var q = _lbl(txt, font_vt, size, col, al); q.position = Vector2(x, y); q.size = Vector2(w, 12); q.mouse_filter = Control.MOUSE_FILTER_IGNORE; diary_box.add_child(q); return q
-	match diary_pg:
+	match mini(diary_pg, 2):
 		0:
 			var c = Control.new(); c.size = Vector2(W, 140); c.position = Vector2(0, 22); c.mouse_filter = Control.MOUSE_FILTER_IGNORE; c.draw.connect(_map_paint.bind(c)); diary_box.add_child(c)
 		1:
@@ -420,20 +433,16 @@ func diary_draw() -> void:
 				var f = TextureRect.new(); var a = AtlasTexture.new(); a.atlas = tex.mural; a.region = Rect2(k * Pecas.MW, 0, Pecas.MW, Pecas.MH); f.texture = a; f.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; f.position = Vector2(x, y); f.size = Vector2(72, 42); f.modulate = Color.WHITE if on else Color(0.06, 0.05, 0.08)
 				f.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR; f.mouse_filter = Control.MOUSE_FILTER_IGNORE; diary_box.add_child(f)
 			if murals.is_empty(): put.call("Ainda não vi nenhum pedaço inteiro.", 0, 142, W, 11, DIM, HORIZONTAL_ALIGNMENT_CENTER)
-			elif talked.has("icabode8"): put.call("Não é ordem. É pedido.", 0, 142, W, 11, INK, HORIZONTAL_ALIGNMENT_CENTER)
+			elif talked.has("sala8"): put.call("Não é profecia. É uma mãe com medo.", 0, 142, W, 11, INK, HORIZONTAL_ALIGNMENT_CENTER)
 		2:
-			var L = []
-			for q in S.PEOPLE:
-				var last = ""
-				for st in q.steps: if talked.has(st[0]): last = st[1]
-				if last != "": L.append([q, last])
+			var L = known.slice((diary_pg - 2) * 6, (diary_pg - 1) * 6)
 			for k in L.size():
 				var q = L[k][0]; var x = 8 + (k % 2) * 154; var y = 30 + int(k / 2) * 42
 				var f = TextureRect.new(); f.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; f.texture = tex["face_" + q.face]; f.position = Vector2(x, y); f.size = Vector2(34, 34); f.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST; f.mouse_filter = Control.MOUSE_FILTER_IGNORE; diary_box.add_child(f)
 				put.call(q.name, x + 38, y - 3, 112, 11, GOLD, HORIZONTAL_ALIGNMENT_LEFT)
 				var b = put.call(L[k][1], x + 38, y + 8, 112, 9, INK, HORIZONTAL_ALIGNMENT_LEFT); b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; b.add_theme_constant_override("line_spacing", -2); b.size = Vector2(112, 28)
 			if L.is_empty(): put.call("Ainda não conversei com ninguém.", 0, 80, W, 11, DIM, HORIZONTAL_ALIGNMENT_CENTER)
-	put.call("← %d de 3 →" % (diary_pg + 1), 0, 159, W, 11, GOLD, HORIZONTAL_ALIGNMENT_CENTER)
+	put.call("← %d de %d →" % [diary_pg + 1, pages], 0, 159, W, 11, GOLD, HORIZONTAL_ALIGNMENT_CENTER)
 
 # mapa: salas visitadas cheias; a próxima, só o contorno; ponto dourado = palavra que ficou para trás
 func _map_paint(c: Control) -> void:
@@ -446,7 +455,7 @@ func _map_paint(c: Control) -> void:
 	for e in L:
 		var d: Dictionary = ROOMS[e[0]].def; var q = Rect2((e[1].position * z + o).round(), (e[1].size * z).round()).grow(-1); var here = e[0] == idx
 		if not seen.has(d.id):
-			if d.doors.any(func(n): return seen.has(n.to)): c.draw_rect(q, Color("#5a4a50"), false, 1)
+			if d.doors.any(func(n): return seen.has(n.get("to", ""))): c.draw_rect(q, Color("#5a4a50"), false, 1)
 			continue
 		c.draw_rect(q, Color("#c98a3a") if here else Color("#5a4048")); c.draw_rect(q.grow(-1), Color("#8a5a34") if here else Color("#33242c"))
 		if room_done(d.id): c.draw_rect(Rect2(q.position + Vector2(2, 2), Vector2(q.size.x - 4, 1)), Color("#ffe08a"))
@@ -481,7 +490,7 @@ func list_fill() -> void:
 	match lst.kind:
 		"options":
 			lst.title = "Opções"
-			L = [["mus", "Música", "%d" % mus_vol], ["sfx", "Efeitos", "%d" % sfx_vol], ["fs", "Tela", "cheia" if is_full() else "janela"], ["vib", "Vibração", _on(pad.vibrate)], ["shake", "Tremor da tela", _on(shake_on)], ["flash", "Clarões", _on(flash_on)],
+			L = [["mus", "Música", "%d" % mus_vol], ["sfx", "Efeitos", "%d" % sfx_vol], ["fs", "Tela", "cheia" if is_full() else "janela"], ["vib", "Vibração do controle", "%d" % pad.vib], ["shake", "Tremor da tela", _on(shake_on)], ["flash", "Clarões", _on(flash_on)],
 				["pads", "Símbolos dos botões", pad.style_name()], ["ctrl", "Teclas e botões", ""], ["back", "Voltar", ""]]
 		"floors":
 			lst.title = "Andares"
@@ -493,8 +502,21 @@ func list_fill() -> void:
 			if top != idx: L.append(["go%d" % top, "De onde parei", ROOMS[top].floor.name])
 			L.append(["back", "Voltar", ""])
 		"confirm":
-			lst.title = "Nova jornada"; L = [["back", "Cancelar", ""], ["new!", "Apagar e recomeçar", ""]]
+			lst.title = "Jornada %d" % (slot_pick + 1); L = [["back", "Cancelar", ""], ["new!", "Apagar e recomeçar", ""]]
+		"slots_new", "slots_cont":                            # as três para começar; só as já começadas para continuar
+			lst.title = "Nova jornada" if lst.kind == "slots_new" else "Continuar"
+			for i in SLOTS:
+				var row = _slot_row(i)
+				if row.size() > 0: L.append(row)
+			L.append(["back", "Voltar", ""])
 	lst.rows = L; lst.i = clampi(lst.i, 0, L.size() - 1); list_draw()
+
+# linha de uma jornada na lista: onde parou e tempo; embaixo, palavras e quedas
+func _slot_row(i: int) -> Array:
+	var d = load_save(i); var nm = "Jornada %d" % (i + 1)
+	if d == null: return ["slot%d" % i, nm, "vazia", "Começar aqui"] if lst.kind == "slots_new" else []
+	var f = ROOMS[room_index(d.room)].floor
+	return ["slot%d" % i, "%s · %s" % [nm, "Torre vencida" if d.get("done") == true else ("Andar %d, " % int(f.n) if f.n > 0 else "") + f.name], fmt_time(int(d.frames)), "%d de %d palavras · %s" % [d.words.size(), TOTAL_WORDS, "1 queda" if int(d.deaths) == 1 else "%d quedas" % int(d.deaths)]]
 
 func _on(b: bool) -> String: return "ligado" if b else "desligado"
 func is_full() -> bool: return DisplayServer.window_get_mode() in [DisplayServer.WINDOW_MODE_FULLSCREEN, DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN]
@@ -503,23 +525,28 @@ func _words_in(def: Dictionary) -> int:
 	for w in words: if w.begins_with(def.id + ":"): n += 1
 	return n
 
+const NIVEIS := ["mus", "sfx", "vib"]      # opções que vão de 0 a 10
 func list_draw() -> void:
 	for c in list_box.get_children(): c.queue_free()
 	list_title.text = lst.title; list_note.text = "A jornada salva será apagada: palavras, conversas e salas." if lst.kind == "confirm" else ""
-	var n = lst.rows.size(); var y0 = 78 if n < 4 else 36
+	var n = lst.rows.size(); var y0 = 78 if n < 4 else 36; var tall = lst.kind.begins_with("slots"); var y1 = 44.0
 	for k in n:
-		var q = lst.rows[k]; var on = k == lst.i; var y = y0 + k * 10.6
-		var pn = Panel.new(); pn.add_theme_stylebox_override("panel", _box(GOLD if on else Color(0, 0, 0, 0), GOLD, 0, 2)); pn.position = Vector2(40, y); pn.size = Vector2(240, 11); list_box.add_child(pn)
+		var q = lst.rows[k]; var on = k == lst.i; var y = y1 if tall else y0 + k * 10.6
+		var h = 24 if q.size() > 3 else 11; y1 += h + 6
+		var pn = Panel.new(); pn.add_theme_stylebox_override("panel", _box(GOLD if on else Color(0, 0, 0, 0), GOLD, 0, 2)); pn.position = Vector2(40, y); pn.size = Vector2(240, h); list_box.add_child(pn)
 		var col = Color("#1a0f0a") if on else INK
 		var a = _lbl(q[1], font_vt, 11, col, HORIZONTAL_ALIGNMENT_LEFT if q[2] != "" else HORIZONTAL_ALIGNMENT_CENTER); a.position = Vector2(48, y - 1); a.size = Vector2(224, 12); list_box.add_child(a)
 		var b = _lbl(q[2], font_vt, 11, col, HORIZONTAL_ALIGNMENT_RIGHT); b.position = Vector2(48, y - 1); b.size = Vector2(224, 12); list_box.add_child(b)
-		if q[0] in ["mus", "sfx"]:                            # volume em dez degraus
+		if q.size() > 3:
+			var s = _lbl(q[3], font_vt, 11, col if on else DIM, HORIZONTAL_ALIGNMENT_LEFT); s.position = Vector2(48, y + 10); s.size = Vector2(224, 12); s.mouse_filter = Control.MOUSE_FILTER_IGNORE; list_box.add_child(s)
+			if on: s.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0))
+		if q[0] in NIVEIS:                                    # dez degraus
 			for z in 10: var c = ColorRect.new(); c.color = Color(col, 1.0 if z < int(q[2]) else 0.25); c.position = Vector2(190 + z * 6, y + 3); c.size = Vector2(4, 5); c.mouse_filter = Control.MOUSE_FILTER_IGNORE; list_box.add_child(c)
 		if on: for z in [a, b]: z.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0))
 		for z in [a, b]: z.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		pn.gui_input.connect(func(ev):
 			if ev is InputEventMouseButton and ev.pressed and state == "list":
-				if ev.button_index == MOUSE_BUTTON_LEFT: lst.i = k; act("right" if q[0] in ["mus", "sfx"] and ev.position.x > 120 else ("left" if q[0] in ["mus", "sfx"] else "ok"))
+				if ev.button_index == MOUSE_BUTTON_LEFT: lst.i = k; act("right" if q[0] in NIVEIS and ev.position.x > 120 else ("left" if q[0] in NIVEIS else "ok"))
 			elif ev is InputEventMouseMotion and state == "list" and lst.i != k: lst.i = k; list_draw.call_deferred())
 
 func list_close() -> void:
@@ -539,7 +566,7 @@ func list_act(a: String) -> void:
 		"mus": mus_vol = posmod(mus_vol + 1, 11) if press else clampi(mus_vol + d, 0, 10); _apply_volume()
 		"sfx": sfx_vol = posmod(sfx_vol + 1, 11) if press else clampi(sfx_vol + d, 0, 10); _apply_volume()
 		"fs": toggle_fullscreen()
-		"vib": pad.vibrate = not pad.vibrate; pad.buzz(0.5, 0.5, 0.2)
+		"vib": pad.vib = posmod(pad.vib + 1, 11) if press else clampi(pad.vib + d, 0, 10); pad.stop(); pad.buzz(0.5, 0.5, 0.25)      # treme já no nível novo
 		"shake": shake_on = not shake_on
 		"flash": flash_on = not flash_on
 		"pads": pad.forced = posmod(pad.forced + 1 + d, 5) - 1; refresh_prompts()
@@ -548,10 +575,17 @@ func list_act(a: String) -> void:
 			play_sfx("select")
 			if id == "back": list_close()
 			elif id == "ctrl": do_menu("ctrl")
-			elif id == "new!": list_back = []; show_scr("list", false); new_game()
+			elif id == "new!": list_back = []; show_scr("list", false); slot = slot_pick; new_game()
+			elif id.begins_with("slot"): _slot_ok(int(id.substr(4)))
 			elif id.begins_with("go"): list_back = []; show_scr("list", false); show_scr("pause", false); travel(int(id.substr(2)))
 			return
 	play_sfx("blip"); _save_settings(); list_fill()
+
+func _slot_ok(i: int) -> void:
+	if lst.kind == "slots_new" and load_save(i) != null: slot_pick = i; list_open("confirm"); return
+	var fresh = lst.kind == "slots_new"; list_back = []; show_scr("list", false); slot = i
+	if fresh: new_game()
+	else: continue_game()
 
 func travel(i: int) -> void:
 	_leave(0); state = "play"; freeze = 0; fade_dir = 1; wipe_seed = randi() % 999; on_fade = func(): enter_room(i, 0)
@@ -580,9 +614,10 @@ func _setup_nodes() -> void:
 	glow_tex = GradientTexture2D.new(); glow_tex.width = 64; glow_tex.height = 64; glow_tex.fill = GradientTexture2D.FILL_RADIAL
 	glow_tex.fill_from = Vector2(0.5, 0.5); glow_tex.fill_to = Vector2(1.0, 0.5)
 	var gr = Gradient.new(); gr.set_color(0, Color(1, 1, 1, 1)); gr.set_color(1, Color(1, 1, 1, 0)); gr.add_point(0.45, Color(1, 1, 1, 0.38)); glow_tex.gradient = gr
-	for n in ["dag", "dag_chao", "dag_queda", "dag_olhos", "dag_mini", "boaz", "noa", "icabode", "sem", "nata", "passaro", "fogueira", "tirza", "ofer", "judite", "abner", "jubal", "lia", "zimri", "hadassa",
-		"tijolo", "espelho", "olho", "farol", "facho", "ferro", "sombra", "chama", "vulto", "peregrino", "boaz_segura", "simbolos", "mural", "sino", "chave", "porta", "cadeado", "placa", "trocas", "grade", "brasa", "tocha", "glifos", "prece", "calado", "sussurro", "cristal", "cristal_off", "mola", "palavra", "lampada", "selo", "portao", "andaime", "balsa", "sem_corpo", "sem_mao", "sem_tijolo", "coracao"]:
+	for n in ["dag", "dag_chao", "dag_queda", "dag_olhos", "dag_mini", "abrao", "ofir", "isca", "isca_dorme", "isca_luz", "menina", "adina", "mae", "tera", "naor", "serugue", "reu", "pelegue", "heber", "sala", "arfaxade", "cena_trouxa", "sem", "passaro", "fogueira", "tirza", "ofer", "judite", "abner", "jubal", "zimri", "hadassa",
+		"tijolo", "espelho", "olho", "farol", "facho", "ferro", "sombra", "chama", "vulto", "peregrino", "abrao_segura", "simbolos", "mural", "sino", "chave", "porta", "cadeado", "placa", "trocas", "grade", "brasa", "tocha", "glifos", "prece", "calado", "sussurro", "cristal", "cristal_off", "mola", "palavra", "lampada", "selo", "portao", "andaime", "balsa", "sem_luta", "sem_tijolo"]:
 		tex[n] = load("res://art/spr/" + n + ".png")
+	for who in S.MOODS: for q in S.MOODS[who]: var f = "face_%s_%s" % [S.FACE[who], q]; tex[f] = load("res://art/spr/" + f + ".png")
 	for k in S.FACE:
 		var n = "face_" + S.FACE[k]
 		tex[n] = load("res://art/spr/" + n + ".png")
@@ -591,11 +626,13 @@ func _setup_nodes() -> void:
 func _setup_audio() -> void:
 	for n in ["Musica", "Efeitos"]:
 		AudioServer.add_bus(); AudioServer.set_bus_name(AudioServer.bus_count - 1, n)
+	for e in [radio_hp, radio_grao, radio_lp]: AudioServer.add_bus_effect(AudioServer.get_bus_index("Musica"), e)
+	radio_grao.mode = AudioEffectDistortion.MODE_ATAN; radio_set(0.0)
 	music = AudioStreamPlayer.new(); music.bus = "Musica"; add_child(music)
 	music_old = AudioStreamPlayer.new(); music_old.bus = "Musica"; add_child(music_old)
 	for k in 8:
 		var a = AudioStreamPlayer.new(); a.volume_db = -4; a.bus = "Efeitos"; add_child(a); sfx_players.append(a)
-	for n in ["jump", "walljump", "dash", "land", "die", "respawn", "spring", "crystal", "refill", "crumble", "word", "free", "talk", "blip", "select", "lamp", "hop", "tired", "seal", "gate", "slam", "roar", "aim", "beam", "gold", "hit", "brick", "bell", "key", "door", "plate", "tick", "wrong", "push", "thud", "press", "bars", "mirror", "eye", "torch", "gain", "hold", "mural"]:
+	for n in ["jump", "walljump", "dash", "land", "die", "respawn", "spring", "crystal", "refill", "crumble", "word", "free", "talk", "blip", "select", "lamp", "hop", "tired", "seal", "gate", "slam", "roar", "aim", "beam", "gold", "hit", "brick", "bell", "key", "door", "plate", "tick", "wrong", "push", "thud", "press", "bars", "mirror", "eye", "torch", "gain", "hold", "mural", "knock"]:
 		sfx[n] = load("res://audio/sfx_" + n + ".wav")
 
 func play_sfx(n: String, pitch := 1.0) -> void:
@@ -606,19 +643,36 @@ func play_sfx(n: String, pitch := 1.0) -> void:
 
 var music_old: AudioStreamPlayer
 var mus_tw: Tween
+const LUTA := ["boss", "boss2", "boss3"]      # uma por parte da luta: mesmo tamanho e mesma harmonia, cada vez mais pesada
 func play_music(n: String, xf := 0.9) -> void:
 	if cur_music == n: return
+	var from: float = music.get_playback_position() if n in LUTA and cur_music in LUTA and music.playing else 0.0      # de uma parte para outra, a música segue do mesmo compasso
 	cur_music = n
 	if mus_tw: mus_tw.kill()
 	music_old.stop(); var q = music_old; music_old = music; music = q      # a que tocava some aos poucos enquanto a nova entra
 	mus_tw = create_tween(); mus_tw.tween_property(music_old, "volume_db", -50.0, xf); mus_tw.tween_callback(music_old.stop)
-	var st: AudioStreamOggVorbis = load("res://audio/music_" + n + ".ogg"); st.loop = n not in ["fall", "collapse"]
+	var st: AudioStreamOggVorbis = load("res://audio/music_" + n + ".ogg"); st.loop = n not in ["collapse"] and n not in Cenas.MUSICA.values()
 	music.stream = st; music.volume_db = 0.0
-	if not muted: music.play()
+	if not muted: music.play(from)
+
+func _room_music() -> String: return "heart" if room.final else ("sinar" if ROOMS[idx].floor.pal == "ruin" else ROOMS[idx].floor.pal)
 
 func stop_music(secs := 0.4) -> void:
 	if mus_tw: mus_tw.kill()
 	cur_music = ""; mus_tw = create_tween(); mus_tw.tween_property(music, "volume_db", -50.0, secs); mus_tw.tween_callback(music.stop)
+
+# Com a pausa aberta, e em tudo que se abre a partir dela, a música continua, baixa e com som de rádio: sem graves, sem agudos e um pouco rouca.
+const RADIO_DB := 5.0        # os filtros e a rouquidão tiram uns 15 dB; isto devolve parte, e a música fica uns 10 dB mais baixa
+var radio := 0.0             # 0 = música limpa, 1 = rádio
+var radio_hp := AudioEffectHighPassFilter.new()
+var radio_grao := AudioEffectDistortion.new()
+var radio_lp := AudioEffectLowPassFilter.new()
+func radio_set(v: float) -> void:
+	radio = v
+	radio_hp.cutoff_hz = 20.0 * pow(320.0 / 20.0, v); radio_lp.cutoff_hz = 20000.0 * pow(2300.0 / 20000.0, v)      # em oitavas, para o ouvido sentir uma passagem por igual
+	radio_grao.drive = 0.35 * v; radio_grao.post_gain = RADIO_DB * v
+	var b = AudioServer.get_bus_index("Musica")
+	for i in AudioServer.get_bus_effect_count(b): AudioServer.set_bus_effect_enabled(b, i, v > 0.0)      # fora da pausa, a música sai intocada
 
 func _apply_volume() -> void:
 	for q in [["Musica", mus_vol], ["Efeitos", sfx_vol]]:
@@ -667,8 +721,10 @@ func _setup_ui() -> void:
 	card.modulate.a = 0
 	# vida do chefe
 	boss_box = Control.new(); boss_box.mouse_filter = Control.MOUSE_FILTER_IGNORE; ui.add_child(boss_box)
-	var bn = _lbl("SEM, O PRIMEIRO A CRER", font_px, 8, GOLD); bn.position = Vector2(0, 160); bn.size = Vector2(W, 10); boss_box.add_child(bn)
-	boss_pips = _lbl("", font_px, 8, INK); boss_pips.position = Vector2(0, 170); boss_pips.size = Vector2(W, 10); boss_box.add_child(boss_pips); boss_box.visible = false
+	var bn = _lbl("SEM", font_px, 8, GOLD); bn.position = Vector2(0, 159); bn.size = Vector2(W, 10); boss_box.add_child(bn)
+	for q in [[60, 171, 200, 7, "#1a0f1e"], [61, 172, 198, 5, "#fff0cf"], [61, 172, 198, 5, "#d98a24"], [61, 172, 198, 2, "#ffd860"]]:
+		var c = ColorRect.new(); c.position = Vector2(q[0], q[1]); c.size = Vector2(q[2], q[3]); c.color = Color(q[4]); c.mouse_filter = Control.MOUSE_FILTER_IGNORE; boss_box.add_child(c); boss_bar.append(c)
+	boss_box.visible = false
 	# diálogo
 	dlg_panel = PanelContainer.new(); dlg_panel.add_theme_stylebox_override("panel", _box(Color("#140c10ee"), Color("#6b4a3a"), 2, 3))
 	dlg_panel.position = Vector2(8, 128); dlg_panel.size = Vector2(W - 16, 50); dlg_panel.custom_minimum_size = Vector2(W - 16, 50)
@@ -763,7 +819,7 @@ func refresh_labels() -> void:
 		for b in menus[m].get_children():
 			var a = b.get_meta("a")
 			if a == "assist": b.text = "Assistência: " + ("impulso infinito" if assist else "desligada")
-			elif a == "cont": b.visible = load_save() != null; b.disabled = not b.visible
+			elif a == "cont": b.visible = last_slot() >= 0; b.disabled = not b.visible
 
 func show_scr(n: String, on: bool) -> void:
 	scr[n].visible = on
@@ -773,14 +829,15 @@ func do_menu(a: String) -> void:
 	play_sfx("select")
 	match a:
 		"new":
-			if load_save() != null: list_open("confirm")
-			else: new_game()
+			list_open("slots_new")                            # o cursor já vem na primeira vazia
+			for i in SLOTS: if load_save(i) == null: lst.i = i; list_draw(); break
 		"cont":
-			var d = load_save()
-			if d == null: refresh_labels(); return
-			_use_save(d); show_scr("title", false)
-			if done: enter_room(room_index("0-3"), 0, false); toast("Antes da queda", "todos os andares estão abertos em Pausa, Andares")
-			else: enter_room(idx, entry, true)
+			var last = last_slot()
+			if last < 0: refresh_labels(); return
+			if range(SLOTS).filter(func(i): return load_save(i) != null).size() == 1: slot = last; continue_game(); return
+			list_open("slots_cont")                           # o cursor já vem na jogada por último
+			for k in lst.rows.size(): if lst.rows[k][0] == "slot%d" % last: lst.i = k
+			list_draw()
 		"options", "floors": list_open(a)
 		"credits": show_credits("title")
 		"ctrl":
@@ -801,14 +858,21 @@ func do_menu(a: String) -> void:
 		"quit_game":
 			get_tree().quit()
 
+func continue_game() -> void:
+	var d = load_save()
+	if d == null: to_title(); return
+	_use_save(d); show_scr("title", false)
+	if done: enter_room(room_index("0-3"), 0, false); toast("Antes da queda", "todos os andares estão abertos em Pausa, Andares")
+	else: enter_room(idx, entry, true)
+
 func new_game() -> void:
-	words = {}; deaths = 0; frames = 0; talked = {}; picks = {}; mem = {}; seen = {}; murals = {}; has_dash = false; idx = 0; entry = 0; top = 0; done = false
+	assist = false; words = {}; deaths = 0; frames = 0; talked = {}; picks = {}; mem = {}; seen = {}; murals = {}; has_dash = false; idx = 0; entry = 0; top = 0; done = false
 	show_scr("title", false); start_fall()
 
 func to_title() -> void:
 	boss = null; boss_box.visible = false; state = "title"; show_scr("title", true); hud_l.visible = false; hud_r.visible = false; dlg_panel.visible = false
-	refresh_labels(); sel.title = 0; menu_draw("title"); play_music("title"); cine = null; list_back = []; wake_t = -1; shake = 0; boaz.on = false; slide = {}; prompt.visible = false
-	room = null; p = null; _set_pal("sand"); title_room = true; card_t = 0; card.modulate.a = 0; hint_t = 0; toast_t = 0
+	refresh_labels(); sel.title = 0; menu_draw("title"); play_music("title"); cine = null; list_back = []; wake_t = -1; shake = 0; abrao.on = false; slide = {}; prompt.visible = false
+	cena = {}; cena_em = 0; room = null; p = null; _set_pal("sand"); title_room = true; card_t = 0; card.modulate.a = 0; hint_t = 0; toast_t = 0
 	dark_rect.visible = false; _load_bg("sand"); refresh_prompts()
 
 # ---------- salvamento ----------
@@ -823,8 +887,19 @@ func _read_json(path: String):
 	if j.parse(FileAccess.get_file_as_string(path)) != OK: return null
 	return j.data if j.data is Dictionary else null
 
-func load_save():
-	for path in [SAVE_PATH, SAVE_PATH + ".bak"]:
+func save_path(i: int) -> String: return SAVE_PATH if i == 0 else "user://save5_%d.json" % (i + 1)
+
+# jornada gravada por último; -1 se não há nenhuma
+func last_slot() -> int:
+	var best = -1; var when = -1
+	for i in SLOTS:
+		if load_save(i) == null: continue
+		var t = maxi(FileAccess.get_modified_time(save_path(i)), FileAccess.get_modified_time(save_path(i) + ".bak"))
+		if t > when or (t == when and i == slot): best = i; when = t
+	return best
+
+func load_save(i: int = slot):
+	for path in [save_path(i), save_path(i) + ".bak"]:
 		var d = _read_json(path)
 		if d == null or room_index(d.get("room", "")) < 0: continue
 		for q in ["words", "talked", "seen", "murals"]: if not d.get(q) is Array: d[q] = []
@@ -840,14 +915,27 @@ func _use_save(d: Dictionary) -> void:
 	for q in ROOMS: var rm = Phys.make_room(q.def); for w in rm.words: ok[w.id] = true
 	for w in d.words: if ok.has(w): words[w] = true
 	for k in d.talked: if k is String: talked[k] = true
+	if int(d.get("v", 0)) < 7: _old_story()
 	for k in d.seen: if room_index(k) >= 0: seen[k] = true
 	for k in d.murals: if k is float: murals[int(k)] = true
-	for k in d.picks: if d.picks[k] is float: picks[k] = clampi(int(d.picks[k]), 0, 1)
+	if int(d.get("v", 0)) >= 7: for k in d.picks: if d.picks[k] is float: picks[k] = clampi(int(d.picks[k]), 0, 1)
 	for k in d.mem:                                       # sala guardada: só vale se combinar com a sala de agora
 		if room_index(k) < 0 or not d.mem[k] is Dictionary: continue
 		var good = _prog_ok(Phys.make_room(ROOMS[room_index(k)].def), d.mem[k].get("pg")); var sv: bool = d.mem[k].get("s") == true
 		if good or sv: mem[k] = {"s": sv, "pg": d.mem[k].pg if good else null}
 	deaths = maxi(0, int(d.deaths)); frames = maxi(0, int(d.frames)); assist = d.get("assist") == true; done = d.get("done") == true; has_dash = d.get("dash") == true
+
+# jornada começada com a história antiga: ficam o caminho, as cenas vistas e as luzes; as conversas são outras e podem ser ouvidas de novo
+func _old_story() -> void:
+	var was = talked; talked = {}
+	for k in was:
+		var n: String = k.replace("boaz", "abrao")
+		if ["cena_", "luz", "velas", "vulto", "abrao_"].any(func(q): return n.begins_with(q)) or n in ["abrao2", "abrao7", "abrao10", "boss", "cume", "fica"]: talked[n] = true
+	if was.has("acordar"): talked["acordar"] = true; talked["voz"] = true
+	if talked.has("abrao2"): talked["abrao1"] = true
+	if talked.has("abrao2") and _floor_n(top) >= 6: talked["fica"] = true
+	if talked.has("abrao7"): talked["fica"] = true
+	if talked.has("fica"): talked["ofir5"] = true
 
 func _prog_ok(r, v) -> bool:
 	if not v is Dictionary: return false
@@ -860,24 +948,25 @@ func _prog_ok(r, v) -> bool:
 
 func write_save() -> void:
 	if no_talk and testing: return
-	var f = FileAccess.open(SAVE_PATH + ".tmp", FileAccess.WRITE)
+	var path = save_path(slot); var f = FileAccess.open(path + ".tmp", FileAccess.WRITE)
 	if f == null: push_warning("não foi possível salvar"); return
-	f.store_string(JSON.stringify({"v": 5, "room": ROOMS[idx].def.id, "door": entry, "top": ROOMS[top].def.id, "words": words.keys(), "deaths": deaths, "frames": frames, "talked": talked.keys(), "picks": picks, "mem": mem, "seen": seen.keys(), "murals": murals.keys(), "dash": has_dash, "assist": assist, "done": done}))
+	f.store_string(JSON.stringify({"v": 7, "room": ROOMS[idx].def.id, "door": entry, "top": ROOMS[top].def.id, "words": words.keys(), "deaths": deaths, "frames": frames, "talked": talked.keys(), "picks": picks, "mem": mem, "seen": seen.keys(), "murals": murals.keys(), "dash": has_dash, "assist": assist, "done": done}))
 	f.close()
 	var d = DirAccess.open("user://")
-	if d.file_exists(SAVE_PATH) and _read_json(SAVE_PATH) != null: d.rename(SAVE_PATH, SAVE_PATH + ".bak")
-	d.rename(SAVE_PATH + ".tmp", SAVE_PATH)
+	if d.file_exists(path) and _read_json(path) != null: d.rename(path, path + ".bak")
+	d.rename(path + ".tmp", path)
 
 func _save_settings() -> void:
 	var f = FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
-	if f: f.store_string(JSON.stringify({"binds": binds, "music": mus_vol, "sfx": sfx_vol, "vibrate": pad.vibrate, "shake": shake_on, "flash": flash_on, "pads": pad.forced, "fullscreen": is_full()}))
+	if f: f.store_string(JSON.stringify({"binds": binds, "music": mus_vol, "sfx": sfx_vol, "vibrate": pad.vib, "shake": shake_on, "flash": flash_on, "pads": pad.forced, "fullscreen": is_full()}))
 
 func _load_settings() -> void:
 	var s = _read_json(SETTINGS_PATH)
 	if s == null: _apply_volume(); return
 	var num = func(k, d, a, b): return clampi(int(s[k]), a, b) if s.get(k) is float else d
 	mus_vol = num.call("music", 7, 0, 10); sfx_vol = num.call("sfx", 8, 0, 10); pad.forced = num.call("pads", -1, -1, 3)
-	pad.vibrate = s.get("vibrate") != false; shake_on = s.get("shake") != false; flash_on = s.get("flash") != false; _apply_volume()
+	# até a 6.0 a vibração era só ligada ou desligada
+	pad.vib = 0 if s.get("vibrate") is bool and not s.vibrate else num.call("vibrate", Pad.FORCA, 0, 10); shake_on = s.get("shake") != false; flash_on = s.get("flash") != false; _apply_volume()
 	var sb = s.get("binds", {})
 	for a in binds:                                       # só aceita o que estiver completo e válido
 		if sb is Dictionary and sb.has(a) and sb[a] is Dictionary:
@@ -896,18 +985,43 @@ func _good_code(c: String) -> bool:
 
 # ---------- cenas ----------
 func start_fall() -> void:
-	idx = 0; room = null; p = null; cine = Cine.new(self, "fall"); state = "cine"; hud_l.visible = false; hud_r.visible = false; fade = 1.0; fade_dir = -1
-	play_music("fall", 0.05)
+	idx = 0; room = null; p = null; cine = Cenas.new(self, "fall"); state = "cine"; hud_l.visible = false; hud_r.visible = false; fade = 1.0; fade_dir = -1
+	play_music("abertura", 0.05)
 
 func fall_end() -> void:
 	cine = null; enter_room(0, 0, false); fade = 0; fade_dir = 0; hud_l.visible = false; hud_r.visible = false; hint_t = 0
-	state = "wake"; wake_t = 0; flash = 1.0 if flash_on else 0.35; shake = 30; pad.buzz(0.8, 1.0, 0.7)
+	play_sfx("bell", 0.6); state = "wake"; wake_t = 0; flash = 1.0 if flash_on else 0.35; shake = 30; pad.buzz(0.8, 1.0, 0.7)
 
 func start_collapse() -> void:
 	cine = Cine.new(self, "collapse"); state = "cine"; hud_l.visible = false; hud_r.visible = false; dark_rect.visible = false; shake = 0; play_music("collapse", 0.3)
 
 func cine_skip() -> void:
-	if cine != null: cine.t = cine.end - 1
+	if cine == null: return
+	if cine.kind == "fall" and music.playing: music.seek(cine.end / 60.0 - 0.03)      # quem pula a abertura ainda ouve o impacto
+	cine.t = cine.end - 1
+
+# As cenas do meio da jornada (cenas.gd) passam uma vez só. Terminada ou pulada a cena, o jogo segue de onde estava, ou em `then`.
+var cena := {}
+var cena_em := 0            # quadros que faltam para abrir a cena marcada
+var cena_qual := ""
+func play_scene(k: String, then := Callable()) -> void:
+	cena_em = 0
+	if no_talk or talked.has("cena_" + k):
+		if then.is_valid(): then.call()
+		return
+	cena = {"k": k, "then": then, "music": cur_music, "hint": hint_t}
+	cine = Cenas.new(self, k); state = "cine"; ok_hold = 0; hud_l.visible = false; hud_r.visible = false; dark_rect.visible = false; prompt.visible = false; hint_t = 0; card_t = 0; toast_t = 0; shake = 0; fade = 0.0; fade_dir = 0; pad.stop()
+	play_music(Cenas.MUSICA[k], 0.6)
+
+func scene_end() -> void:
+	var c = cena; cena = {}; cine = null; talked["cena_" + str(c.k)] = true; shake = 0; ok_hold = 0; state = "play"
+	if c.then.is_valid(): c.then.call(); return
+	hud_l.visible = true; hud_r.visible = true; hint_t = c.hint; fade = 1.0; fade_dir = -1; wipe_seed = randi() % 999; play_music(c.music, 1.2)
+	p.pj = true; p.pd = true; p.pu = true; call_was = true; write_save()
+	if c.k == "abrao": toast("Abrão agora sobe com você", tr_("{k:call} chama Abrão, ou pede que ele fique"))
+
+# marca a cena para daqui a n quadros, assim que Dag estiver em pé
+func scene_soon(k: String, n: int) -> void: if not no_talk and not talked.has("cena_" + k): cena_qual = k; cena_em = n
 
 var credits_box: VBoxContainer
 var credits_y = 0.0
@@ -945,7 +1059,10 @@ func act(a: String) -> void:
 			elif a in ["left", "right"]: diary_pg += 1 if a == "right" else -1; diary_draw(); play_sfx("blip")
 		"list": list_act(a)
 		"cine":
-			if a == "ok": ok_hold = 1; toast("", "Segure para pular")
+			if a == "ok":
+				ok_hold = 1
+				if cine is Cenas: cine.aviso()
+				else: toast("", "Segure para pular")
 		"credits": if a in ["ok", "back"]: credits_close()
 		"play":
 			if a == "start" or a == "back":
@@ -980,20 +1097,20 @@ func _new_dag() -> void:
 
 # põe na sala o que já tinha sido feito nela
 func _remember() -> void:
-	room.has_boaz = with_boaz()
+	room.has_abrao = with_abrao()
 	var m = mem.get(room.id)
 	if m == null: return
 	if m.pg != null: Phys.load_prog(room, m.pg)
 	if m.s: Phys.solve(room); Phys.cast_light(room)
 
-# Boaz entra no andar 2, fica com o irmão no 5 e volta no 7
-func with_boaz() -> bool:
-	return talked.has("boaz2") and (not talked.has("fica") or talked.has("boaz7")) and int(ROOMS[idx].def.get("solo", 0)) == 0 and not room.boss and not room.final
+# Abrão entra no andar 2, fica para trás no 5, depois da briga, e volta no 7
+func with_abrao() -> bool:
+	return talked.has("abrao2") and (not talked.has("fica") or talked.has("abrao7")) and int(ROOMS[idx].def.get("solo", 0)) == 0 and not room.boss and not room.final
 
 # Dag chega à sala i pela porta dada. show_card: nome do andar (null = só na primeira visita)
 func enter_room(i: int, door := 0, show_card = null, sliding := false) -> void:
 	var R: Dictionary = ROOMS[i]; var news: bool = R.first and not seen.has(R.def.id)
-	idx = i; entry = clampi(door, 0, maxi(0, R.def.doors.size() - 1)); seen[R.def.id] = true; cine = null; wake_t = -1; slide = {}
+	cena_em = 0; idx = i; entry = clampi(door, 0, maxi(0, R.def.doors.size() - 1)); seen[R.def.id] = true; cine = null; wake_t = -1; slide = {}
 	if not R.def.get("sec", 0): top = maxi(top, i)
 	room = Phys.make_room(R.def)
 	for k in room.words.size():
@@ -1002,11 +1119,14 @@ func enter_room(i: int, door := 0, show_card = null, sliding := false) -> void:
 	Phys.reset_room(room); _remember()
 	if entry == 1 and not room.solved and not room.boss: Phys.solve(room)      # quem chega pela saída já passou por aqui: a grade não fecha em cima de Dag
 	_new_dag()
-	_set_people(R.def)
-	if not (sliding and boaz.follows() and room.has_boaz): boaz.setup(room.has_boaz, room, p)
+	_set_people(R.def); cidade.enter()
+	abrao_along = sliding and abrao.follows() and room.has_abrao      # vem andando; senão (segurava um lugar, ou a tela fechou) já aparece ao lado de Dag
+	if not abrao_along:
+		abrao.setup(room.has_abrao, room, p)
+		if not sliding: abrao.a = 1.0
 	_set_pal(R.floor.pal); title_room = false
 	_load_bg("heart" if room.final else R.floor.pal); room_tex = load("res://art/rooms/" + R.def.id + ".png")
-	check = null; gate_t = 40 if room.open else 0; echo_pos = []; near_who = null; call_t = 0; plate_t = 0; mural_t = 60 if R.def.has("mural") and murals.has(int(R.def.mural.n)) else 0
+	check = null; gate_t = 40 if room.open else 0; near_who = null; call_t = 0; plate_t = 0; mural_t = 60 if R.def.has("mural") and murals.has(int(R.def.mural.n)) else 0
 	boss = null; boss_box.visible = false
 	if room.boss:
 		if talked.has("boss"): _open_summit()
@@ -1016,7 +1136,7 @@ func enter_room(i: int, door := 0, show_card = null, sliding := false) -> void:
 		cam = cam_goal(); ghosts = []; rings = []; parts = []; trail = []; scarf = []; amb = []; sq = Vector2.ONE; hitstop = 0
 		for k in 40: amb.append(_new_amb(true))
 		state = "play"; fade = 1.0; fade_dir = -1; dark_rect.visible = room.dark
-		play_music("heart" if room.final else ("sinar" if R.floor.pal == "ruin" else R.floor.pal))
+		play_music(_room_music())
 	if (news and show_card != false) or show_card == true:
 		show_card_for(R.floor); freeze = 100
 	hint_t = 0
@@ -1042,13 +1162,14 @@ func cross() -> void:
 	_leave(p.door)
 	if ROOMS[to].floor != ROOMS[idx].floor or d.s == "":
 		fade_dir = 1; wipe_seed = randi() % 999; on_fade = func(): enter_room(to, d.d)
+		if ROOMS[to].def.id == "1-1" and p.door == 1 and top < to: on_fade = func(): play_scene("torre", func(): enter_room(to, d.d))
 		return
 	var from = {"room": room, "tex": room_tex, "idx": idx, "people": people, "lights": lights, "gate": gate_t, "cam": cam, "mural": mural_t}; var sh = _at(idx) - _at(to)
 	enter_room(to, d.d, false, true)
 	var spot = Vector2(p.x, p.y); var w = Vector2(dag.x, dag.y) + sh
 	for q in parts + ghosts + rings: q.x += sh.x; q.y += sh.y
 	for i in scarf.size(): scarf[i] += sh
-	if boaz.follows(): boaz.shift(sh)
+	if abrao_along: abrao.shift(sh, SLIDE, d.s)
 	dag.exited = false; dag.door = -1; dag.push = 0; dag.coyote = 0; p = dag
 	slide = {"k": 0, "from": from, "sh": sh, "c0": from.cam + sh, "hop": []}
 	if d.s in ["L", "R"]:
@@ -1067,7 +1188,7 @@ func _step_slide() -> void:
 		var a: Vector2 = slide.hop[0]; var b: Vector2 = slide.hop[1]; p.x = lerpf(a.x, b.x, smoothstep(0.35, 1.0, u)); p.facing = 1 if b.x > a.x else (-1 if b.x < a.x else p.facing); p.on_ground = false
 		if b.y < a.y: p.y = lerpf(a.y, b.y, minf(1.0, u * 1.5)) - sin(clampf(u * 1.5 - 0.5, 0, 1) * PI) * 9.0; p.vy = -1.0 if u < 0.6 else 1.0
 		else: p.y = lerpf(a.y, b.y, u * u); p.vy = 2.0
-	boaz.record(room, p, _dag_frame(p))
+	abrao.record(room, p, _dag_frame(p))
 	if slide.k < SLIDE: return
 	if not slide.hop.is_empty(): p.x = slide.hop[1].x; p.y = slide.hop[1].y; p.vx = 0; p.vy = 0; p.on_ground = true; play_sfx("land"); dust(p.x + 3, p.y + p.h, 6); sq = Vector2(1.25, 0.75)
 	p.dashes = p.max_dashes; slide = {}; state = "play"
@@ -1078,7 +1199,6 @@ func _place_hint() -> void:
 # ---------- gente ----------
 var people: Array = []       # quem está na sala: {id, x, feet, a}
 var near_who = null
-var echo_pos: Array = []     # por onde Dag passou, para o eco do andar 6
 var mural_t = 0              # luz subindo no mural
 var lights: Array = []       # lampiões da cidade
 func city_stage() -> int:
@@ -1086,16 +1206,19 @@ func city_stage() -> int:
 
 func _floor_n(i: int) -> int: return int(ROOMS[i].floor.n)
 
+# a noite em que Dag sai de casa; quem volta à cidade depois já a encontra de dia
+func _noite() -> bool: return room != null and int(ROOMS[idx].floor.n) == 0 and _floor_n(top) == 0 and talked.has("acordar")
+
 # quem está aqui agora
 func _here(id: String) -> bool:
 	match id:
-		"boaz0": return not talked.has("boaz2") and _floor_n(top) < 2
-		"boaz2": return not talked.has("boaz2")
-		"boaz5": return talked.has("fica") and not talked.has("boaz7")
-		"boaz7": return not talked.has("boaz7")
-		"sem4": return _floor_n(top) <= 4
-		"sem8": return _floor_n(top) <= 8
-		"boaz10": return not talked.has("boaz10")
+		"abrao1": return not talked.has("abrao1") and not talked.has("abrao2")
+		"abrao2": return not talked.has("abrao2")
+		"ofir": return not talked.has("ofir5")
+		"ofir6": return _floor_n(top) >= 6
+		"abrao5": return talked.has("fica") and not talked.has("abrao7")
+		"abrao7": return talked.has("fica") and not talked.has("abrao7")
+		"abrao10": return talked.has("abrao2") and not talked.has("abrao10")
 		"vulto": return not talked.has("vulto" + ROOMS[idx].def.id)
 	return true
 
@@ -1108,12 +1231,16 @@ func _set_people(def: Dictionary) -> void:
 		if tx < 0: continue
 		while ty > 0 and room.grid[ty][tx] == "#": ty -= 1
 		people.append({"id": id, "x": tx * T + 4.0, "feet": (ty + 1) * T, "a": 1.0, "go": 0, "f": int(q[3][city_stage()] if q[3] is Array else q[3]) if q.size() > 3 else 0})
+	if S.FIRES.has(def.id): for n in room.npcs: people.append({"id": S.FIRES[def.id], "x": n.x + 4.0, "feet": n.y + 8, "a": 1.0, "go": 0, "f": 0})
 	for q in def.get("deco", []):
 		if q[0] == "lamp": lights.append({"x": q[1] * T + 4.0, "y": (q[2] + 1 - q[4]) * T + 6.0, "on": city_stage() >= (1 if lights.size() % 2 == 0 else 2)})
 
 # conversa que vale agora para quem está na sala
 func _say(id: String) -> String:
-	if id == "icabode" and not murals.has(8): return ""      # só conversa quando há o que olhar
+	if id == "abrao9" or id.begins_with("fogo"):              # na fogueira conversa-se com Abrão do lado; as dos andares 1 e 6 são as de Dag sem ele
+		if (id in ["fogo1", "fogo6"]) == abrao.follows(): return ""
+	if id == "sala" and not murals.has(8): return ""         # só conversa quando o mural já está aceso
+	if id == "ofir" and not abrao.on: return ""              # a conversa é dos três
 	var d = ""
 	for q in S.TALK.get(id, []): if _floor_n(top) >= int(q[0]): d = q[1]
 	return d
@@ -1143,20 +1270,17 @@ func die(silent := false) -> void:
 	p.dead = true; dead_t = 12 if silent else 36
 
 func respawn() -> void:
-	call_t = 0; plate_t = 0; Phys.reset_room(room); _remember(); _new_dag(); scarf = []; trail = []; ghosts = []; echo_pos = []
+	call_t = 0; plate_t = 0; Phys.reset_room(room); _remember(); _new_dag(); scarf = []; trail = []; ghosts = []
 	if check != null: p.x = check.x; p.y = check.y; Phys.load_prog(room, check.pg)
 	cam = cam_goal(); gate_t = 40 if room.open else 0
-	if boss != null: room.enemies = []; boss.restart_phase(); _boss_hud()
-	boaz.setup(room.has_boaz, room, p)
+	if boss != null: boss.restart(); luta.trail = []; _boss_hud(); play_music(LUTA[0], 0.6)
+	abrao.setup(room.has_abrao, room, p)
 	play_sfx("respawn"); sq = Vector2(0.5, 1.6)
 	rings.append({"x": p.x + 3, "y": p.y + 5, "r": 16.0, "v": -1.3, "life": 11.0, "c": Color("#ffcf6b")})
 	for i in 10: parts.append({"x": p.x + 3, "y": p.y + 5, "vx": randf_range(-1, 1), "vy": randf_range(-1, 1), "life": 20.0, "c": P.acc, "s": 1})
 	hud()
 
-func _boss_hud() -> void:
-	boss_box.visible = boss != null and boss.mode != "dead"
-	if boss == null: return
-	boss_pips.text = "● ".repeat(boss.hits) + "○ ".repeat(3 - boss.hits) + "  parte %d de 3" % (boss.phase + 1)
+func _boss_hud() -> void: luta.hud()
 
 # ---------- diálogos ----------
 var ok_hold = 0             # quadros com o botão apertado, contados só a partir de um aperto novo
@@ -1164,29 +1288,54 @@ func start_dialog(id: String) -> void:
 	var lines = S.DIALOGS.get(id)
 	if lines == null: return
 	state = "dialog"; dlg = {"id": id, "lines": _dlg_filter(lines, id), "i": 0, "ch": 0.0}; card_t = mini(card_t, 30)
-	dlg_panel.position.y = 6 if p.y - cam_goal().y > H * 0.5 and not room.boss else 124
+	dlg_panel.position.y = 6 if p.y - cam_goal().y > H * 0.5 else 124
 	dlg_tip.position = Vector2(W - 164, dlg_panel.position.y + 3); dlg_bar.position = Vector2(10, dlg_panel.position.y + 48)      # a dica fica na linha do nome; a barra de pular, na base
-	dlg_panel.visible = true; ok_hold = 0; dlg_line(); boaz.gather(room, p, near_who.x if near_who != null else 0.0); refresh_prompts()
+	dlg_panel.visible = true; ok_hold = 0; dlg_line()
+	if id == "mae8": play_music("loucura", 1.5)
+	abrao.gather(room, p, near_who.x if near_who != null else 0.0); refresh_prompts()
 
 # tira as falas que dependem de outra resposta; numa conversa repetida, a escolha já feita só é relembrada
 func _dlg_filter(lines: Array, id: String) -> Array:
 	var out = []
 	for l in lines:
+		if l[0].begins_with("ABRÃO") and not abrao.on and not id.begins_with("abrao") and not id == "ofir5": continue      # quem não está aqui não fala
 		if l[0] == "?":
 			if talked.has(id) and picks.has(l[1]): out.append_array(l[2][int(picks[l[1]])][1])
 			else: out.append(l)
-		elif l.size() > 2:
-			var c = l[2].split("="); if int(picks.get(c[0], 0)) == int(c[1]): out.append(l)
-		else: out.append(l)
+		elif l.size() < 3 or _cond(l[2]): out.append(l)
 	return out
+
+# "@conversa" já ouvida, "!@conversa" não ouvida, "#0" nunca caiu, "#1" já caiu, "escolha=1" resposta dada; "&" junta
+func _cond(txt: String) -> bool:
+	for c in txt.split("&"):
+		var yes: bool
+		if c.begins_with("!@"): yes = not talked.has(c.substr(2))
+		elif c.begins_with("@"): yes = talked.has(c.substr(1))
+		elif c.begins_with("#"): yes = (deaths > 0) == (c == "#1")
+		else: var q = c.split("="); yes = int(picks.get(q[0], 0)) == int(q[1])
+		if not yes: return false
+	return true
+
+# separa o texto das pausas: cada | segura a fala por um instante, e a pontuação, por menos
+func _pauses(txt: String) -> Dictionary:
+	var out = ""; var at = {}
+	for i in txt.length():
+		var c = txt[i]
+		if c == "|": at[out.length()] = int(at.get(out.length(), 0)) + 24; continue
+		if c == " " and out.ends_with(" "): continue           # o espaço dos dois lados da barra conta uma vez só
+		if c == " " and out != "" and out[-1] in [".", "!", "?", ","]: at[out.length()] = int(at.get(out.length(), 0)) + (5 if out[-1] == "," else 11)
+		out += c
+	return {"txt": out, "at": at}
 
 func dlg_line() -> void:
 	var l = dlg.lines[dlg.i]
 	if l[0] == "?":
-		dlg.opts = l[2]; dlg.ch_i = 0; dlg.txt = ""; dlg.ch = 0.0; dlg_who.text = "DAG"; dlg_face.texture = make_face("DAG"); choice_draw(); return
-	dlg.erase("ch_i"); dlg.txt = tr_(l[1])
-	if wake_t >= 0 and l[0] == "DAG": wake_t = maxi(wake_t, 1000)       # senta para falar
-	dlg_who.text = l[0]; dlg.pitch = float(S.VOICE.get(l[0], 1.0)); dlg_txt.text = dlg.txt; dlg_txt.visible_characters = 0; dlg.ch = 0.0
+		dlg.opts = l[2]; dlg.ch_i = 0; dlg.txt = ""; dlg.ch = 0.0; dlg_who.text = "DAG"; dlg_face.visible = true; dlg_txt.add_theme_color_override("font_color", INK); dlg_face.texture = make_face("DAG"); choice_draw(); return
+	var q = _pauses(tr_(l[1])); var who: String = l[0].split(":")[0]; var nobody: bool = who in ["", "*"]       # narração e batida não têm rosto
+	dlg.erase("ch_i"); dlg.txt = q.txt; dlg.at = q.at; dlg.wait = 0; dlg.knock = who == "*"
+	if wake_t >= 0 and who == "DAG": wake_t = maxi(wake_t, 1000)       # senta para falar
+	dlg_who.text = "" if nobody else who; dlg_face.visible = not nobody; dlg_txt.add_theme_color_override("font_color", GOLD if dlg.knock else (Color("#cbb89a") if nobody else INK))
+	dlg.pitch = 0.0 if nobody else float(S.VOICE.get(who, 1.0)); dlg_txt.text = dlg.txt; dlg_txt.visible_characters = 0; dlg.ch = 0.0
 	dlg_face.texture = make_face(l[0])
 
 func choice_draw() -> void:
@@ -1216,24 +1365,36 @@ func dlg_skip() -> void:
 
 func _dlg_end() -> void:
 	var id: String = dlg.id; dlg_panel.visible = false; dlg_tip.visible = false; dlg_bar.visible = false; talked[id] = true; ok_hold = 0; state = "play"; p.pj = true; p.pd = true; p.pu = true; call_was = true
+	if cur_music == "loucura": play_music(_room_music(), 2.0)
 	match id:
-		"acordar": wake_t = -1; hud_l.visible = true; hud_r.visible = true; show_card_for(ROOMS[0].floor); say_hint(S.HINTS["0-1"]); sq = Vector2(0.8, 1.25)
-		"boaz2", "boaz7": _boaz_joins(id)
-		"boaz10": for n in people: if n.id == id: n.go = 1       # desce para tirar todo mundo de perto da base
-		"luta": play_music("boss"); play_sfx("roar"); shake = 24; boss.mode = "idle"; boss.t = 0; _boss_hud()
+		"acordar": state = "wake"; wake_t = 2000; return           # escurece, e a noite passa
+		"voz": wake_t = -1; hud_l.visible = true; hud_r.visible = true; show_card_for(ROOMS[0].floor); say_hint(S.HINTS["0-1"]); sq = Vector2(0.8, 1.25)
+		"abrao2", "abrao7":
+			_abrao_joins(id)
+			if id == "abrao2": play_scene("abrao")
+		"abrao1": for n in people: if n.id == id: n.go = 1; n.f = 1
+		"ofir5": for n in people: if n.id == "ofir": n.go = 1; n.f = -1
+		"abrao10":
+			for n in people: if n.id == id: n.go = 1       # desce para tirar todo mundo de perto da base
+			play_scene("despedida")
+		"luta": play_music("boss"); play_sfx("gate", 0.7); shake = 24; boss.set_mode("ergue"); _boss_hud()      # a chegada só se vê uma vez
 		"rende": talked["boss"] = true; _open_summit(); play_sfx("gate"); play_music("heart")
 		"cume": write_save(); start_collapse(); return
 	write_save()
 
-func _boaz_joins(id: String) -> void:
-	for n in people: if n.id == id: boaz.setup(true, room, p); boaz.x = n.x; boaz.sx = n.x; boaz.y = n.feet; boaz.a = 1.0
-	people = people.filter(func(n): return n.id != id); room.has_boaz = true
+func _abrao_joins(id: String) -> void:
+	for n in people: if n.id == id: abrao.setup(true, room, p); abrao.x = n.x; abrao.sx = n.x; abrao.y = n.feet; abrao.a = 1.0
+	people = people.filter(func(n): return n.id != id); room.has_abrao = true
 
 func step_dialog() -> void:
 	var full: String = dlg.txt
+	if dlg.get("wait", 0) > 0: dlg.wait -= 1; return
 	if dlg.ch < full.length():
-		dlg.ch += 0.75
+		var n0 = int(dlg.ch); dlg.ch += 0.75
 		var n = int(dlg.ch)
+		if n > n0:
+			dlg.wait = int(dlg.at.get(n, 0))
+			if dlg.knock and full[n - 1].to_lower() == "t": play_sfx("knock"); pad.buzz(0.15, 0.0, 0.05)
 		dlg_txt.visible_characters = n
 		if n % 3 == 0 and n < full.length() and full[n] != " " and dlg.pitch > 0: play_sfx("talk", dlg.pitch)
 
@@ -1243,7 +1404,7 @@ func step_dialog() -> void:
 func show_ending() -> void:
 	state = "end"; cine = Cine.new(self, "dawn"); room = null; play_music("ending", 2.5); hud_l.visible = false; hud_r.visible = false; show_scr("end", true); dark_rect.visible = false
 	end_lines = []
-	for l in S.ENDING: end_lines.append(tr_(l))
+	for l in S.ENDING: if l.size() < 2 or _cond(l[1]): end_lines.append(tr_(l[0]))
 	end_lines.append(S.ENDING_ALL if words.size() >= TOTAL_WORDS else S.ENDING_SOME)
 	end_lines.append("STATS")
 	end_i = 0; end_draw()
@@ -1252,7 +1413,7 @@ func show_ending() -> void:
 func end_draw() -> void:
 	for c in end_box.get_children(): c.queue_free()
 	var l: String = end_lines[end_i]
-	var ink = Color("#fff4dc")
+	var ink = Color("#fff4dc"); end_box.size.y = H if end_i >= end_lines.size() - 2 else 104      # o epílogo se lê em cima, e a cena fica embaixo
 	if l == "STATS":
 		var h = _lbl("Fim", font_px, 30, GOLD); end_box.add_child(h)
 		for s in ["Palavras recuperadas: %d de %d" % [words.size(), TOTAL_WORDS], "Quedas: %d" % deaths, "Tempo: " + fmt_time(frames)]:
@@ -1280,13 +1441,15 @@ func hud() -> void:
 
 func toast(big: String, small: String) -> void:
 	toast_big.text = big; toast_small.text = small; toast_t = 150; toast_big.add_theme_font_size_override("font_size", 20 if big.length() < 34 else 12)
-	var ty = 104 if room != null and room.boss else 142
+	var ty = 142
 	toast_big.position.y = ty; toast_small.position.y = ty + 17; hint_t = mini(hint_t, 1)
 
 # ---------- atualização (60 Hz fixos) ----------
 var bot_seed = 7
 var hold = false
 func _physics_process(_d: float) -> void:
+	var rv = 1.0 if scr.pause.visible else 0.0
+	if radio != rv: radio_set(move_toward(radio, rv, 1.0 / 18))      # abre e fecha em 0,3 s
 	if not hold: _nav_repeat(); update()
 	world.queue_redraw(); glow_node.queue_redraw(); top_node.queue_redraw()
 
@@ -1324,21 +1487,28 @@ func update() -> void:
 		return
 	if state == "cine":
 		if shake > 0: shake -= 1
-		if cine.kind == "collapse" and cine.t > cine.end - 90: flash = (cine.t - cine.end + 90) / 90.0
+		if cine.kind == "collapse" and cine.t > cine.end - 60: flash = (cine.t - cine.end + 60) / 60.0
 		if cine.step():
 			if cine.kind == "fall": fall_end()
+			elif cine is Cenas: scene_end()
 			else: flash = 0.0; show_ending()
 		return
 	if state == "end": cine.step(); return
+	if state == "wake" and wake_t >= 2000:                      # entre o pão e a voz: Dag dormiu
+		wake_t += 1
+		if wake_t == 2050: _set_people(ROOMS[idx].def); dark_rect.visible = true
+		if wake_t > 2190: wake_t = 300; start_dialog("voz")
+		return
 	if state == "wake":
 		wake_t += 1; flash = maxf(0.0, flash - 0.09)
 		if shake > 0: shake -= 1
 		if wake_t == 96: play_music("sinar", 3.0)
 		if wake_t > 230: wake_t = 230; start_dialog("acordar")
 		return
-	if state in ["play", "dialog", "slide"] and room != null and p != null: boaz.update(t, room)
+	if state in ["play", "dialog", "slide"] and room != null and p != null: abrao.update(t, room); cidade.update()
 	if state == "dialog":
 		if shake > 0: shake -= 1
+		if _sitting() and abrao.on and abrao.mode == "slot" and absf(abrao.sx - abrao.x) <= 1.2: abrao.fr = 13 if t % 70 > 38 else 12; abrao.f = p.facing      # sentado, como Dag
 		cam = cam.lerp(cam_goal(), 0.13)          # a câmera termina de chegar em quem conversa
 		step_dialog(); return
 	if state == "slide": frames += 1; _step_slide(); return
@@ -1361,28 +1531,28 @@ func update() -> void:
 	if boss != null and boss.mode == "intro":
 		if no_talk or talked.has("luta"):
 			play_music("boss")
-			if boss.t == 0: _boss_hud()
-		elif fade <= 0: start_dialog("luta"); return
+			boss.restart(); _boss_hud()
+		elif fade <= 0: play_music("sem", 2.0); start_dialog("luta"); return
 	if room.final and not no_talk and not talked.has("cume") and p.on_ground and p.x > 11 * T: p.vx = 0; start_dialog("cume"); return
 	_near()
 	if inp.use and not p.pu and near_who != null and p.on_ground:   # conversar tem prioridade sobre as peças
 		p.pu = true; p.vx = 0; p.facing = 1 if near_who.x > p.x + 3 else -1; start_dialog(_say(near_who.id)); return
+	if inp.use and not p.pu and near_who == null and cidade.use(): p.pu = true; p.vx = 0; call_was = true
 	if assist and p.dash_t <= 0: p.dashes = p.max_dashes
-	inp.call = _call_now(inp); var held: bool = room.boaz.m == 2
+	inp.call = _call_now(inp); var held: bool = room.abrao.m == 2
 	var ev = []
 	Phys.step(room, p, inp, ev)
-	if ev.any(func(e): return e.begins_with("boaz:")):
+	if ev.any(func(e): return e.begins_with("abrao:")):
 		call_t = 0
-		if held: _learned("boaz_vem")
+		if held: _learned("abrao_vem")
 	Phys.step_objects(room, p, ev, true)
 	if boss != null: boss.step(room, p, ev)
 	for e in ev: handle_event(e)
 	if boss != null and boss.mode == "dead" and boss.t > 150 and room.open == false:
 		if no_talk: talked["boss"] = true; _open_summit()
-		elif p.on_ground: p.vx = 0; start_dialog("rende"); return
+		elif p.on_ground: p.vx = 0; play_music("sem", 3.0); start_dialog("rende"); return
 	cam = cam.lerp(cam_goal(), 0.13)
-	boaz.record(room, p, _dag_frame(p))
-	if room.echo > 0: echo_pos.append([p.x, p.y, p.facing, _dag_frame(p)]); if echo_pos.size() > room.echo + 1: echo_pos.pop_front()
+	abrao.record(room, p, _dag_frame(p))
 	sq = sq.lerp(Vector2.ONE, 0.16); run_f += absf(p.vx) * 0.16
 	if room.open and gate_t < 40: gate_t += 1
 	if p.dash_t > 0 and t % 3 == 0: ghosts.append({"x": p.x, "y": p.y, "f": p.facing, "life": 16.0})
@@ -1396,7 +1566,9 @@ func update() -> void:
 			l.lit = true; rings.append({"x": l.x, "y": l.y - 4, "r": 2.0, "v": 1.6, "life": 14.0, "c": Color("#8ac0ff") if l.has("torch") else Color("#ffcf6b")}); play_sfx("lamp"); burst(l.x, l.y, P.acc, 10)
 		if not l.has("torch"): check = {"x": l.x - 3.0, "y": l.y + 4.0 - p.h, "pg": Phys.save_prog(room)}   # volta-se para o chão ao lado da lâmpada, com o progresso do quebra-cabeça
 	if room.tz > 0 and room.tz % (30 if room.tz > 90 else 12) == 0: play_sfx("tick")
+	if room.slow > 0 and not room.solved: for q in room.wplates: if q.k > 0 and q.k < room.slow and q.k % (30 if q.k > 60 else 12) == 0: play_sfx("tick")
 	_scenes()
+	if state == "cine": return
 	if p.dead: die()
 	if p.exited: cross()
 
@@ -1408,15 +1580,15 @@ func _near() -> void:
 		var d = absf(p.x + 3 - n.x)
 		if n.go == 0 and d < 20 and absf(p.y + 11 - n.feet) < 18 and _say(n.id) != "" and (near_who == null or d < absf(p.x + 3 - near_who.x)): near_who = n
 
-# Ensina o botão de Boaz onde ele faz falta: em cima de uma pedra de peso. Some depois de dois usos e reaparece para quem fica parado ali.
+# Ensina o botão de Abrão onde ele faz falta: em cima de uma pedra de peso. Some depois de dois usos e reaparece para quem fica parado ali.
 var plate_t = 0
-func _boaz_tip() -> String:
-	if not room.has_boaz or not boaz.on or not p.on_ground: plate_t = 0; return ""
-	var here = room.wplates.any(func(q): return Phys.overlap(p.x, p.y, p.w, p.h, q.x, q.y, q.w, q.h) and not Phys._hit_boaz(room, q.x, q.y, q.w, q.h))
-	if not here or room.boaz.m == 1: plate_t = 0; return ""
+func _abrao_tip() -> String:
+	if not room.has_abrao or not abrao.on or not p.on_ground: plate_t = 0; return ""
+	var here = room.wplates.any(func(q): return Phys.overlap(p.x, p.y, p.w, p.h, q.x, q.y, q.w, q.h) and not Phys._hit_abrao(room, q.x, q.y, q.w, q.h))
+	if not here or room.abrao.m == 1: plate_t = 0; return ""
 	plate_t += 1
-	if plate_t < (300 if talked.has("boaz_fica2" if room.boaz.m == 0 else "boaz_vem2") else 8): return ""
-	return "Boaz fica" if room.boaz.m == 0 else "chamar Boaz"
+	if plate_t < (300 if talked.has("abrao_fica2" if room.abrao.m == 0 else "abrao_vem2") else 8): return ""
+	return "Abrão fica" if room.abrao.m == 0 else "chamar Abrão"
 
 func _learned(k: String) -> void:
 	if no_talk: return
@@ -1426,11 +1598,13 @@ func _learned(k: String) -> void:
 func _update_prompt() -> void:
 	var at = null; var txt = ""; var key = "use"
 	if state == "play" and room != null and p != null and not p.dead and not no_talk and freeze == 0:
-		if near_who != null: at = Vector2(near_who.x, near_who.feet - 40); txt = "conversar" if not talked.has(_say(near_who.id)) else "ouvir de novo"
+		if near_who != null: at = Vector2(near_who.x, near_who.feet - (72 if tex.has(near_who.id) and tex[near_who.id].get_height() > 40 else 40)); var sit: bool = near_who.id.begins_with("fogo") or near_who.id == "abrao9"; txt = ("sentar" if sit else "conversar") if not talked.has(_say(near_who.id)) else ("sentar de novo" if sit else "ouvir de novo")
 		else:
 			for q in room.mirrors: if at == null and not q.fix and Phys.near_piece(p, q): at = Vector2(q.x * T + 4, q.y * T - 16); txt = "girar"
 			for q in room.torches: if at == null and Phys.near_piece(p, q): at = Vector2(q.x * T + 4, q.y * T - 18); txt = "apagar" if q.on else "acender"
-			var tip = _boaz_tip()
+			var ci: Dictionary = cidade.near()
+			if at == null and not ci.is_empty(): at = ci.at; txt = ci.txt
+			var tip = _abrao_tip()
 			if at == null and tip != "": at = Vector2(p.x + 3, p.y - 30); txt = tip; key = "call"
 	prompt.visible = at != null
 	if at == null: return
@@ -1438,22 +1612,36 @@ func _update_prompt() -> void:
 	if prompt_lbl.text != s: prompt_lbl.text = s; prompt.reset_size()
 	var c = at - cam.round(); prompt.position = Vector2(clampf(c.x - prompt.size.x / 2, 2, W - prompt.size.x - 2), clampf(c.y, 2, H - prompt.size.y - 2)).round()
 
-# pequenas cenas sem texto: o vulto que acende lâmpadas, Boaz que fica com o irmão, o mural que se ilumina
+var fica_t = 0
+var puxa = ""               # conversa que vai abrir sozinha
+func _sitting() -> bool: return state == "dialog" and dlg != null and (dlg.id.begins_with("fogo") or dlg.id == "abrao9")
+# pequenas cenas: o vulto que foge da luz, Ofir que corre para casa, quem puxa conversa, o mural que se ilumina
 func _scenes() -> void:
+	if cena_em > 0:
+		if cena_em > 1: cena_em -= 1
+		elif p.on_ground and not p.dead: play_scene(cena_qual); return
 	var def: Dictionary = ROOMS[idx].def
 	for n in people:
 		if n.go > 0:
 			n.go += 1; n.a = maxf(0.0, 1.0 - n.go / 50.0)
-			if n.id == "boaz10": n.x += 0.9 * n.f
+			if n.id in ["abrao1", "abrao10", "ofir"]: n.x += (1.7 if n.id == "ofir" else 0.9) * n.f
 		elif n.id == "vulto" and absf(p.x + 3 - n.x) < 92 and absf(p.y + 11 - n.feet) < 60:
 			n.go = 1; talked["vulto" + def.id] = true
-			for l in room.lamps: if absf(l.x - n.x) < 60 and not l.lit: l.lit = true; play_sfx("lamp"); burst(l.x, l.y, P.acc, 12)
-		elif n.id == "nata" and not talked.has("fica") and absf(p.x + 3 - n.x) < 60 and absf(p.y + 11 - n.feet) < 24 and boaz.on:
-			talked["fica"] = true; people.append({"id": "boaz5", "x": n.x - 16.0, "feet": n.feet, "a": 1.0, "go": 0, "f": 1}); room.has_boaz = false; room.boaz.m = 0; boaz.on = false; play_sfx("hold"); break
+			play_sfx("crumble", 0.6)
+		elif fica_t == 0 and cena_em == 0 and S.PERTO.has(n.id) and not talked.has(S.PERTO[n.id]) and absf(p.x + 3 - n.x) < 64 and absf(p.y + 11 - n.feet) < 24 and _say(n.id) != "":
+			puxa = S.PERTO[n.id]; fica_t = 24
+			if n.id == "ofir":                                # daqui em diante Abrão é alguém parado na sala: ele não vai atrás de Dag
+				talked["fica"] = true; people.append({"id": "abrao5", "x": abrao.x, "feet": n.feet, "a": 1.0, "go": 0, "f": 1}); room.has_abrao = false; room.abrao.m = 0; abrao.on = false
+			break
 	people = people.filter(func(n): return n.go < 50)
+	if fica_t > 0 and p.on_ground and not p.dead and not no_talk:      # espera Dag parar em pé
+		fica_t -= 1; p.vx = 0
+		if fica_t == 0:
+			for n in people: if S.PERTO.get(n.id, "") == puxa: p.facing = 1 if n.x > p.x + 3 else -1
+			start_dialog(puxa); return
 	if def.has("mural"):
 		var n = int(def.mural.n)
-		if not murals.has(n) and _mural_ready(def.mural): murals[n] = true; mural_t = 1; play_sfx("mural"); shake = 6; write_save()
+		if not murals.has(n) and _mural_ready(def.mural): murals[n] = true; mural_t = 1; play_sfx("mural"); shake = 6; write_save(); if n == 8: scene_soon("mural", 80)
 		if mural_t > 0 and mural_t < 60: mural_t += 1
 
 # o mural acende quando a sala é vencida: g = grupo de peças, senão o portão dos selos
@@ -1496,32 +1684,16 @@ func handle_event(e: String) -> void:
 		"eye": play_sfx("eye")
 		"torch": play_sfx("torch"); burst(p.x + 3, p.y - 2, Color("#8ac0ff"), 8)
 		"beat": play_sfx("tick", 0.7); swap_t = 6
-		"boaz:come": play_sfx("hold", 1.15)
-		"boaz:hold": play_sfx("hold"); shake = 3; dust(room.boaz.x, room.boaz.y, 6); _learned("boaz_fica")
-		"boaz:back": play_sfx("hold", 1.3)
-		"boaz:no": play_sfx("tired")
+		"abrao:come": play_sfx("hold", 1.15)
+		"abrao:hold": play_sfx("hold"); shake = 3; dust(room.abrao.x, room.abrao.y, 6); _learned("abrao_fica")
+		"abrao:back": play_sfx("hold", 1.3)
+		"abrao:no": play_sfx("tired")
 		"gain":
 			has_dash = true; play_sfx("gain"); shake = 14; pad.buzz(0.5, 0.5, 0.4); hitstop = 0 if no_talk else 14; write_save()
 			burst(p.x + 3, p.y + 4, Color("#ffe9a0"), 46); for i in 3: rings.append({"x": p.x + 3, "y": p.y + 5, "r": 3.0 + i * 5, "v": 2.6, "life": 26.0, "c": Color("#ffe08a")})
-			toast("Impulso de luz", tr_("{k:dash} + direção. Recarrega no chão"))
+			toast("Impulso de luz", tr_("{k:dash} + direção. Recarrega no chão")); scene_soon("chama", 26)
 		"shut": play_sfx("door"); shake = 6
 		"wrong": play_sfx("wrong"); shake = 10; toast("Fora de ordem", "os selos se apagaram")
-		"boss:hit":
-			play_sfx("hit"); shake = 16; pad.buzz(0.6, 0.9, 0.25); hitstop = 0 if no_talk else 9; sq = Vector2(0.7, 1.3); _boss_hud()
-			burst(p.x + 3, p.y + 5, Color("#ffe08a"), 34); rings.append({"x": p.x + 3, "y": p.y + 5, "r": 5.0, "v": 4.5, "life": 18.0, "c": Color("#fff6c0")})
-			if boss.mode == "change": toast(["Eu guardei a fé de todos!", "Só mais um andar!"][boss.phase], "Sem"); play_sfx("roar"); shake = 34
-		"boss:phase": play_sfx("roar"); shake = 26; _boss_hud()
-		"boss:dead":
-			toast("...", ""); play_sfx("free"); play_sfx("gold"); shake = 44; stop_music(1.2); _boss_hud()
-			for i in 90: parts.append({"x": boss.fx + randf_range(-40, 40), "y": boss.fy + randf_range(-40, 50), "vx": randf_range(-0.8, 0.8), "vy": -randf() * 2.2, "life": 60.0 + randf() * 80, "c": Color("#ffe08a") if i % 3 else Color.WHITE, "s": 1 + i % 2, "up": true})
-		"boss:slam":
-			play_sfx("slam"); shake = 14; pad.buzz(0.2, 0.6, 0.15)
-			for i in 16: parts.append({"x": boss.hands[boss.active].x + randf_range(-24, 24), "y": 151.0, "vx": randf_range(-1.6, 1.6), "vy": -randf() * 1.8, "life": 26.0, "c": Color("#f0b86e") if i % 2 else Color("#93483a"), "s": 2})
-		"boss:lock": play_sfx("aim")
-		"boss:fire": play_sfx("beam"); shake = 18
-		"boss:gold": play_sfx("gold")
-		"boss:sweep": play_sfx("roar")
-		"boss:orbs": play_sfx("bell"); shake = 6
 		"refill": play_sfx("refill")
 		"crumble": play_sfx("crumble"); dust(p.x + 3, p.y + p.h, 3)
 		"hop": play_sfx("hop")
@@ -1534,9 +1706,7 @@ func handle_event(e: String) -> void:
 						burst(w.x + 3, w.y + 3, P.acc, 18)
 						toast("“" + str(w.info[0]) + "”", "palavra recuperada: " + str(w.info[1]))
 				write_save(); hud()
-			elif e.begins_with("boss:brick:"):
-				if randi() % 3 == 0: play_sfx("brick")
-				for i in 4: parts.append({"x": float(e.substr(11)), "y": 150.0, "vx": randf_range(-1, 1), "vy": -randf() * 1.5, "life": 18.0, "c": Color("#d9703e"), "s": 1 + i % 2})
+			elif e.begins_with("boss:"): luta.event(e)
 			elif e.begins_with("free:"):
 				var xy = e.substr(5).split(",")
 				var x = float(xy[0]); var y = float(xy[1])
@@ -1650,7 +1820,7 @@ func _draw_world() -> void:
 	world.draw_set_transform(_off * 0.5)
 	var v = [_bg_v()]; if two: _with_other(func(): v[0] = lerpf(_bg_v(), v[0], slide.k / float(SLIDE)))
 	_draw_bg(_at(idx).x + c.x, v[0])
-	if boss != null: _boss_sky()
+	if boss != null: luta.sky()
 	_draw_amb()
 	if two:
 		world.draw_set_transform(_off - c + slide.sh); _with_other(_draw_room)
@@ -1659,18 +1829,19 @@ func _draw_world() -> void:
 			for q in _cut(_cut([Rect2(c - Vector2(8, 8), Vector2(W + 16, H + 16))], Rect2(0, 0, room.w * T, room.h * T)), Rect2(slide.sh, Vector2(slide.from.room.w * T, slide.from.room.h * T))): world.draw_rect(q, P.wall)
 	world.draw_set_transform(_off - c)
 	_draw_room()
-	if boss == null and boaz.on: _draw_boaz()
-	if boss != null: _draw_boss(); for e in room.enemies: _draw_enemy(e)
-	pecas.echo()
+	if boss == null and abrao.on: _draw_abrao()
+	if boss != null: luta.draw()
 	for g in ghosts:
 		spr("dag", 13, 20, g.x + 3 - 10, g.y + 11 - 19, g.f < 0, Color(1.0, 0.72, 0.3, g.life / 26.0))
-	if wake_t >= 0: spr("dag_chao", 1 if wake_t >= 1000 or (state == "dialog" and dlg.i > 3) else 0, 24, p.x + 3 - 12, p.y + 11 - 19)
+	if wake_t >= 0: spr("dag_chao", 1 if (wake_t >= 1000 and wake_t < 2050) or (state == "dialog" and dlg.i > 3) else 0, 24, p.x + 3 - 12, p.y + 11 - 19)
+	elif _sitting(): spr("dag_chao", 1, 24, p.x + 3 - 12, p.y + 11 - 19, p.facing < 0)
 	elif p != null and not p.dead: draw_dag(p)
 	for q in rings: world.draw_arc(Vector2(q.x, q.y), q.r, 0, TAU, 28, Color(q.c, minf(1.0, q.life / 8.0)), 2.0 if q.life > 6 else 1.0)
 	for q in parts:
 		var z = q.s if q.life > 9 else maxi(1, q.s - 1)
 		_rect(world, round(q.x - z / 2), round(q.y - z / 2), z, z, Color(q.c, minf(1.0, q.life / 10.0)))
-	dark_rect.visible = room.dark or (two and slide.from.room.dark) or (boss != null and boss.phase == 2 and boss.mode != "dead")
+	if boss != null: luta.front()
+	dark_rect.visible = room.dark or _noite() or (two and slide.from.room.dark) or (boss != null and boss.phase == 2 and boss.mode != "dead")
 	if dark_rect.visible: _update_dark()
 
 # tudo o que é da sala
@@ -1714,12 +1885,12 @@ func _draw_room() -> void:
 		if not Phys.tile_at(room, l.x >> 3, (l.y >> 3) + 1) in ["#", "p", "=", "C"]: _rect(world, l.x, l.y - 30, 1, 34, Color("#3a2a40"))
 		spr("tocha" if l.has("torch") else "lampada", 1 + int(t / 7 + l.x) % 3 if l.lit else 0, 16, l.x - 8, l.y + 4 - 19)
 	for n in room.npcs: spr("fogueira", int(t / 6) % 4, 24, n.x + 4 - 12, n.y + 8 - 25)
-	_draw_people()
+	cidade.draw(); _draw_people()
 	if boss == null: for e in room.enemies: _draw_enemy(e)
 
-func _draw_boaz() -> void:
-	if boaz.mode == "hold": spr("boaz_segura", 1 if t % 70 > 38 else 0, 36, boaz.x - 18, boaz.y - 39, boaz.f < 0, Color(1, 1, 1, boaz.a))
-	else: spr("boaz", boaz.fr, 36, boaz.x - 18, boaz.y - 33, boaz.f < 0, Color(1, 1, 1, boaz.a))
+func _draw_abrao() -> void:
+	if abrao.mode == "hold": spr("abrao_segura", 1 if t % 70 > 38 else 0, 36, abrao.x - 18, abrao.y - 39, abrao.f < 0, Color(1, 1, 1, abrao.a))
+	else: spr("abrao", abrao.fr, 36, abrao.x - 18, abrao.y - 33, abrao.f < 0, Color(1, 1, 1, abrao.a))
 
 func _draw_wind(q: Dictionary) -> void:
 	var x0: float = q.x * T; var y0: float = q.y * T; var w: float = q.w * T; var h: float = q.h * T
@@ -1762,7 +1933,7 @@ func _draw_puzzle() -> void:
 	for q in room.plates: spr("placa", 1 if q.t > 0 or room.tz > 0 else 0, 16, q.x - 2, q.y - 5)
 	var cl = ROOMS[idx].def.get("clue")
 	if cl != null and room.order != null:                  # mural com a ordem dos selos
-		var n = room.order.size(); var x = cl[0] * T; var y = cl[1] * T; var rev = int(ROOMS[idx].def.get("rev", 0)) == 1      # cartaz de Noa: de trás para a frente
+		var n = room.order.size(); var x = cl[0] * T; var y = cl[1] * T; var rev = int(ROOMS[idx].def.get("rev", 0)) == 1      # cartaz do mercado: lê-se de trás para a frente
 		_rect(world, x - 5, y - 5, n * 17 + 8, 24, Color("#1a0f1e")); _rect(world, x - 4, y - 4, n * 17 + 6, 22, Color("#8a5434")); _rect(world, x - 4, y - 4, n * 17 + 6, 1, Color("#e0a868")); _rect(world, x - 2, y - 2, n * 17 + 2, 18, Color("#4a2a30"))
 		for i in n:
 			var k = n - 1 - i if rev else i; var on = room.prog > k or room.open
@@ -1771,14 +1942,20 @@ func _draw_puzzle() -> void:
 	if room.tz > 0:                                        # tempo que falta para a grade fechar
 		var k = room.tz / float(room.tzmax); _rect(world, p.x - 6, p.y - 9, 18, 3, Color("#1a0f1e")); _rect(world, p.x - 5, p.y - 8, 16 * k, 1, Color("#ffd860") if k > 0.3 else Color("#ff6a4a"))
 
-const SPR := {"boaz0": "boaz", "boaz2": "boaz", "boaz5": "boaz", "boaz7": "boaz", "sem4": "sem", "sem8": "sem", "boaz9": "fogueira", "boaz10": "boaz"}
+const SPR := {"abrao1": "abrao", "abrao2": "abrao", "abrao5": "abrao", "abrao7": "abrao", "abrao9": "fogueira", "abrao10": "abrao", "ofir6": "ofir"}
+func _sprite(id: String) -> String:
+	if id == "isca": return "isca" if not talked.has("acordar") else ("isca_dorme" if city_stage() == 0 else "isca_luz")
+	return SPR.get(id, id)
 func _draw_people() -> void:
 	for q in lights: if q.on: _rect(world, q.x - 3, q.y - 3, 6, 6, Color("#ffcf6b")); _rect(world, q.x - 1, q.y - 2, 3, 4, Color("#fff6d0"))
 	for n in people:
-		var sn: String = SPR.get(n.id, n.id)
+		var sn := _sprite(n.id)
+		if sn.begins_with("fogo"): continue                   # a fogueira já é desenhada com a sala
 		if sn == "fogueira": spr("fogueira", int(t / 6) % 4, 24, n.x - 12, n.feet - 25); continue
 		var left: bool = n.f < 0 if n.f != 0 else (p != null and p.x + 3 < n.x)
-		spr(sn, 2 + int(t / 5) % 6 if n.go > 0 and sn == "boaz" else (1 if (t + int(n.x)) % 74 > 40 else 0), 36, n.x - 18, n.feet - 33, left, Color(1, 1, 1, n.a))
+		if tex[sn].get_height() > 40:                          # guardião: dois quadros grandes, que respiram devagar
+			var w = tex[sn].get_width() / 2; spr(sn, 1 if (t + int(n.x)) % 110 > 60 else 0, w, n.x - w / 2, n.feet - 64, left, Color(1, 1, 1, n.a)); continue
+		spr(sn, 2 + int(t / 5) % 6 if n.go > 0 and sn in ["abrao", "ofir"] else (1 if (t + int(n.x)) % 74 > 40 else 0), 36, n.x - 18, n.feet - 33, left, Color(1, 1, 1, n.a))
 
 func _draw_enemy(e: Dictionary) -> void:
 	if not e.alive: return
@@ -1825,50 +2002,6 @@ func draw_dag(pl) -> void:
 	_rect(world, l.x - 1, l.y - 1, 3, 3, Color("#ffd860") if lit else Color("#4a5a8a")); _rect(world, l.x, l.y, 1, 1, Color.WHITE if lit else Color("#7a8ac0")); _rect(world, l.x - 1, l.y + 2, 3, 1, Color("#8a5a20"))
 	_lamp_pos = l; _lamp_lit = lit
 
-# ---------- Sem ----------
-func _boss_sky() -> void:
-	var k = boss.phase
-	if boss.mode == "change": k += clampf(boss.t / 110.0, 0, 1)
-	if boss.mode == "dead": k = maxf(0, 2 - boss.t / 60.0)
-	_rect(world, -4, -4, W + 8, H + 8, Color(0.75, 0.22, 0.2, 0.42 * clampf(k, 0, 1) * (1 - clampf(k - 1, 0, 1))))
-	if k > 1: _rect(world, -4, -4, W + 8, H + 8, Color(0.07, 0.03, 0.2, 0.75 * clampf(k - 1, 0, 1)))
-
-func _draw_boss() -> void:
-	var b = boss; var jit = Vector2(randi_range(-1, 1), randi_range(-1, 1)) if b.mode == "change" or b.hurt_t > 20 or (b.mode == "dead" and b.t < 140) else Vector2.ZERO
-	var fr = {"calm": 0}.get("x", b.expr); var m = Color.WHITE
-	if b.hurt_t > 30 and flash_on: m = Color(3, 3, 3)
-	if b.mode == "dead" and b.t > 170: m.a = 1.0
-	for i in 9:                                             # fios de fé que sobem de Sem para a torre
-		if b.mode == "dead": break
-		var x0 = b.fx - 44 + i * 11; for k in 7: var y = b.fy + 40 - fmod(t * (0.8 + (i % 3) * 0.3) + k * 17 + i * 23, 120.0); _rect(world, round(x0 + sin(y / 13.0 + i) * 3), round(y), 1, 5, Color(1, 0.85, 0.45, 0.5))
-	spr("sem_corpo", fr, 112, b.fx - 56 + jit.x, b.fy - 50 + jit.y, false, m)
-	if b.gold_heart: spr("coracao", int(t / 5) % 4, 32, b.fx - 16, b.heart_y() - 16)
-	elif b.mode == "bow" and b.t > 40: world.draw_arc(Vector2(b.fx, b.heart_y()), 6 + (b.t % 20) * 0.6, 0, TAU, 20, Color("#ffcf6b", 0.6), 1)
-	for h in b.hands:
-		var j = randi_range(-1, 1) if h.m == "lock" else 0
-		if h.m in ["aim", "lock"]:                       # sombra: onde a mão vai cair
-			var a = 0.35 + 0.3 * sin(t / (2.0 if h.m == "lock" else 5.0))
-			_rect(world, h.x - 20, 150, 40, 2, Color("#ff5a3a", a)); _rect(world, h.x - 20, h.y + 17, 1, 150 - h.y - 17, Color("#ff5a3a", a * 0.35)); _rect(world, h.x + 19, h.y + 17, 1, 150 - h.y - 17, Color("#ff5a3a", a * 0.35))
-		if h.m == "side" and h.t > 20: for i in 6: _rect(world, h.x + h.dir * (30 + i * 16 + (t * 2) % 16), 147 - (i % 2) * 3, 5, 1, Color("#ff7a4a", 0.7))
-		var gf = 2 if h.gold and (h.t < 90 or (t / 4) % 2 == 0) else 0
-		spr("sem_mao", h.pose + gf, 52, h.x - 25 + j, h.y - 20, h.side > 0)
-	for q in b.bricks:
-		if q.wait > 0:
-			if q.wait < 46: _rect(world, q.x - 5, 16, 11, 1, Color("#ff5a3a", 0.4 + 0.4 * sin(t / 3.0))); if t % 5 == 0: parts.append({"x": q.x + randf_range(-4, 4), "y": 17.0, "vx": 0.0, "vy": 0.4, "life": 22.0, "c": Color("#d9c0b3"), "s": 1})
-		else: spr("sem_tijolo", 0, 16, q.x - 8, q.y - 6)
-	for q in b.waves:
-		for i in 4: _rect(world, round(q.x - signf(q.v) * i * 4) - 2, 152 - (11 - i * 3), 4, 11 - i * 3, [Color("#fff6c0"), Color("#ffb84a"), Color("#d9703e"), Color("#8e3629")][i])
-	for q in b.orbs: spr("prece", int(t / 5) % 2, 14, q.x - 7, q.y - 7)
-	if b.beam != null:
-		var a = Vector2(b.fx, b.fy + 8); var e: Vector2 = b.beam_end()
-		if b.beam.t < 66:
-			var lock: bool = b.beam.t >= 46
-			world.draw_line(a, e, Color("#ff5a3a", 0.8 if lock else 0.4), 2.0 if lock and t % 4 < 2 else 1.0)
-			world.draw_circle(a, 3 + b.beam.t * 0.1, Color("#ffe9a0", 0.8))
-		elif b.beam.t < 92:
-			var w = 13.0 + sin(t * 1.3) * 2
-			world.draw_line(a, e, Color("#ff7a3a"), w + 5); world.draw_line(a, e, Color("#ffd860"), w); world.draw_line(a, e, Color.WHITE, w * 0.5); world.draw_circle(a, w, Color.WHITE)
-
 # ---------- partículas de ambiente ----------
 func _draw_amb() -> void:
 	for i in amb.size():
@@ -1899,12 +2032,7 @@ func _draw_glows() -> void:
 		glow_node.draw_set_transform(Vector2.ZERO); _glow(_lamp_pos.x, _lamp_pos.y, 30, Color("#ffb84a"), 0.55); _glow(160, 20, 70, Color("#ffcf6b"), 0.14 + sin(t / 40.0) * 0.04); return
 	glow_node.draw_set_transform(_off - cam.round())
 	_room_glows()
-	if boss != null:
-		for h in boss.hands: if h.gold: _glow(h.x, h.y, 44 + sin(t / 4.0) * 5, Color("#ffc040"), 0.55)
-		for q in boss.orbs: _glow(q.x, q.y, 14, Color("#ffb040"), 0.5)
-		if boss.gold_heart: _glow(boss.fx, boss.heart_y(), 56 + sin(t / 4.0) * 6, Color("#ffc040"), 0.6)
-		if boss.mode == "dead": _glow(boss.fx, boss.fy, 110, Color("#ffe0a0"), minf(0.5, boss.t / 200.0))
-		elif boss.expr == 1: for s in [-14, 14]: _glow(boss.fx + s, boss.fy + 8, 14, Color("#ff5a3a"), 0.5)
+	if boss != null: luta.glows()
 	if p != null and not p.dead: _glow(_lamp_pos.x, _lamp_pos.y, 34 if _lamp_lit else 16, Color("#ffb84a") if _lamp_lit else Color("#6a7aa8"), (0.2 if pal_name in ["ruin", "sand"] else 0.3) if _lamp_lit else 0.25)
 
 func _room_glows() -> void:
@@ -1919,20 +2047,15 @@ func _room_glows() -> void:
 	for q in lights: if q.on: _glow(q.x, q.y, 38 + sin(t / 9.0 + q.x) * 2, Color("#ffb050"), 0.4)
 	for n in room.npcs: _glow(n.x + 4, n.y, 46 + sin(t / 5.0) * 3, Color("#ff9a3a"), 0.3)
 	for n in people:
-		if n.id.begins_with("sem") or n.id == "vulto": _glow(n.x + (-10 if p != null and p.x < n.x else 10), n.feet - 16, 28, Color("#ffc860"), 0.4 * n.a)
-		elif SPR.get(n.id, "") == "fogueira": _glow(n.x, n.feet - 8, 46 + sin(t / 5.0) * 3, Color("#ff9a3a"), 0.3)
+		if n.id == "isca" and talked.has("acordar"): _glow(n.x + (10 if city_stage() == 0 else -3), n.feet - (6 if city_stage() == 0 else 12), 44 + sin(t / 5.0) * 3, Color("#ffb040"), 0.4)
+		if SPR.get(n.id, "") == "fogueira": _glow(n.x, n.feet - 8, 46 + sin(t / 5.0) * 3, Color("#ff9a3a"), 0.3)
 	for e in room.enemies: if e.alive: _glow(e.x + 3, e.y + 1, 13, Color("#d060ff") if e.kind == "floater" else Color("#ffd070"), 0.25)
-	pecas.glows()
+	pecas.glows(); cidade.glows()
 
 func _update_dark() -> void:
 	var L = []; var o = _off - cam.round()
 	if p != null: L.append(Vector4(p.x + 3, p.y + 4, (92 if p.dashes > 0 else 70) + sin(t / 10.0) * 2, 0))
-	if boss != null:
-		L.append(Vector4(boss.fx, boss.fy + 8, 66, 0))
-		for h in boss.hands: L.append(Vector4(h.x, h.y, 40, 0))
-		for q in boss.bricks: if q.wait < 40 and L.size() < 28: L.append(Vector4(q.x, maxf(q.y, 14), 13, 0))
-		for q in boss.waves: L.append(Vector4(q.x, 146, 22, 0))
-		for q in boss.orbs: if L.size() < 28: L.append(Vector4(q.x, q.y, 16, 0))
+	if boss != null: luta.lights(L)
 	for l in room.lamps: L.append(Vector4(l.x, l.y - 4, 74 if l.lit else 12, 0))
 	for c in room.crystals: if c.t == 0: L.append(Vector4(c.x + 3, c.y + 3, 26, 0))
 	for q in room.rotors: for i in int(q.n): var b = Phys.rotor_pos(q, i, room.t); L.append(Vector4(b.x, b.y, 20, 0))
@@ -1943,7 +2066,7 @@ func _update_dark() -> void:
 	for w in room.words: if not w.got: L.append(Vector4(w.x + 3, w.y + 3, 24, 0))
 	for q in room.seals: L.append(Vector4(q.x + 6, q.y + 6, 44 if q.lit else 20, 0))
 	for n in room.npcs: L.append(Vector4(n.x + 4, n.y + 2, 60, 0))
-	for n in people: L.append(Vector4(n.x, n.feet - 12, 60 if SPR.get(n.id, "") == "fogueira" else 34, 0))
+	for n in people: var big: bool = SPR.get(n.id, "") == "fogueira" or n.id == "isca" or n.id in S.TALK and tex.has(n.id) and tex[n.id].get_height() > 40; L.append(Vector4(n.x, n.feet - (26 if big else 12), 62 if big else 34, 0))
 	pecas.lights(L)
 	for e in room.enemies: if e.alive: L.append(Vector4(e.x + 3, e.y + 3, 14, 0))
 	L = L.filter(func(q): return q.x + o.x > -80 and q.x + o.x < W + 80 and q.y + o.y > -80 and q.y + o.y < H + 80)
@@ -1952,7 +2075,7 @@ func _update_dark() -> void:
 	while L.size() < 32: L.append(Vector4(-999, -999, 1, 0))
 	var arr = PackedVector4Array(); for l in L.slice(0, 32): arr.append(Vector4(l.x + o.x, l.y + o.y, l.z, 0))
 	dark_rect.material.set_shader_parameter("lights", arr)
-	var k = 0.8 if room.dark else (0.5 if boss != null else 0.0)
+	var k = 0.8 if room.dark else (0.35 if boss != null else (0.5 if _noite() else 0.0))
 	if state == "slide": k = lerpf(0.8 if slide.from.room.dark else 0.0, k, slide.k / float(SLIDE))
 	dark_rect.material.set_shader_parameter("amount", k)
 
@@ -1965,7 +2088,9 @@ func _draw_top() -> void:
 			var x = k * 32 - (16 if r % 2 else 0); var y = r * 16; var w = 32 * minf(1, a * 1.4); var h = 16 * minf(1, a * 1.4)
 			_rect(top_node, x + (32 - w) / 2, y + (16 - h) / 2, w, h, Color("#120a18"))
 			if a < 1 and w > 6: _rect(top_node, x + (32 - w) / 2 + 1, y + (16 - h) / 2, w - 2, 1, Color("#5a3a4a"))
-	if state == "wake":                                     # escuro; as pálpebras abrem, fecham e abrem de vez
+	if state == "wake" and wake_t >= 2000:
+		_rect(top_node, -4, -4, W + 8, H + 8, Color(0.02, 0.01, 0.06, clampf(minf((wake_t - 2000) / 44.0, (2180 - wake_t) / 60.0), 0, 1)))
+	elif state == "wake":                                   # escuro; as pálpebras abrem, fecham e abrem de vez
 		var o = 0.0
 		if wake_t > 90: o = 0.32 * sin(clampf((wake_t - 90) / 50.0, 0, 1) * PI)
 		if wake_t > 145: o = smoothstep(145, 215, wake_t)
@@ -1995,5 +2120,6 @@ func _draw_title_scene() -> void:
 	var fake = Phys.Player.new(); fake.x = 46; fake.y = 172 - 11; fake.on_ground = true; sq = Vector2.ONE
 	draw_dag(fake)
 
-func make_face(who: String) -> Texture2D: return tex["face_" + S.FACE.get(who, "dag")]
+func make_face(who: String) -> Texture2D:                   # "QUEM" ou "QUEM:humor"
+	var q = who.split(":"); var n: String = "face_" + S.FACE.get(q[0], "dag"); return tex[n + "_" + q[1]] if q.size() > 1 and tex.has(n + "_" + q[1]) else tex[n]
 

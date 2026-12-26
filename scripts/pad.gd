@@ -7,7 +7,8 @@ const BASE := 0xE000
 
 var forced := -1             # -1 = automático
 var dev := -1                # último controle usado
-var vibrate := true
+const FORCA := 5            # nível de fábrica: a força com que cada tremor foi pensado
+var vib := FORCA             # 0 (desligada) a 10 (o dobro da de fábrica)
 var font: FontFile
 
 func _init() -> void:
@@ -49,7 +50,11 @@ func ok_button() -> int: return JOY_BUTTON_B if style() == 2 else JOY_BUTTON_A
 func back_button() -> int: return JOY_BUTTON_A if style() == 2 else JOY_BUTTON_B
 
 func buzz(weak: float, strong: float, secs: float) -> void:
-	if vibrate and dev >= 0 and dev in Input.get_connected_joypads(): Input.start_joy_vibration(dev, weak, strong, secs)
+	var f := force(weak, strong)
+	if f != Vector2.ZERO and dev >= 0 and dev in Input.get_connected_joypads(): Input.start_joy_vibration(dev, f.x, f.y, secs)
+
+# os dois motores (fraco e forte) na força que o jogador escolheu
+func force(weak: float, strong: float) -> Vector2: return (Vector2(weak, strong) * vib / FORCA).clampf(0.0, 1.0)
 
 func stop() -> void:
 	for d in Input.get_connected_joypads(): Input.stop_joy_vibration(d)

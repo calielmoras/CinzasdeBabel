@@ -5,7 +5,7 @@ from scipy.signal import resample_poly,butter,sosfiltfilt
 from math import gcd
 S=os.environ.get('AMOSTRAS',os.path.join(os.path.dirname(os.path.abspath(__file__)),'amostras'))+'/'
 SR=44100; PC={'C':0,'D':2,'E':4,'F':5,'G':7,'A':9,'B':11}
-PERC={'darb','frame','bd','tamb','shk','anv','gong','timp','cym','log','fcym','nep','ocean','clap','tom','giant','didg'}
+PERC={'darb','frame','bd','tamb','shk','anv','gong','timp','cym','log','fcym','nep','ocean','clap','tom','giant','didg','snare','troll','gongs','clash','siren'}
 def yin(x,lo=24,hi=2300):
     x=x-x.mean(); n=len(x); tm=min(n//2,int(SR/lo)); w=n-tm
     f=np.fft.rfft(x,2*n); 
@@ -31,7 +31,7 @@ def inst(n):
             if not m: bad.append(b); continue
             by.setdefault((m[0][0].upper()+m[0][1],int(m[0][2])),[]).append(f)
         for (p,o),fs in by.items():
-            f=fs[len(fs)//2] if n in('horn','tbn','cello','viola','violin','cb') else fs[0]
+            f=fs[len(fs)//2] if n in('horn','tbn','cello','viola','violin','cb','tpt','tuba','cbtr','vlatr') else fs[0]
             x=one(f); seg=x[int(.12*len(x)):][:int(.35*SR)] if len(x)>SR//3 else x
             if len(seg)<4000: seg=x[:8000]
             hz=yin(seg); md=69+12*np.log2(hz/440); want=PC[p[0]]+(len(p)>1)

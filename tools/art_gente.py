@@ -54,47 +54,26 @@ def person(sp, extra=None):
         st(im, S, 18-len(S[0])//2, 33-len(S), P); st(im, hd, 18-hw//2+sp.get('hx', 0), 33-len(S)-len(hd)+sp.get('nk', 1)+b, P); fr.append(outline(im))
     return fr
 
-# ---------------------------------------------------------------- BOAZ
-BP = {'h':'#2a1c24','H':'#4f3a3c','s':'#b5785a','S':'#d9a07a','d':'#8a5644','e':'#1a0f1e','b':'#3a2830','B':'#5a4040','c':'#5b5f52','C':'#83886f','n':'#3f4239','l':'#8a5a30','L':'#c08a4a','p':'#3b3346','P':'#544a5e','o':'#3a2420'}
+# ---------------------------------------------------------------- ABRAO
+BP = {'h':'#a39ba8','H':'#e2dce4','s':'#b5785a','S':'#d9a07a','d':'#8a5644','e':'#1a0f1e','b':'#c2bac4','B':'#f0ebee','c':'#5b5f52','C':'#83886f','n':'#3f4239','l':'#8a5a30','L':'#c08a4a','p':'#3b3346','P':'#544a5e','o':'#3a2420'}
 BH = ["..hhhhhh..",".hHHHhhhh.",".hHhhhhhh.",".hhsSSSSs.",".hsSeSSeS.",".dsSSSSSs.",".bbSddSbb.",".bBBBBBBb.","..bBBBBb.."]
 BHB = ["..hhhhhh..",".hHHHhhhh.",".hHhhhhhh.",".hhhhhhhh.",".hhhhhhhs.",".dhhhhhhs.",".bbhhhhbb.",".bbbbbbbb.","..bbbbbb.."]
 BT = {'idle': ["..cCCLCCCc..",".cCCLCCCCCc.",".cCLCCCCCCc.",".sLCCCCCCns.",".SnCCCCCCnS.",".Sdlllllll S".replace(' ','d')[:12],"..nCCCCCCn.."],
       'run': [["..cCCLCCCc..",".cCCLCCCCCc.","ccCLCCCCCCcc","ssLCCCCCCnSS","S.nCCCCCCn.S","..llllllll..","..nCCCCCCn.."],["..cCCLCCCc..",".cCCLCCCCCc.",".cCLCCCCCcc.",".sLCCCCCCsS.","..nCCCCCCSS.","..llllllll..","..nCCCCCCn.."]],
       'air': ["S.cCCLCCCc.S","ScCCLCCCCCcS",".cCLCCCCCCc.","..LCCCCCCn..","..nCCCCCCn..","..llllllll..","..nCCCCCCn.."], 'climb': ["..cCCCCCCcSS",".cCCCCCCCCsS",".cCCCCCCCc..",".sCCCCCCCsSS","..nCCCCCnSS.","..llllllll..","..nCCCCCCn.."]}
 BSIT = ["..cCCLCCCc..",".cCCLCCCCCc.",".cCLCCCCCCc.",".sLCCCCCCns.",".SSCCCCCSSd.","..llllllll..",".pPPPPPPPPoo",".pppppppPPoo"]
-DO = {'a':'#6b3f2a','A':'#96603a','L':'#c08a50','d':'#43241e','g':'#ffc850','k':'#2a1420','q':'#3a1c18'}
-DOOR = ["dLLLLLLLLLLd","dAaAAaAAaAAd","dAaAAaAAaAAd","dddddddddddd","dAaAAaAAaAAd","dAaAAaAAaAAd","dAaAAaAAgAAd","dAaAAaAgkgAd","dAaAAaAAgAAd","dAaAAaAAaAAd","dAaAAaAAaAAd","dddddddddddd","dAaAAaAAaAAd","dAaAAaAAaAAd","dAaqAaAAaqAd","dqaqqaAqaqqd","dqqqqqqqqqqd"]
-def door_back(im, k, ty): st(im, DOOR, 6 if k < 10 else 5, ty-7+(1 if k in (4, 7) else 0), DO)
-boaz = dict(head=BH, headb=BHB, tor=BT, pal=BP, back=door_back, sit=BSIT, sitback=lambda im: st(im, DOOR, 5, 15, DO))
-sheet('boaz', person(boaz))
+DO = {'a':'#8a7450','A':'#c8ac78','L':'#ecd8a4','d':'#5a4630','r':'#8a3a30','R':'#c05a40','p':'#6b3f2a','P':'#a8703c'}
+TENDA = ["...pP....","...pP.pP.","..aaaaaa.",".aLAAAAad",".aLAAAAad",".rRRRRRrd",".aLAAAAad",".aLAAAAad",".aLAaAAad",".aLAAAAad",".aLAAAAad",".aLAaAAad",".aLAAAAad",".rRRRRRrd",".aLAAAAad",".aLAAAAad","..aaaaad.","...pP.pP.","...pP...."]
+def tenda_back(im, k, ty): st(im, TENDA, 6 if k < 10 else 5, ty-8+(1 if k in (4, 7) else 0), DO)
+abrao = dict(head=BH, headb=BHB, tor=BT, pal=BP, back=tenda_back, sit=BSIT, sitback=lambda im: st(im, TENDA, 5, 14, DO))
+sheet('abrao', person(abrao))
 
-# ---------------------------------------------------------------- NOA
-NP = {'t':'#a8306a','T':'#e05a90','y':'#ffc850','Y':'#fff0a0','h':'#1f1626','s':'#8a4f36','S':'#b87450','d':'#653626','e':'#1a0f1e','w':'#ffffff','v':'#2f6a6a','V':'#4fa098','c':'#e8c890','C':'#fff0cf','m':'#8a2a3a','p':'#7a3a20','P':'#b8602e','o':'#2f2030','r':'#d84a3a','g':'#8fd0c0'}
-NH = ["...tTTTt..","..tTyTTyT.",".tTyTTyTTt",".tyTTyTTTt","tThhsSSSs.","tThsSeSSe.",".tyhSSSSS.","..ydsSmS.."]
-NHB = ["...tTTTt..","..tTyTTyT.",".tTyTTyTTt",".tyTTyTTTt","tTyTTyTTt.","tTTyTTyts.",".tTTyTTss.","..yttttt.."]
-def ntor(am):
-    a, b, g = ('y','r','g') if am else ('V','V','V')
-    return {'idle': [".vVcCCcVv.","svVCcCCVvs",f"sV{a}V{b}V{g}VVs",f"SVV{b}V{a}VVvS","..yyyyyy..",".pPPPPPPp."],
-      'run': [[".vVcCCcVv.","svVCcCCVVs",f"sV{a}V{b}V{g}VVS",f"S.V{b}V{a}VV.S","..yyyyyy..",".pPPPPPPp."],[".vVcCCcVv.",".sVCcCCVs.",f".s{a}V{b}V{g}VSS",f"..V{b}V{a}VVS.","..yyyyyy..",".pPPPPPPp."]],
-      'air': ["SvVcCCcVvS","svVCcCCVvs",f".V{a}V{b}V{g}VV.",f"..V{b}V{a}VVv.","..yyyyyy..",".pPPPPPPp."], 'climb': [".vVVVVVVsS",".vVVVVVVVS",".sVVVVVVv.",".SVVVVVsSS","..yyyyyy..",".pPPPPPPp."]}
-def nsit(am):
-    T = ntor(am)['idle'][:4]; return T+["..yyyyyy..",".pPPPPPPo.","ppPPPPPPoo"]
-CL_ = {'r':'#d8434a','R':'#ff8a7a','w':'#f6e6bc','W':'#fffbe8','d':'#8a2a3a'}
-def roll(im, k, ty):                                          # pano listrado enrolado nas costas
-    st(im, [".rrwwrrww.","rRRWWRRWWr","rRRWWRRWWr",".ddwwddww."], 9, ty-1, CL_)
-noa = dict(head=NH, headb=NHB, tor=ntor(True), pal=NP, sit=nsit(True)); sheet('noa', person(noa))
-
-# ---------------------------------------------------------------- ICABODE
-IP = {'h':'#8d8898','H':'#c5c0cc','s':'#c4997c','S':'#e6c3a2','d':'#947058','e':'#1a0f1e','r':'#262446','R':'#3d3a6a','l':'#5c5892','y':'#c98a2a','Y':'#ffd860','b':'#5a2430','B':'#8a3a40','q':'#e8d8b0','k':'#8a8aa0','o':'#4a3428','w':'#efe6d0'}
-IH = ["...sSSSs.","..sSSSSSs","..sSSSSSs","..hsSSSSs","..hSeSSeS","..dsSSSSs","...HddHH.","...hHHHh.","....hHh.."]
-IHB = ["...sSSSs.","..sSSSSSs","..sSSSSSs","..hsSSSSs","..hhsssss","..dhhssss","...hhhhh.","...hhhhh.","....hhh.."]
-def itor(bk):
-    B1, B2, B3 = ("bBBBb","bBYBb","bqqqb") if bk else ("RRlRR","RRlRR","RRlRR")
-    return {'idle': [".rRwwwRr.","rRRRwRRRr","rR"+B1+"Rr","rR"+B2+"Rr","sR"+B3+"Rs","SrRklRRrS",".rRRkRRr.",".yYyyyYy.",".rRRRRRr."],
-      'run': [[".rRwwwRr.","rRRRwRRRr","rR"+B1+"RR","sR"+B2+"Rs","S."+B3+".S",".rRklRRr.",".rRRkRRr.",".yYyyyYy.",".rRRRRRr."],[".rRwwwRr.",".rRRwRRr.",".r"+B1+"Rr",".s"+B2+"sS",".r"+B3+"r.",".rRklRRr.",".rRRkRRr.",".yYyyyYy.",".rRRRRRr."]],
-      'air': ["SrRwwwRrS","sRRRwRRRs",".R"+B1+"R.",".r"+B2+"r.",".r"+B3+"r.",".rRklRRr.",".rRRkRRr.",".yYyyyYy.",".rRRRRRr."], 'climb': [".rRRRRRsS",".rRRRRRRS",".rRRRRRr.",".sRRRRRsS",".SrRRRrS.",".rRRRRRr.",".rRRRRRr.",".yYyyyYy.",".rRRRRRr."]}
-def isit(bk): return itor(bk)['idle'][:6]+[".yYyyyYyr.","rRRRRRRRRr","rrRRRRRRoo"]
-for n, bk in (('icabode', True),): sheet(n, person(dict(head=IH, headb=IHB, tor=itor(bk), pal=IP, robe=True, sit=isit(bk))))
+# ---------------------------------------------------------------- OFIR: moço, com um saco de ouro
+OP = {'h':'#5a2f20','H':'#96583a','s':'#c28a68','S':'#e6b590','d':'#94614a','e':'#1a0f1e','c':'#8a5a24','C':'#d89a3c','L':'#ffd070','n':'#5e3a1c','l':'#5a2a2c','p':'#3a4456','P':'#586a80','o':'#3a2420','m':'#8a3a3a'}
+OH = ["...hhhhhh.","..hHHHHhhh",".hHHhhhhhh",".hhhSSSShh",".hsSeSSeS.",".dsSSSSSS.","..sSSmSS..","...dSSS..."]
+OHB = ["...hhhhhh.","..hHHHHhhh",".hHHhhhhhh",".hhhhhhhhh",".hhhhhhhh.",".dhhhhhhs.","..shhhhs..","...dsss..."]
+OBP = {k: [r.replace('B', 'C') for r in v] if isinstance(v[0], str) else v for k, v in BT.items()}
+sheet('ofir', person(dict(head=OH, headb=OHB, tor=OBP, pal=OP, sit=[r for r in BSIT])))
 
 # ---------------------------------------------------------------- MORADORES (2 quadros parados)
 def still(name, rows, pal, dx=0, extra=None, br=.6):
@@ -122,19 +101,35 @@ def scale(im, f, z):
     if z: P = {'g':'#c98a2a','G':'#ffd860'}; st(im, ["....G....","GGGGGGGGG","g...g...g","g...g...g","GGG.g.GGG",".g..g..g.","....g....","....g...."] if f else ["....G....","....GGGGG","GGGGg...g","g...g...g","g...g.GGG","GGG.g..g.",".g..g....","....g...."], 23, 15, P)
 still('abner', ["...kkkkk...","...kKKKk...","...kKKKk...","..kkkkkkk..","..hsSSSSs..","..hSeSSeS..","..dsSSSSs..","..wwSddww..","..wWWWWWw..","...wWWWw...",".kKKwWwKKk.","kKKKkWkKKKk","kKKKkkkKKKs","kKKKKKKKKsS","sKKKKyKKKk.","SkKKKyKKKk.",".kKKKyKKKk.",".kKKKyKKKk.",".kKKKKKKKk.",".kKKKKKKKk.",".kKKKKKKKk.","..oo...oo.."], {**SK,'k':'#2f2438','K':'#4e3c58','h':'#cfc8d2','w':'#a9a2b0','W':'#ece8ee','y':'#c98a2a','o':'#1f1620'}, -2, scale)
 still('jubal', ["....hhhh....","..hhHHhhhh..","..hHhhhhhh..",".hhsSSSSsh..",".hhSqSSqSh..",".hhsqSSqs...","..hdSSSS....","...wWddW....","..gwWWWWg...",".gGGwWWGGg..","gGGGGwGGGGg.","gGGgGGGgGGg.","gGGgGGGgGGg.","sGGgGGGgGGs.","SgGgGGGgGgS.",".gGGGGGGGg..",".gGGGGGGGg..",".ggGGggGGg..","..pp..pp....","..oo..ooo..."], {**SK,'h':'#7a5a3a','H':'#a88458','q':'#5c3a58','g':'#3f4a3a','G':'#5f6e52','w':'#8a8478','W':'#c8c2b0','p':'#3a3340','o':'#2f2226'})
-def bag(im, f, z):
-    if not z: st(im, ["....aa...","..aaAAa..",".aAAAAAa.",".aALAAAAa",".aAAAAAAa","..aaaaaa."], 9, 23+f, {'a':'#7a5030','A':'#a87848','L':'#d8b078'}); st(im, ["G","g","g"], 11, 20+f, {'G':'#e8e8f0','g':'#9a9aac'}); st(im, ["bb","bb"], 15, 22+f, {'b':'#d9703e'})
-still('lia', [".oo.....oo.","oOOoooooOOo",".oooOOOooo.","..oOOooooo.","..oosSSSso.","..osSeSSeo.","..ossSSSs..","...dsSmS...","...yYYYy...","..yYYYYYy..","..sYyYyYs..","..SyYYYyS..","...pPpPp...","...pp.pp...","...kk.kk..."], {**SK,'s':'#e0a884','S':'#ffd6b4','o':'#a8442e','O':'#e07a4a','m':'#a03a3a','y':'#3f6f8a','Y':'#6aa6c0','p':'#5a4636','P':'#7a604a','k':'#2f2226'}, 1, bag)
+def luz(x, y): return lambda im, f, z: z and st(im, [".ggg.","g...g",".kkk.","kFfFk" if f else "kfFfk","kFFFk",".kkk."], x, y+f, {'g':'#8f5a26','k':'#5a3218','f':'#ff9a3a','F':'#ffe9a0'})
+IS = {**SK,'s':'#c98a64','S':'#f0bd94','d':'#9a6248','h':'#4a1f24','H':'#8a3f38','y':'#6a3a4a','Y':'#a8626a','v':'#8a6a3a','V':'#c8a25a','w':'#e8dcc4','o':'#3a2420'}
+ISCA = ["....hhhh....","...hHHHhh...","..hHhhhhhh..","..hhsSSSSh..","..hhSeSSeh..","..hhsSSSSh..","..hhdSSSd...",".hh.wwww....",".hhyYYYYYy..",".hyYYYYYYYy.",".hsYYVYYYys.","..SyVVVYYyS.","..SyYVYYYyS.","...yYYYYYy..","...vVVVVVv..","..yYYYyYYYy.","..yYYYyYYYy.","..yYYYyYYYy.",".yYYYYyYYYYy","...ss..ss...","...oo..oo..."]
+still('isca', ISCA, IS)
+CAD = {'k':'#4a2a20','K':'#8a5636','L':'#b87c4c'}
+def cadeira(im, x): st(im, ["kK........","kK........","kKLLL.....","kK........","kK........","kKLLL.....","kK........","kK........","kLLLLLLLLk","kKKKKKKKKk","kK......kK","kK......kK","kK......kK","kK......kK","kK......kK"], x, 18, CAD)
+def dorme(im, f, z):
+    if z == 0: cadeira(im, 9)
+    else: st(im, ["yYYYYYYy","yYYYYYYYy",".yyyyYYYy","......YYy","......YYy","......yYy","......ss.","......oo."], 14, 25, IS); luz(26, 26)(im, 0, 1)
+still('isca_dorme', ["............","...hhhh.....","..hHHHhhh...","..hHhhhhhh..","..hhhsSSSs..","..hhsSeeSe..","..hhhdSSSs..","..hhwwddd...","..yYYYYYy...",".yYYYYYYYy..",".yYYVYYYsY..",".yYVVVYYSSs.",".yYYVYYYYy..",".yYYYYYYYy..","............","............","............","............","............"], {**IS,'e':'#9a6248'}, -1, dorme)
+def so_luz(im, f, z):
+    if z: cadeira(im, 9); luz(12, 20)(im, f, 1)
+still('isca_luz', ["............"], IS, 0, so_luz)
+still('menina', ["...hhhhh....","..hHHHhhh...",".hHhhhhhhh..",".hhsSSSSsh..",".hhSeSSeSh..",".hhsSSSSs...","..h.dSSd....","...yYYYy....","..yYYYYYy...","..sYYVYYs...","..SyYYYyS...","..yYYYYYy...",".yYYYYYYYy..","...ss.ss....","...oo.oo...."], {**IS,'y':'#3f6f8a','Y':'#6aa6c0','V':'#ffc850'}, 0, luz(24, 22))
+AD = {**SK,'s':'#b8866a','S':'#dcae8c','d':'#8a5c48','k':'#241a2e','K':'#463654','H':'#cfc8d2','w':'#e8e0d8','o':'#2a1c24','c':'#4a2a20','C':'#8a5636','L':'#b87c4c'}
+def senta(im, f, z):
+    if not z: st(im, [r.replace('k','c').replace('K','C') for r in ["kK........","kKLLL.....","kK........","kK........","kKLLL.....","kK........","kK........","kLLLLLLLLk","kKKKKKKKKk","kK......kK","kK......kK","kK......kK","kK......kK","kK......kK"]], 8, 19, AD)
+    else: st(im, ["kKKKKKKk","kKKKKKKKk",".kkkkKKKk","......KKk","......KKk","......kKk","......oo."], 13, 26, AD)
+still('adina', ["...kkkkk....","..kKKKKKk...",".kKKkkkkKk..",".kKHHHHHKk..",".kKsSSSSkk..",".kkSeSSeSk..",".kksSSSSsk..","..kKdSSdk...","..kKKkkKk...",".kKKKwKKKk..",".kKKKwKKKs..",".kKKKKKKSS..",".kKKKKKKKk..",".kKKKKKKKk..","............","............","............","............"], AD, -1, senta)
 still('zimri', ["....hhhhh...","..hhHHhhhh..","..hHhhhhhh..","..hhsSSsSS..","..hsSSssSS..","..hsSSssS...","...dSSssc...","..cCCCCcCc..",".cCCCCCCcC..",".cCCCCCCcc..",".cCCCCCCc...",".cCCCCCCc...",".ncCCCCn....",".nnCCCCn....","..pPPpPP....","..pPPpPP....","..pPP.PPp...","..ooo.ooo..."], {**SK,'h':'#3a3448','H':'#5c5470','c':'#6a4a3a','C':'#946a52','n':'#4a3228','p':'#3d4152','P':'#565c70','o':'#2f2226'})
 def candle(im, f, z):
     if z: st(im, ["f","F","w","w","w"] if f else ["F","f","w","w","w"], 23, 10, {'f':'#ff9a3a','F':'#ffe9a0','w':'#efe6d0'})
 still('hadassa', ["...wwwww.....","..wWWWWWw....",".wWWWWWWWw...",".wWWsSSSsw.S.",".wWsSeSSew.S.",".wWssSSSsw.s.",".wWwdSmS.wws.",".wWWwwwwwBBw.",".wWbBBBBBBb..",".wWbBBBBBb...","wWWbBBBBBb...","wWWbYYYYYb...","wWwbBBBYBb...",".wwbBBBYBb...","..bbBBBBBb...","..bBBbBBBb...","..bBBbBBBb...",".bBBBbBBBBb..",".bBBBbBBBBb..","...ss..ss...."], {**SK,'w':'#b8b0c8','W':'#efeaf4','b':'#3a4a7a','B':'#5a70a8','Y':'#ffd860','m':'#a03a3a'}, -1, candle)
-CLAY = {'a':'#8a6458','A':'#b98a70','L':'#e0b890','d':'#5c3e44','o':'#ffe9a0','c':'#3a2430','x':'#5a1f24'}
-still('nata', ["....aaaa....","...aALAAa...","..aALAAAAd..","..aAoAAoAd..","..aAoAAoAd..","..aAAAAAdd..","...aAAxxd...","...aAAxAd...","..aaAAAdda..",".aAAALAAdAa.",".aAALAcAdAa.","aAaAALAAddAa","aA.aAAcAd.aA","aA.aALAAd.aA","aA.aAAAAd.aA",".A.aAAAAd.A.","...aAAAAd...","...aAdaAd...","...aA.aAd...","...aA.aAd...","..aAA.aAAd.."], CLAY)
-OIL = {'w':'#cfc4d8','W':'#fbf6ee','s':'#a8704e','S':'#d8a478','d':'#7e4c3a','e':'#1a0f1e','g':'#c98a2a','G':'#ffd860','r':'#a08a70','R':'#e0d0b0','k':'#7a6a6a','j':'#8a4a2a','J':'#c9793f'}
+MI = {**SK,'h':'#3a2a3a','H':'#5e4658','w':'#5a4a52','W':'#8a7478','a':'#8a6458','A':'#b98a70','D':'#5c3e44','o':'#ffe9a0','c':'#3a2430'}
+still('mae', ["...hhhhh....","..hHHhaAA...","..hAAaAAAD..",".haAAAAAAD..",".haoAAAoAD..",".haAAAAADD..","..haAccAD...","...aAAAAD...","..aaAAADaA..",".aAAALADAAa.",".aAALAcDAAa.","aAaAALADDaAa","aA.aAAAcD.aA","aA.aALAAD.aA","aA.aAAAAD.aA",".A.aAAAAD.A.","..aAAAAAAD..",".aAAAaAAAAD.",".aAAAaAAAADD","aaAAAAAAAADD"], {**MI,'L':'#e0b890'})
+OIL = {'z':'#33283c','w':'#cfc4d8','W':'#fbf6ee','s':'#a8704e','S':'#d8a478','d':'#7e4c3a','e':'#1a0f1e','g':'#c98a2a','G':'#ffd860','r':'#a08a70','R':'#e0d0b0','k':'#7a6a6a','j':'#8a4a2a','J':'#c9793f'}
 def oil(im, f, z):
     if z: st(im, ["..f..",".fFf.",".gGg.","gGFGg",".gGg.","..g.."] if f else [".f...",".fFf.",".gGg.","gGFGg",".gGg.","..g.."], 25, 14, {'g':'#c98a2a','G':'#ffd860','f':'#ff9a3a','F':'#fff6d0'})
-still('sem', ["....wwww....","..wwWWWWw...","..wWWWWWWw..","..wsSSSSsw..","..wSeSSeSw..","..wsSSSSsw..","..wwSddSww..","..wWWWWWWw..","..wWWWWWWw..",".rRwWWWWwRr.","rRRRwWWwRRrs","rRRRRwwRRRss","rRrRRRRRRrs.","rRrRRggRRr..","sRrRRRRRRr..","SrrRRRRRRr..",".rRRRRRRRr..",".rRRRrRRRr..",".rRRRrRRRr..",".rRRRrRRRRr.","rRRRRrRRRRr.","...ss...ss.."], OIL, -1, oil)
+still('sem', ["....wwww....","..wwWWWWw...","..wWWWWWWw..","..wsSSSSsw..","..wSeSSeSw..","..wsSSSSsw..","..wwSddSww..","..wWWWWWWw..","..wWWWWWWw..",".rRwWWWWwRr.","rRRRwWWwRRrz","rRRRRwwRRRzz","rRrRRRRRRrz.","rRrRRggRRr..","zRrRRRRRRr..","zrrRRRRRRr..",".rRRRRRRRr..",".rRRRrRRRr..",".rRRRrRRRr..",".rRRRrRRRRr.","rRRRRrRRRRr.","...ss...ss.."], OIL, -1, oil)
 
 # ---------------------------------------------------------------- PARADAS: fogueira, tábua, sandálias, dono do nada
 def fire(f):
@@ -146,18 +141,6 @@ sheet('fogueira', [fire(f) for f in range(4)])
 DP = {'h':'#4a2a35','H':'#7d4a44','k':'#2f1a2a','s':'#f0b98d','S':'#ffd9b0','d':'#c98468','e':'#2a1230','b':'#2f68b8','B':'#5fa0e6','n':'#1f3f80','g':'#ffc850','G':'#ffe9a0','p':'#3a2c50','P':'#54426e','o':'#8a4a34'}
 im = cv(24, 20); st(im, [".hhHHhh...............","hHHhhhhh..............","hhhhsSSs.gBBBb........","khhsdSSdggBBBbbPPpp.o.",".khsSSSsgsbbbbbPPPPpoo"], 1, 14, DP); a = outline(im)
 im = cv(24, 20); st(im, ["...hh.hh.h..","..hHHhHHhh..",".hHHhhhhhhh.",".hhhhhhhsSh.",".hhhhsSSSSs.",".khhsSdSSds.","..khdSSSSs..","...kdsSSss..","...gggggg...","...bBBBbs...","..sbBBBbPPp.","..s.nbbPPPpo"], 4, 7, DP); sheet('dag_chao', [a, outline(im)])
-# Dag em queda, grande (para a cena de abertura): 40x40, 2 quadros
-def bigfall(f):
-    I = Image.new('RGBA', (48, 48)); d = ImageDraw.Draw(I); C = lambda s: (*hx(s), 255); w = [0, 1][f]
-    d.line([(27,16),(37,5+w),(41,3+w)], fill=C(DP['s']), width=4); d.line([(17,17),(7,9-w),(4,9-w)], fill=C(DP['s']), width=4); d.line([(26,16),(33,9)], fill=C(DP['B']), width=6); d.line([(18,17),(11,12)], fill=C(DP['b']), width=6)
-    d.line([(21,27),(14,37+w),(9,43)], fill=C(DP['p']), width=5); d.line([(27,27),(35,34),(36,43-w)], fill=C(DP['P']), width=5); d.ellipse((5,40,11,45), fill=C(DP['o'])); d.ellipse((33,41-w,39,46-w), fill=C(DP['o']))
-    d.polygon([(16,14),(28,13),(30,28),(18,30)], fill=C(DP['b'])); d.polygon([(19,14),(27,13),(28,26),(22,27)], fill=C(DP['B'])); d.line([(17,25),(30,23)], fill=C(DP['g']), width=2)
-    d.ellipse((13,2,33,20), fill=C(DP['s'])); d.ellipse((16,5,33,19), fill=C(DP['S']))
-    d.polygon([(12,12),(9,4-w),(15,3),(14,-3),(21,1),(26,-4+w),(28,1),(35,-1),(33,8),(27,6),(24,9),(20,6),(17,12),(14,15)], fill=C(DP['h'])); d.line([(13,6),(18,3),(24,3)], fill=C(DP['H']), width=2)
-    for x in (21, 28): d.line((x, 12, x+3, 12), fill=C(DP['e']), width=1); d.point((x, 11), fill=C(DP['e']))
-    d.line((24,16,26,16), fill=C('#8a3a3a')); d.polygon([(16,15),(28,17),(30,15),(29,19),(18,19)], fill=C(DP['g']))
-    return outline(np.array(I))
-sheet('dag_queda', [bigfall(0), bigfall(1)])
 # pássaro (a torre vira pássaros no fim) e pano esticado
 sheet('passaro', [outline(np.array(Image.fromarray(x)), '#00000000') if False else x for x in [(lambda r: (lambda im: (st(im, r, 0, 1, {'w':'#fff6e0','g':'#e0c090'}), im)[1])(cv(9, 6)))(r) for r in (["ww.....ww",".www.www.","...wgw...","....g...."],[".........","...wgw...",".wwwgwww.","ww..g..ww"])]])
 
@@ -179,33 +162,27 @@ def eyes(d, C, iris, brow, y=20, tilt=0, lid=0, xs=(14, 23), white='#ffffff', sa
 def nose(d, C, dk, m='#7a3434', w=4, y=26, my=30, smile=0):
     d.point((21, y), fill=C(dk)); d.point((22, y), fill=C(dk)); d.point((22, y-1), fill=C(dk)); d.line((20-w//2, my, 20+w//2+1, my), fill=C(m))
     if smile: d.point((20-w//2-1, my-smile), fill=C(m)); d.point((20+w//2+2, my-smile), fill=C(m))
-def f_boaz():
-    I, d, C = bgp('#3a3a34'); d.rectangle((1,2,12,39), fill=C('#43241e')); d.rectangle((2,3,11,39), fill=C('#96603a')); [d.line((x,3,x,39), fill=C('#6b3f2a')) for x in (4,8)]; d.rectangle((2,14,11,15), fill=C('#43241e'))
-    base(d, C, ('#b5785a','#d9a07a','#8a5644'), '#5b5f52', '#83886f', 12, 5); d.line((9,34,22,40), fill=C('#c08a4a'), width=3)
-    d.polygon([(8,24),(11,25),(14,28),(26,28),(29,25),(33,23),(32,33),(26,38),(14,38),(9,33)], fill=C('#2a1c24')); d.polygon([(12,29),(28,29),(26,35),(20,37),(14,35)], fill=C('#4f3a3c')); d.line((17,31,23,31), fill=C('#8a4a44'))
-    d.polygon([(7,18),(7,9),(13,3),(27,3),(33,9),(33,18),(31,12),(24,9),(14,9),(10,13)], fill=C('#2a1c24')); d.line([(11,8),(16,5),(23,5)], fill=C('#5a4648'), width=2)
-    eyes(d, C, '#3a2a2a', '#2a1c24', 19, 0, 1); d.point((21,26), fill=C('#8a5644')); d.point((22,26), fill=C('#8a5644')); d.line((28,21,30,25), fill=C('#e8b898')); return I
-def f_noa():
-    I, d, C = bgp('#6a2448'); base(d, C, ('#8a4f36','#b87450','#653626'), '#2f6a6a', '#4fa098', 11, 7); 
-    d.polygon([(6,40),(4,20),(8,16),(11,28),(12,40)], fill=C('#a8306a')); d.polygon([(6,22),(6,11),(12,3),(25,2),(33,9),(34,19),(30,13),(12,14)], fill=C('#a8306a')); d.polygon([(8,18),(8,11),(14,5),(24,4),(31,9),(32,14),(12,12)], fill=C('#e05a90'))
-    for a, b in (((10,8),(18,13)),((17,4),(26,12)),((25,3),(33,12))): d.line([a, b], fill=C('#ffc850'), width=2)
-    d.line([(6,24),(8,38)], fill=C('#ffc850')); d.line([(11,15),(10,20)], fill=C('#1f1626'), width=2); eyes(d, C, '#2a6a4a', '#1f1626', 20, 1); nose(d, C, '#653626', '#8a2a3a', 5, smile=1); d.line((18,31,23,31), fill=(255,255,255,255))
-    d.ellipse((30,24,34,30), outline=C('#ffd860')); 
-    for x, c in ((12,'#ffd860'),(17,'#d84a3a'),(23,'#8fd0c0'),(28,'#ffd860')): d.line((x,33,x,36), fill=C('#c98a2a')); d.rectangle((x-1,36,x+1,39), fill=C(c))
-    return I
-def f_icabode():
-    I, d, C = bgp('#232242'); base(d, C, ('#c4997c','#e6c3a2','#947058'), '#262446', '#5c5892', 10, 4, 33); d.polygon([(12,33),(20,39),(28,33),(26,40),(14,40)], fill=C('#efe6d0'))
-    d.polygon([(9,18),(8,24),(12,27),(11,20)], fill=C('#8d8898')); d.polygon([(31,18),(32,24),(29,27),(29,20)], fill=C('#8d8898')); d.polygon([(12,27),(17,28),(24,28),(29,26),(27,34),(20,38),(14,33)], fill=C('#8d8898')); d.polygon([(15,29),(26,29),(24,34),(20,36),(16,33)], fill=C('#c5c0cc')); d.line((17,30,23,30), fill=C('#7a3434'))
-    d.arc((12,7,22,14), 200, 280, fill=(255,240,220,255)); eyes(d, C, '#4a4a7a', '#8d8898', 18, 0, 1); d.line((16,14,24,14), fill=C('#c4997c')); d.point((21,25), fill=C('#947058')); d.point((22,25), fill=C('#947058')); d.line((13,24,16,25), fill=C('#c4997c')); d.line((25,25,28,24), fill=C('#c4997c'))
-    for x in range(5, 36, 4): d.rectangle((x, 37-(abs(x-20)//7), x+2, 38-(abs(x-20)//7)), fill=C('#c98a2a'))
-    return I
+def f_abrao():
+    I, d, C = bgp('#3a3a34'); d.rectangle((0,1,11,39), fill=C('#5a4630')); d.rectangle((1,2,10,39), fill=C('#c8ac78')); d.rectangle((2,2,3,39), fill=C('#ecd8a4')); d.rectangle((8,2,10,39), fill=C('#8a7450')); d.rectangle((1,8,10,10), fill=C('#c05a40')); d.rectangle((3,0,4,1), fill=C('#a8703c')); d.rectangle((8,0,9,1), fill=C('#a8703c'))
+    base(d, C, ('#b5785a','#d9a07a','#8a5644'), '#5b5f52', '#83886f', 12, 5); d.line((9,34,22,40), fill=C('#c05a40'), width=2)
+    d.polygon([(8,23),(11,25),(14,28),(26,28),(29,25),(33,22),(33,33),(27,39),(20,40),(13,39),(8,33)], fill=C('#b4acb8')); d.polygon([(12,29),(29,29),(27,36),(20,39),(14,36)], fill=C('#e6e0e6')); d.line((17,31,23,31), fill=C('#8a4a44')); [d.line((x,33,x+(x-20)//5,37), fill=C('#b4acb8')) for x in (16,20,24)]
+    d.polygon([(7,19),(7,10),(12,4),(20,2),(28,4),(33,10),(33,19),(31,13),(27,8),(14,8),(10,13)], fill=C('#b4acb8')); d.line([(10,10),(14,6),(22,4)], fill=C('#efeaf0'), width=2)
+    eyes(d, C, '#3a4a5a', '#d8d0dc', 19, 0, 1); d.point((21,26), fill=C('#8a5644')); d.point((22,26), fill=C('#8a5644')); d.line((15,11,25,11), fill=C('#b5785a')); d.line((12,25,15,26), fill=C('#b5785a')); d.line((26,26,29,25), fill=C('#b5785a')); return I
+def f_isca():
+    I, d, C = bgp('#3a4a5a'); d.polygon([(4,40),(5,14),(11,4),(28,3),(35,13),(36,40)], fill=C('#4a1f24')); base(d, C, ('#c98a64','#f0bd94','#9a6248'), '#6a3a4a', '#a8626a', 11, 6); d.polygon([(13,33),(20,37),(27,33),(26,36),(20,40),(14,36)], fill=C('#e8dcc4'))
+    d.polygon([(7,26),(6,13),(12,4),(26,2),(34,10),(34,26),(31,18),(29,11),(20,9),(15,13),(11,16),(9,22)], fill=C('#4a1f24')); d.line([(10,12),(14,7),(23,5)], fill=C('#8a3f38'), width=2); d.line([(31,9),(33,17)], fill=C('#8a3f38')); d.line([(6,28),(7,39)], fill=C('#8a3f38'))
+    eyes(d, C, '#4a5a3a', '#4a1f24', 20, 0, 1); nose(d, C, '#9a6248', '#9a4444', 5, 26, 30); d.line((14,26,17,26), fill=C('#dca47c')); d.line((24,26,27,26), fill=C('#dca47c')); return I
+def f_adina():
+    I, d, C = bgp('#4a3040'); d.polygon([(2,40),(4,14),(12,2),(28,2),(36,14),(38,40)], fill=C('#241a2e')); base(d, C, ('#b8866a','#dcae8c','#8a5c48'), '#241a2e', '#463654', 11, 7); d.polygon([(8,22),(8,12),(14,6),(26,6),(32,12),(32,22),(30,14),(24,11),(16,11),(10,14)], fill=C('#cfc8d2')); d.line([(5,30),(6,14),(13,4),(27,4),(33,12)], fill=C('#463654'), width=2)
+    d.polygon([(8,33),(14,32),(20,36),(26,32),(33,33),(34,40),(6,40)], fill=C('#241a2e')); d.line([(9,35),(20,38),(31,35)], fill=C('#463654'))
+    eyes(d, C, '#5a4a3a', '#cfc8d2', 20, 1, 1); nose(d, C, '#8a5c48', '#8a4444', 5, 26, 30, 1); [d.line(q, fill=C('#b8866a')) for q in ((12,26,15,27),(26,27,29,26),(14,28,15,31),(27,28,26,31),(16,14,24,14))]; return I
+def f_ofir():
+    I, d, C = bgp('#5a4420'); base(d, C, ('#c28a68','#e6b590','#94614a'), '#8a5a24', '#d89a3c', 11, 7); d.polygon([(7,20),(6,10),(12,3),(20,4),(27,1),(34,8),(34,19),(30,13),(24,12),(20,14),(15,11),(10,15)], fill=C('#5a2f20')); d.line([(10,10),(15,6),(24,5)], fill=C('#96583a'), width=2); d.line((13,33,20,38), fill=C('#ffd070')); d.line((20,38,28,33), fill=C('#ffd070'))
+    eyes(d, C, '#4a3a2a', '#5a2f20', 20, 0); nose(d, C, '#94614a', '#8a3a3a', 7, 26, 30, 1); d.line((18,31,23,31), fill=(255,255,255,255)); return I
 def f_sem():
     I, d, C = bgp('#5a3a1a')
     for r, a in ((19,30),(15,40),(11,50)): d.ellipse((33-r,8-r,33+r,8+r), outline=(255,208,96,255) if r == 11 else (120,80,40,255))
     base(d, C, ('#a8704e','#d8a478','#7e4c3a'), '#a08a70', '#e0d0b0', 11, 6); d.polygon([(6,26),(6,12),(12,4),(26,3),(34,11),(34,26),(31,17),(26,9),(14,10),(9,17)], fill=C('#cfc4d8')); d.line([(9,12),(14,6),(24,5)], fill=C('#fbf6ee'), width=2)
     d.polygon([(8,23),(13,26),(17,28),(24,28),(28,26),(33,23),(32,36),(26,40),(14,40),(9,36)], fill=C('#cfc4d8')); d.polygon([(12,28),(29,28),(27,38),(20,40),(14,38)], fill=C('#fbf6ee')); d.line((17,30,23,30), fill=C('#7a3434')); [d.line((x,32,x+(x-20)//5,38), fill=C('#cfc4d8')) for x in (15,18,22,25)]
     eyes(d, C, '#8a5a1a', '#fbf6ee', 19, 1, 0, sad=1); d.line((13,25,16,26), fill=C('#a8704e')); d.line((25,26,28,25), fill=C('#a8704e')); d.point((21,25), fill=C('#7e4c3a')); d.point((22,25), fill=C('#7e4c3a')); return I
-def f_lia():
-    I, d, C = bgp('#2f5a7a'); [d.ellipse(b, fill=C('#a8442e')) for b in ((1,2,13,14),(27,2,39,14))]; [d.ellipse(b, fill=C('#e07a4a')) for b in ((3,3,9,9),(29,3,35,9))]; base(d, C, ('#e0a884','#ffd6b4','#b87a5c'), '#3f6f8a', '#6aa6c0', 12, 8, 34); d.polygon([(7,22),(7,12),(14,5),(26,5),(33,12),(33,22),(30,15),(25,12),(22,16),(18,12),(14,16),(10,17)], fill=C('#a8442e')); d.line([(12,9),(18,7),(25,8)], fill=C('#e07a4a'), width=2)
-    eyes(d, C, '#3a6a4a', '#a8442e', 20, 0); [d.rectangle((x+1,20,x+3,25), fill=C('#3a6a4a')) for x in (15,23)]; [d.point((x,21), fill=(255,255,255,255)) for x in (17,25)]; nose(d, C, '#b87a5c', '#a03a3a', 4, 27, 30, 1); [d.point(p, fill=C('#c98060')) for p in ((12,26),(14,27),(27,27),(29,26))]; return I
-for n in ('boaz','noa','icabode','sem','lia'): globals()['f_'+n]().save(f'{OUT}/face_{n}.png')
+for n in ('abrao','isca','adina','ofir','sem'): globals()['f_'+n]().save(f'{OUT}/face_{n}.png')

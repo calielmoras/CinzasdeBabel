@@ -60,7 +60,7 @@ Mudar a luta contra Sem, trocar a trilha, traduzir, conquistas da Steam (depende
    O impulso só é aprendido aqui.
 4. **Ritmo das preces** (andar 4). Tijolos que existem em tempos alternados. Uma placa pode parar o ritmo.
 5. **Peregrinos** (andar 5). Calados que andam na direção da lanterna, param na beirada, pesam em placas e não passam por Boaz.
-6. **Eco** (andar 6, sem Boaz). Uma sombra repete os passos de Dag com atraso e pesa nas placas.
+6. **Pedra lenta** (andar 6, sem Boaz). A pedra de peso leva um tempo para subir depois que Dag sai de cima; um pavio de luz mostra quanto falta. (Substitui o eco, a sombra de Dag que pesava nas placas: o autor pediu para tirá-la, por não ter explicação na história.)
 7. **Ordem escondida** (andar 7). A ordem dos selos está desenhada no cenário, às vezes na sala anterior.
 8. **Vento que se abre e fecha** (andar 8). Placas ligam e desligam o vento; Boaz faz abrigo.
 9. **Tijolo de sombra e tijolo de luz** (andar 9). Um só existe no escuro, o outro só no claro. B acende e apaga tochas.

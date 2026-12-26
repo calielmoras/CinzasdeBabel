@@ -10,7 +10,7 @@ const K = {
   CLIMB_UP: -1.0, CLIMB_DOWN: 1.6, STAMINA: 110, CLIMB_COST: 0.75, HOLD_COST: 0.15, CJ_COST: 27,
   SPRING: -5.4, PW: 6, PH: 11, UP_ACC: 0.75, UP_MAX: -2.4,
   CRUMBLE_SHAKE: 24, CRUMBLE_GONE: 140, CRYSTAL_RESPAWN: 150,
-  PUSH: 0.8, PULL: 0.7, BLOCK: 16, BOAZ_T: 24, BOAZ_TOP: 24, REACH: 6, LIGHT: 176, PILGRIM: 0.75, PILGRIM_BACK: 300, GALE: 3
+  PUSH: 0.8, PULL: 0.7, BLOCK: 16, ABRAO_T: 24, ABRAO_TOP: 24, REACH: 6, LIGHT: 176, PILGRIM: 0.75, PILGRIM_BACK: 300, GALE: 3
 };
 const DIRS = { R: [1, 0], L: [-1, 0], U: [0, -1], D: [0, 1] };
 
@@ -23,13 +23,13 @@ function makeRoom(def) {
     rotors: def.rotors || [], winds: def.winds || [], movers: (def.movers || []).map(m => ({ ...m, px: m.x * T, py: m.y * T, t: 0 })),
     spawn: { x: 16, y: 16 }, crumbles: {}, springs: [], crystals: [], words: [], enemies: [], npcs: [], lamps: [], gain: [],
     blocks: (def.blocks || []).map(b => ({ x0: b[0] * T, y0: b[1] * T, x: b[0] * T, y: b[1] * T, w: K.BLOCK, h: K.BLOCK, vy: 0 })),
-    wplates: (def.plates || []).map(q => ({ x: q[0] * T, y: q[1] * T + 6, w: (q[2] || 2) * T, h: 2, g: q[3] || 0, on: false })),
+    wplates: (def.plates || []).map(q => ({ x: q[0] * T, y: q[1] * T + 6, w: (q[2] || 2) * T, h: 2, g: q[3] || 0, on: false, k: 0 })),
     gates: (def.gates || []).map(q => ({ x: q.x, y: q.y, w: q.w, h: q.h, g: q.g || 0, inv: !!q.inv, s: q.s === undefined ? !!q.inv : !!q.s, solid: !q.inv })), gateOf: {},
     emit: (def.emit || []).map(q => ({ x: q[0], y: q[1], d: q[2], g: q[3] === undefined ? -1 : q[3] })), mirrors: (def.mirrors || []).map(q => ({ x: q[0], y: q[1], r0: q[2] || 0, r: q[2] || 0, fix: !!q[3] })),
     eyes: (def.eyes || []).map(q => ({ x: q[0], y: q[1], g: q[2] || 0, on: false })), beams: [],
     torches: (def.torches || []).map(q => ({ x: q[0], y: q[1], on0: !!q[2], on: !!q[2], r: q[3] || 8 })), shade: [], shadeOf: {},
     beat: def.beat || 0, beatg: def.beatg === undefined ? -1 : def.beatg, bt: 0,
-    hasBoaz: !!def.boaz, boaz: { m: 0, x: 0, y: 0, t: 0 }, echo: def.echo || 0, hist: [], em: 0, grp: []
+    hasAbrão: !!def.abrao, abrao: { m: 0, x: 0, y: 0, t: 0 }, slow: def.slow || 0, grp: []
   };
   let ng = 0; for (const q of room.wplates.concat(room.eyes)) ng = Math.max(ng, q.g + 1);
   for (let i = 0; i < Math.max(ng, 1); i++) room.grp.push(false);
@@ -82,14 +82,14 @@ function rotorPos(r, i, t) {
 function saveProg(room) {
   return {
     s: room.seals.map(q => q.lit), g: room.prog, o: room.open, k: room.keyo.map(q => q.got), n: room.keys, d: room.locks.map(q => q.open), tog: room.tog,
-    b: room.blocks.map(q => [q.x, q.y]), m: room.mirrors.map(q => q.r), to: room.torches.map(q => q.on), ga: room.gates.map(q => q.solid), bz: [room.boaz.m === 2 && !room.solved ? 2 : 0, room.boaz.x, room.boaz.y],
+    b: room.blocks.map(q => [q.x, q.y]), m: room.mirrors.map(q => q.r), to: room.torches.map(q => q.on), ga: room.gates.map(q => q.solid), bz: [room.abrao.m === 2 && !room.solved ? 2 : 0, room.abrao.x, room.abrao.y],
     bt: room.bt, mt: room.movers.map(q => q.t), sh: room.shade.map(q => q.solid), pi: room.enemies.filter(e => e.kind === 'pilgrim').map(e => [e.x, e.y, e.alive]), v: room.solved
   };
 }
 function loadProg(room, v) {
   room.seals.forEach((q, i) => q.lit = v.s[i]); room.prog = v.g; room.open = v.o; room.keyo.forEach((q, i) => q.got = v.k[i]); room.keys = v.n; room.locks.forEach((q, i) => q.open = v.d[i]); room.tog = v.tog;
   room.blocks.forEach((q, i) => { [q.x, q.y] = v.b[i]; q.vy = 0; }); room.mirrors.forEach((q, i) => q.r = v.m[i]); room.torches.forEach((q, i) => q.on = v.to[i]); room.gates.forEach((q, i) => q.solid = v.ga[i]);
-  room.boaz.m = v.bz[0]; room.boaz.x = v.bz[1]; room.boaz.y = v.bz[2]; room.boaz.t = 0; room.bt = v.bt; room.movers.forEach((q, i) => q.t = v.mt[i]); room.shade.forEach((q, i) => q.solid = v.sh[i]);
+  room.abrao.m = v.bz[0]; room.abrao.x = v.bz[1]; room.abrao.y = v.bz[2]; room.abrao.t = 0; room.bt = v.bt; room.movers.forEach((q, i) => q.t = v.mt[i]); room.shade.forEach((q, i) => q.solid = v.sh[i]);
   room.enemies.filter(e => e.kind === 'pilgrim').forEach((e, i) => { [e.x, e.y, e.alive] = v.pi[i]; e.t = e.alive ? 0 : -K.PILGRIM_BACK; });
   room.solved = v.v; if (room.solved) solve(room);
   setMovers(room);
@@ -100,14 +100,14 @@ function windOn(room, w) { return w.g === undefined || (room.solved ? !w.inv : r
 function solve(room) { room.solved = true; room.open = true; room.locks.forEach(d => d.open = true); room.gates.forEach(q => q.solid = q.s); }
 
 function resetRoomState(room) {
-  room.prog = 0; room.tog = false; room.tp = false; room.tz = 0; room.keys = 0; room.t = 0; room.solved = false; room.bt = 0; room.hist = []; room.em = 0;
+  room.prog = 0; room.tog = false; room.tp = false; room.tz = 0; room.keys = 0; room.t = 0; room.solved = false; room.bt = 0;
   room.bells.forEach(b => b.cd = 0); room.keyo.forEach(k => k.got = false); room.locks.forEach(d => d.open = false); room.plates.forEach(q => q.t = 0); room.seals.forEach(q => { q.in = false; q.lit = false; });
   room.movers.forEach(m => m.t = 0); setMovers(room); room.open = !room.seals.length && !room.def.boss;
   for (const k in room.crumbles) { room.crumbles[k].state = 0; room.crumbles[k].t = 0; }
   room.crystals.forEach(c => c.t = 0); room.springs.forEach(s => s.t = 0);
   room.enemies.forEach(e => { e.x = e.x0; e.y = e.y0; e.alive = true; e.dir = -1; e.t = 0; e.vy = 0; });
-  room.blocks.forEach(b => { b.x = b.x0; b.y = b.y0; b.vy = 0; }); room.wplates.forEach(q => q.on = false); room.eyes.forEach(q => q.on = false); room.gates.forEach(q => q.solid = !q.inv);
-  room.mirrors.forEach(q => q.r = q.r0); room.torches.forEach(q => q.on = q.on0); Object.assign(room.boaz, { m: 0, x: 0, y: 0, t: 0 });
+  room.blocks.forEach(b => { b.x = b.x0; b.y = b.y0; b.vy = 0; }); room.wplates.forEach(q => { q.on = false; q.k = 0; }); room.eyes.forEach(q => q.on = false); room.gates.forEach(q => q.solid = !q.inv);
+  room.mirrors.forEach(q => q.r = q.r0); room.torches.forEach(q => q.on = q.on0); Object.assign(room.abrao, { m: 0, x: 0, y: 0, t: 0 });
   for (let i = 0; i < room.grp.length; i++) room.grp[i] = false;
   for (const q of room.shade) q.solid = isLit(room, q.x, q.y) === q.lit;
   castLight(room);
@@ -157,7 +157,7 @@ function gripRect(room, x, y, w, h) {
 function oneWayBelow(room, x, y, w, h, block) {
   const by = y + h;
   if (!block) for (const m of room.movers) if (by === m.py && x < m.px + m.w * T && x + w > m.px) return true;
-  if (room.boaz.m === 2 && by === room.boaz.y - K.BOAZ_TOP && x < room.boaz.x + 8 && x + w > room.boaz.x - 8) return true;
+  if (room.abrao.m === 2 && by === room.abrao.y - K.ABRAO_TOP && x < room.abrao.x + 8 && x + w > room.abrao.x - 8) return true;
   if (!block) for (const q of room.beams) if (q.h && by === q.y0 * T + 2 && x < (q.x1 + 1) * T && x + w > q.x0 * T) return true;
   if (by % T !== 0) return false;
   const ty = by / T, x0 = Math.floor(x / T), x1 = Math.floor((x + w - 1) / T);
@@ -219,11 +219,11 @@ function blockBeside(room, p, dir) {                         // tijolo encostado
   for (const b of room.blocks) if (Math.abs(b.y + b.h - p.y - p.h) <= 2 && (dir > 0 ? b.x === p.x + p.w : b.x + b.w === p.x)) return b;
   return null;
 }
-function boazRect(room) { return { x: room.boaz.x - 5, y: room.boaz.y - 18, w: 10, h: 18 }; }
+function abraoRect(room) { return { x: room.abrao.x - 5, y: room.abrao.y - 18, w: 10, h: 18 }; }
 function blockFree(room, b, dx, p) {
   const n = { x: b.x + dx, y: b.y, w: b.w, h: b.h };
   if (n.x < 2 * T || n.x + n.w > (room.w - 2) * T || solidRect(room, n.x, n.y, n.w, n.h, b) || overlap(n, p)) return false;
-  if (room.boaz.m === 2 && (overlap(n, boazRect(room)) || (room.boaz.y === b.y && Math.abs(room.boaz.x - b.x - 8) < 13))) return false;
+  if (room.abrao.m === 2 && (overlap(n, abraoRect(room)) || (room.abrao.y === b.y && Math.abs(room.abrao.x - b.x - 8) < 13))) return false;
   for (const o of room.blocks) if (o !== b && o.y + o.h === b.y && o.x < b.x + b.w && o.x + o.w > b.x) return false;
   for (const e of room.enemies) if (e.alive && e.kind !== 'floater' && overlap(n, e)) return false;
   return true;
@@ -251,21 +251,21 @@ function stepBlocks(room, p, ev) {
   }
 }
 
-// ---------- interagir: espelho, tocha, Boaz ----------
-// alone: Boaz tem botão próprio (é assim no jogo). O robô usa um botão só para as duas coisas
+// ---------- interagir: espelho, tocha, Abrão ----------
+// alone: Abrao tem botão próprio (é assim no jogo). O robô usa um botão só para as duas coisas
 function doUse(room, p, ev, alone) {
   const near = q => overlap({ x: p.x - K.REACH, y: p.y - K.REACH, w: p.w + 2 * K.REACH, h: p.h + 2 * K.REACH }, { x: q.x * T, y: q.y * T, w: T, h: T });
   for (const q of room.mirrors) if (!q.fix && near(q)) { q.r ^= 1; ev.push('mirror'); return; }
   for (const q of room.torches) if (near(q)) { q.on = !q.on; ev.push('torch'); return; }
-  if (!alone) doBoaz(room, p, ev);
+  if (!alone) doAbrão(room, p, ev);
 }
-function doBoaz(room, p, ev) {
-  if (!room.hasBoaz) return;
-  const z = room.boaz;
-  if (z.m > 0) { z.m = 0; ev.push('boaz:back'); return; }
+function doAbrão(room, p, ev) {
+  if (!room.hasAbrão) return;
+  const z = room.abrao;
+  if (z.m > 0) { z.m = 0; ev.push('abrao:back'); return; }
   if (!p.onGround || p.dashT > 0 || p.climbing) return;
-  if (!firm(room, p.x + 3, p.y + p.h)) { ev.push('boaz:no'); return; }
-  z.m = 1; z.t = K.BOAZ_T; z.x = p.x + 3; z.y = p.y + p.h; ev.push('boaz:come');
+  if (!firm(room, p.x + 3, p.y + p.h)) { ev.push('abrao:no'); return; }
+  z.m = 1; z.t = K.ABRAO_T; z.x = p.x + 3; z.y = p.y + p.h; ev.push('abrao:come');
 }
 const firm = (room, x, y) => y % T === 0 && '#p='.includes(tileAt(room, Math.floor(x / T), y / T));
 
@@ -273,7 +273,7 @@ const firm = (room, x, y) => y % T === 0 && '#p='.includes(tileAt(room, Math.flo
 // o desenho dos raios só depende do que pode barrá-los: guarda por estado, porque o robô repete os mesmos milhares de vezes
 function lightKey(room) {
   let k = (room.tog ? 1 : 0) + (room.solved ? 2 : 0) + (room.tz > 0 ? 4 : 0) + (room.open ? 8 : 0) + ';';
-  for (const b of room.blocks) k += b.x + ',' + b.y + ';'; if (room.boaz.m === 2) k += 'z' + room.boaz.x + ',' + room.boaz.y;
+  for (const b of room.blocks) k += b.x + ',' + b.y + ';'; if (room.abrao.m === 2) k += 'z' + room.abrao.x + ',' + room.abrao.y;
   for (const q of room.mirrors) k += q.r; k += '/'; for (const q of room.gates) k += q.solid ? 1 : 0; k += '/'; for (const q of room.shade) k += q.solid ? 1 : 0; for (const q of room.locks) k += q.open ? 'o' : 'f'; for (const g of room.grp) k += g ? 1 : 0;
   for (const i in room.crumbles) k += room.crumbles[i].state === 2 ? 'c' : '_'; return k;
 }
@@ -282,7 +282,7 @@ function castLight(room) {
   const key = lightKey(room), memo = room.rays || (room.rays = new Map()), old = memo.get(key);
   if (old) { room.beams = old.beams; room.eyes.forEach((q, i) => q.lit = old.lit[i]); return; }
   room.beams = []; for (const q of room.eyes) q.lit = false;
-  const bz = room.boaz.m === 2 ? boazRect(room) : null;
+  const bz = room.abrao.m === 2 ? abraoRect(room) : null;
   for (const e of room.emit) {
     if (e.g >= 0 && !room.grp[e.g] && !room.solved) continue;
     let x = e.x, y = e.y, d = e.d, n = 0, seg = null;
@@ -336,7 +336,7 @@ function step(room, p, inp, ev) {
     if (p.dashT <= 0 && p.refillLock <= 0 && p.dashes < p.maxDashes) { p.dashes = p.maxDashes; ev.push('refill'); }
   } else if (p.coyote > 0) p.coyote--;
   if (usePressed) doUse(room, p, ev, inp.call !== undefined);
-  if (inp.call) doBoaz(room, p, ev);
+  if (inp.call) doAbrão(room, p, ev);
 
   const wallR1 = gripRect(room, p.x + 1, p.y, p.w, p.h), wallL1 = gripRect(room, p.x - 1, p.y, p.w, p.h);
   const wallR2 = gripRect(room, p.x + 2, p.y, p.w, p.h), wallL2 = gripRect(room, p.x - 2, p.y, p.w, p.h);
@@ -437,9 +437,9 @@ function step(room, p, inp, ev) {
   }
   return ev;
 }
-// abrigo: 6 blocos atrás de Boaz parado, ou de um tijolo da mesma altura, o vento deitado não empurra
+// abrigo: 6 blocos atrás de Abrão parado, ou de um tijolo da mesma altura, o vento deitado não empurra
 function sheltered(room, p, w) {
-  const z = room.boaz, s = Math.sign(w.fx), c = p.x + 3;
+  const z = room.abrao, s = Math.sign(w.fx), c = p.x + 3;
   if (z.m === 2 && Math.abs(p.y + p.h - z.y) <= 24 && (c - z.x) * s >= -4 && (c - z.x) * s < 6 * T) return true;
   return room.blocks.some(b => p.y + p.h > b.y + 2 && p.y < b.y + b.h && (c - b.x - 8) * s >= 4 && (c - b.x - 8) * s < 8 + 6 * T);
 }
@@ -469,9 +469,9 @@ function stepObjects(room, p, ev, withEnemies) {
       s.t = 10; ev.push('spring');
     }
   }
-  for (const c of room.crystals) {
+  for (const c of room.crystals) {                            // o cristal empresta um impulso, mesmo a quem ainda não aprendeu
     if (c.t > 0) { c.t--; continue; }
-    if (p.dashes < p.maxDashes && overlap(p, c)) { p.dashes = p.maxDashes; p.stamina = K.STAMINA; c.t = K.CRYSTAL_RESPAWN; ev.push('crystal'); }
+    if (p.dashes < 1 && overlap(p, c)) { p.dashes = 1; p.stamina = K.STAMINA; c.t = K.CRYSTAL_RESPAWN; ev.push('crystal'); }
   }
   for (const q of room.gain) if (!q.got && overlap(p, q)) { q.got = true; p.maxDashes = 1; p.dashes = 1; ev.push('gain'); }
   for (const k in room.crumbles) {
@@ -513,22 +513,17 @@ function stepObjects(room, p, ev, withEnemies) {
   stepPieces(room, p, ev);
 }
 
-// tijolos, Boaz, pesos, luz, grades: o que muda o caminho
+// tijolos, Abrão, pesos, luz, grades: o que muda o caminho
 function stepPieces(room, p, ev) {
   if (room.blocks.length) stepBlocks(room, p, ev);
-  const z = room.boaz;
-  if (z.m === 1 && --z.t <= 0) { z.m = 2; ev.push('boaz:hold'); }
-  if (z.m === 2 && !firm(room, z.x, z.y)) { z.m = 0; ev.push('boaz:back'); }
-  if (room.echo) {                                           // o eco repete, com atraso, os pesos de Dag
-    let mask = 0; room.wplates.forEach((q, i) => { if (p.vy >= 0 && overlap(p, q)) mask |= 1 << i; });
-    const H = room.hist; if (!H.length || H[H.length - 1][1] !== mask) H.push([room.t, mask]);
-    while (H.length > 1 && H[1][0] <= room.t - room.echo) H.shift();
-    room.em = H[0][0] <= room.t - room.echo ? H[0][1] : 0;
-  }
+  const z = room.abrao;
+  if (z.m === 1 && --z.t <= 0) { z.m = 2; ev.push('abrao:hold'); }
+  if (z.m === 2 && !firm(room, z.x, z.y)) { z.m = 0; ev.push('abrao:back'); }
   if (room.wplates.length) {
-    const bz = z.m === 2 ? boazRect(room) : null;
-    room.wplates.forEach((q, i) => {
-      const on = (p.vy >= 0 && !p.dead && overlap(p, q)) || room.blocks.some(b => overlap(b, q)) || !!(bz && overlap(bz, q)) || !!(room.em >> i & 1) || room.enemies.some(e => e.alive && e.kind !== 'floater' && overlap(e, q));
+    const bz = z.m === 2 ? abraoRect(room) : null;
+    room.wplates.forEach(q => {
+      const peso = (p.vy >= 0 && !p.dead && overlap(p, q)) || room.blocks.some(b => overlap(b, q)) || !!(bz && overlap(bz, q)) || room.enemies.some(e => e.alive && e.kind !== 'floater' && overlap(e, q));
+      q.k = peso ? room.slow : Math.max(0, q.k - 1); const on = peso || q.k > 0;      // pedra lenta: sem peso, ainda leva slow quadros para subir
       if (on !== q.on) { q.on = on; ev.push(on ? 'press' : 'release'); }
     });
   }
@@ -550,18 +545,18 @@ function stepPieces(room, p, ev) {
     }
   }
 }
-function bodyIn(room, p, x, y, w, h) {                        // a grade já espera por Boaz enquanto ele vem
+function bodyIn(room, p, x, y, w, h) {                        // a grade já espera por Abrão enquanto ele vem
   const r = { x, y, w, h };
-  return overlap(p, r) || room.blocks.some(b => overlap(b, r)) || (room.boaz.m > 0 && overlap(boazRect(room), r)) || room.enemies.some(e => e.alive && e.kind !== 'floater' && overlap(e, r));
+  return overlap(p, r) || room.blocks.some(b => overlap(b, r)) || (room.abrao.m > 0 && overlap(abraoRect(room), r)) || room.enemies.some(e => e.alive && e.kind !== 'floater' && overlap(e, r));
 }
 function inTiles(room, r, ch) {
   for (let ty = Math.floor(r.y / T); ty <= Math.floor((r.y + r.h - 1) / T); ty++) for (let tx = Math.floor(r.x / T); tx <= Math.floor((r.x + r.w - 1) / T); tx++) if (tileAt(room, tx, ty) === ch) return true;
   return false;
 }
-function bodyInTiles(room, p, ch) { return inTiles(room, p, ch) || room.blocks.some(b => inTiles(room, b, ch)) || (room.boaz.m === 2 && inTiles(room, boazRect(room), ch)); }
+function bodyInTiles(room, p, ch) { return inTiles(room, p, ch) || room.blocks.some(b => inTiles(room, b, ch)) || (room.abrao.m === 2 && inTiles(room, abraoRect(room), ch)); }
 
 function stepEnemies(room, p, ev) {
-  const bz = room.boaz.m === 2 ? boazRect(room) : null;
+  const bz = room.abrao.m === 2 ? abraoRect(room) : null;
   const wall = (x, y, w, h) => solidRect(room, x, y, w, h) || !!(bz && overlap({ x, y, w, h }, bz));
   for (const e of room.enemies) {
     if (!e.alive) {                                          // outro peregrino chega ao mesmo lugar, tempos depois
@@ -599,28 +594,28 @@ function stepEnemies(room, p, ev) {
 function snap(room, p) {
   const r = room;
   return {
-    p: Object.assign({}, p), t: r.t, sv: r.solved, g: r.prog, o: r.open, n: r.keys, tog: r.tog, tp: r.tp, tz: r.tz, bt: r.bt, em: r.em, wi: r.wi || 0, wt: r.wt || 0,
+    p: Object.assign({}, p), t: r.t, sv: r.solved, g: r.prog, o: r.open, n: r.keys, tog: r.tog, tp: r.tp, tz: r.tz, bt: r.bt, wi: r.wi || 0, wt: r.wt || 0,
     se: r.seals.map(q => [q.lit, q.in]), k: r.keyo.map(q => q.got), d: r.locks.map(q => q.open), bc: r.bells.map(b => b.cd), pq: r.plates.map(q => q.t), gn: r.gain.map(q => q.got),
     cr: Object.keys(r.crumbles).map(k => [r.crumbles[k].state, r.crumbles[k].t]), cy: r.crystals.map(c => c.t), sp: r.springs.map(s => s.t), w: r.words.map(w => w.got),
-    en: r.enemies.map(e => [e.x, e.y, e.dir, e.alive, e.t, e.vy]), b: r.blocks.map(b => [b.x, b.y, b.vy, b.ry || 0]), wp: r.wplates.map(q => q.on), ey: r.eyes.map(q => q.on), ga: r.gates.map(q => q.solid),
-    m: r.mirrors.map(q => q.r), to: r.torches.map(q => q.on), sh: r.shade.map(q => q.solid), mt: r.movers.map(q => q.t), z: [r.boaz.m, r.boaz.x, r.boaz.y, r.boaz.t], gr: r.grp.slice(), hi: r.echo ? r.hist.map(q => [q[0], q[1]]) : null
+    en: r.enemies.map(e => [e.x, e.y, e.dir, e.alive, e.t, e.vy]), b: r.blocks.map(b => [b.x, b.y, b.vy, b.ry || 0]), wp: r.wplates.map(q => [q.on, q.k]), ey: r.eyes.map(q => q.on), ga: r.gates.map(q => q.solid),
+    m: r.mirrors.map(q => q.r), to: r.torches.map(q => q.on), sh: r.shade.map(q => q.solid), mt: r.movers.map(q => q.t), z: [r.abrao.m, r.abrao.x, r.abrao.y, r.abrao.t], gr: r.grp.slice()
   };
 }
 function restore(room, s) {
   const r = room;
-  r.t = s.t; r.solved = s.sv; r.prog = s.g; r.open = s.o; r.keys = s.n; r.tog = s.tog; r.tp = s.tp; r.tz = s.tz; r.bt = s.bt; r.em = s.em; r.wi = s.wi; r.wt = s.wt;
+  r.t = s.t; r.solved = s.sv; r.prog = s.g; r.open = s.o; r.keys = s.n; r.tog = s.tog; r.tp = s.tp; r.tz = s.tz; r.bt = s.bt; r.wi = s.wi; r.wt = s.wt;
   r.seals.forEach((q, i) => { [q.lit, q.in] = s.se[i]; }); r.keyo.forEach((q, i) => q.got = s.k[i]); r.locks.forEach((q, i) => q.open = s.d[i]); r.bells.forEach((q, i) => q.cd = s.bc[i]); r.plates.forEach((q, i) => q.t = s.pq[i]); r.gain.forEach((q, i) => q.got = s.gn[i]);
   Object.keys(r.crumbles).forEach((k, i) => { [r.crumbles[k].state, r.crumbles[k].t] = s.cr[i]; }); r.crystals.forEach((q, i) => q.t = s.cy[i]); r.springs.forEach((q, i) => q.t = s.sp[i]); r.words.forEach((q, i) => q.got = s.w[i]);
-  r.enemies.forEach((e, i) => { [e.x, e.y, e.dir, e.alive, e.t, e.vy] = s.en[i]; }); r.blocks.forEach((b, i) => { [b.x, b.y, b.vy, b.ry] = s.b[i]; }); r.wplates.forEach((q, i) => q.on = s.wp[i]); r.eyes.forEach((q, i) => q.on = s.ey[i]); r.gates.forEach((q, i) => q.solid = s.ga[i]);
+  r.enemies.forEach((e, i) => { [e.x, e.y, e.dir, e.alive, e.t, e.vy] = s.en[i]; }); r.blocks.forEach((b, i) => { [b.x, b.y, b.vy, b.ry] = s.b[i]; }); r.wplates.forEach((q, i) => { [q.on, q.k] = s.wp[i]; }); r.eyes.forEach((q, i) => q.on = s.ey[i]); r.gates.forEach((q, i) => q.solid = s.ga[i]);
   r.mirrors.forEach((q, i) => q.r = s.m[i]); r.torches.forEach((q, i) => q.on = s.to[i]); r.shade.forEach((q, i) => q.solid = s.sh[i]); r.movers.forEach((q, i) => q.t = s.mt[i]);
-  [r.boaz.m, r.boaz.x, r.boaz.y, r.boaz.t] = s.z; s.gr.forEach((q, i) => r.grp[i] = q); if (r.echo) r.hist = s.hi.map(q => [q[0], q[1]]);
+  [r.abrao.m, r.abrao.x, r.abrao.y, r.abrao.t] = s.z; s.gr.forEach((q, i) => r.grp[i] = q);
   setMovers(r); castLight(r);
   return Object.assign({}, s.p);
 }
 
 // retrato do quadro em números inteiros, para comparar com scripts/phys.gd
 function sig(r, p) {
-  const R = v => Math.floor(v * 100 + 0.5), n = b => b ? 1 : 0, a = [p.x, p.y, R(p.vx), R(p.vy), p.dashes, n(r.tog), r.boaz.m, r.boaz.x, r.boaz.y, r.em, r.beams.length];
+  const R = v => Math.floor(v * 100 + 0.5), n = b => b ? 1 : 0, a = [p.x, p.y, R(p.vx), R(p.vy), p.dashes, n(r.tog), r.abrao.m, r.abrao.x, r.abrao.y, r.wplates.reduce((a, q) => a + q.k, 0), r.beams.length];
   for (const b of r.blocks) a.push(b.x, b.y); for (const q of r.gates) a.push(n(q.solid)); for (const q of r.grp) a.push(n(q)); for (const q of r.shade) a.push(n(q.solid));
   for (const e of r.enemies) if (e.kind !== 'floater') a.push(Math.trunc(e.x * 4), Math.trunc(e.y * 2), n(e.alive)); for (const m of r.movers) a.push(m.px, m.py);
   return a;

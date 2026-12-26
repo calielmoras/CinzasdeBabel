@@ -1,6 +1,6 @@
 // BABEL — o robô. Prova, com a própria física do jogo, que cada sala tem ida (entrada -> saída), volta (saída -> entrada, já resolvida)
 // (depois de voltar) a travessia de novo, com a sala já resolvida, e a retomada (entrou pela saída e saiu por ela). Uso: node tools/solve.js [ids] [--dir=ida,volta,re] [--nodes=N] [--out=pasta] [--verify]
-// Passos de def.way: [x,y] lugar ou objeto ([x,y,'ar']: sem precisar de chão; [x,y,'chão']: só parado em cima de algo, como um raio; [x,y,'imp']: no ar, ainda com o impulso) · 'W' palavra · 'B' chamar ou soltar Boaz · 'M' girar espelho · 'A' acender ou apagar · ['b',i,x,y?] tijolo i na coluna x · ['p',i,x,y?] peregrino i na coluna x · ['f',i] peregrino i solto · ['m',i] em cima da balsa i · ['w',n] esperar n quadros · ['on',g] / ['off',g] grupo · ['tog',0|1] compasso com os blocos A ou B sólidos
+// Passos de def.way: [x,y] lugar ou objeto ([x,y,'ar']: sem precisar de chão; [x,y,'chão']: só parado em cima de algo, como um raio; [x,y,'imp']: no ar, ainda com o impulso) · 'W' palavra · 'B' chamar ou soltar Abrão · 'M' girar espelho · 'A' acender ou apagar · ['b',i,x,y?] tijolo i na coluna x · ['p',i,x,y?] peregrino i na coluna x · ['f',i] peregrino i solto · ['m',i] em cima da balsa i · ['w',n] esperar n quadros · ['on',g] / ['off',g] grupo · ['tog',0|1] compasso com os blocos A ou B sólidos
 const path = require('path'), fs = require('fs'), Phys = require('./phys.js'), { T } = Phys;
 const args = process.argv.slice(2), opt = (k, d) => { const a = args.find(q => q.startsWith('--' + k + '=')); return a ? a.slice(k.length + 3) : d; };
 const NODES = +opt('nodes', 60000), WG = +opt('wg', 0.3), D = 4;
@@ -48,7 +48,7 @@ function distMap(room, targets, bricks, points, tog) {
 const doorTiles = (room, d) => { const o = []; for (let i = d.a; i <= d.b; i++) o.push(d.s === 'L' ? [0, i] : d.s === 'R' ? [room.w - 1, i] : d.s === 'U' ? [i, 0] : [i, room.h - 1]); return o; };
 
 // ---------- etapas ----------
-const USES = { B: 'boaz:come', V: 'boaz:back', M: 'mirror', A: 'torch' };             // V: soltar Boaz (o segundo, o quarto... 'B' de def.way)
+const USES = { B: 'abrao:come', V: 'abrao:back', M: 'mirror', A: 'torch' };             // V: soltar Abrão (o segundo, o quarto... 'B' de def.way)
 function resolveWay(def, room, way) {
   const wd = room.words[0], wt = wd && [Math.floor((wd.x + 3) / T), Math.floor((wd.y + 3) / T)], tl = o => [Math.floor((o.x + o.w / 2) / T), Math.floor((o.y + o.h / 2) / T)];
   let W = way ? way.slice() : room.keyo.length || room.plates.length || room.bells.length || def.order ? room.keyo.map(tl).concat(room.plates.map(tl)) : [];
@@ -92,15 +92,15 @@ function makeKey(room, enem, per, c) {
     if (s.w.length + s.se.length + s.k.length + s.d.length) o.push([s.w, s.se.map(q => q[0]), s.k, s.d].map(q => q.map(g => g ? 1 : 0).join('')).join('/')); if (s.tz) o.push('z' + (s.tz >> 4));
     if (per) o.push((s.t % per) >> (c ? (rot ? 5 : 4) : 3)); if (room.beat) o.push('r' + (s.bt >> (c ? 4 : 3)));
     if (s.b.length) o.push(s.b.map(b => c ? (b[0] >> 1) + ':' + (b[1] >> 1) : b[0] + ':' + b[1]).join(';'), Math.round(p.rx * 2)); if (s.mt.length) o.push(s.mt.map(q => q >> 3).join(';'));
-    if (room.hasBoaz) o.push(s.z[0], s.z[0] ? s.z[1] >> 1 : 0, s.z[0] ? s.z[2] : 0, s.z[3] >> 2); if (s.m.length + s.to.length) o.push(s.m.join('') + s.to.map(q => q ? 1 : 0).join('')); if (s.ga.length) o.push(s.ga.map(q => q ? 1 : 0).join(''));
-    if (s.hi) o.push(s.hi.map(q => ((s.t - q[0]) >> 3) + ':' + q[1]).join(';'));
+    if (room.hasAbrão) o.push(s.z[0], s.z[0] ? s.z[1] >> 1 : 0, s.z[0] ? s.z[2] : 0, s.z[3] >> 2); if (s.m.length + s.to.length) o.push(s.m.join('') + s.to.map(q => q ? 1 : 0).join('')); if (s.ga.length) o.push(s.ga.map(q => q ? 1 : 0).join(''));
+    if (room.slow) o.push(s.wp.map(q => q[1] >> 3).join(';'));
     if (enem) o.push(s.en.map(e => e[3] ? (e[0] >> 4) + '/' + (e[1] >> 4) + '/' + e[2] : 'x').join(';')); else if (room.enemies.some(e => e.kind === 'pilgrim')) o.push(s.en.map(e => (e[0] >> 3) + '/' + (e[1] >> 3)).join(';'));
     return o.join(',');
   };
 }
 function search(room, start, cfg) {                            // busca pelo melhor primeiro, com uma frente nova a cada etapa vencida
   const { h: hfn, way, enem, per, coarse, to, limit, canUse } = cfg, wg = cfg.wg === undefined ? WG : cfg.wg, key = makeKey(room, enem, per, coarse), seen = new Set(), wordN = s => s.w.filter(Boolean).length;
-  const level = s => s.wi * 100 + wordN(s) * 10 + s.se.filter(q => q[0]).length, timed = per || room.beat || room.echo || room.gates.length || room.crystals.length || room.enemies.length || room.movers.length;
+  const level = s => s.wi * 100 + wordN(s) * 10 + s.se.filter(q => q[0]).length, timed = per || room.beat || room.slow || room.gates.length || room.crystals.length || room.enemies.length || room.movers.length;
   const acts = p => {
     const g = way[room.wi]; if (g && g[0] === 'w') return [rep(8, IDLE)];
     let a = USES[g] ? (p.onGround ? USE.concat(BASIC, FINE) : USE.concat(BASIC, USEJ)) : BASIC.concat(FINE); const near = Phys.solidRect(room, p.x + 1, p.y, p.w, p.h) || Phys.solidRect(room, p.x - 1, p.y, p.w, p.h);
@@ -189,10 +189,9 @@ function solveRoom(def, o = {}) {
       if (g[0] === 'm') { const [mx, my] = Phys.moverPos(room.movers[g[1]], room.movers[g[1]].g === undefined ? s.t : s.mt[g[1]]), w = room.movers[g[1]].w * T; return left + Math.min(500, Math.max(0, mx - s.p.x, s.p.x + 6 - mx - w) + Math.abs(my - s.p.y - 11) + (s.p.y + 11 > my + 4 ? 24 : 0)); }
       if (g[0] === 'f') { const e = s.en[pil[g[1]]]; return left + Math.min(500, Math.abs(e[0] - s.p.x) + Math.abs(e[1] - s.p.y - 2) + (s.p.dashes || s.p.dashT > 0 ? 0 : 60)); }
       if (g[0] === 'tog') return left + (s.tog === !!g[1] ? 0 : (room.beat - s.bt) * 0.6);
-      if (g[0] === 'on' && (pil.length || s.hi)) {              // falta peso: quanto tempo até o eco pisar ali, ou quão longe está o peregrino
+      if (g[0] === 'on' && pil.length) {              // falta peso: quanto tempo até um peregrino chegar ali
         let d = 0; room.wplates.forEach((q, i) => {
-          if (q.g !== g[1] || s.wp[i]) return; let e = 240; if (s.hi) for (const [t0, m] of s.hi) if (m >> i & 1 && t0 + room.echo > s.t) e = Math.min(e, (t0 + room.echo - s.t) * 0.9);
-          d += e < 240 ? e : pil.length ? Math.min(200, ...pil.map(k => Math.abs(s.en[k][0] + 3 - q.x - q.w / 2))) : e;
+          if (q.g !== g[1] || s.wp[i][0]) return; d += Math.min(200, ...pil.map(k => Math.abs(s.en[k][0] + 3 - q.x - q.w / 2)));
         }); return left + Math.min(560, d + back * 0.2);
       }
       return left + (USES[g] ? 20 + (maps[s.wi - 1] ? maps[s.wi - 1](s.p) : 0) : 40);

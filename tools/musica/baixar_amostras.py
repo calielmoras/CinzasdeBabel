@@ -1,6 +1,14 @@
-import re,os,sys,urllib.request,urllib.parse,ssl,concurrent.futures as cf
+import re,os,sys,subprocess,tempfile,urllib.request,urllib.parse,ssl,concurrent.futures as cf
 S=os.environ.get('AMOSTRAS',os.path.join(os.path.dirname(os.path.abspath(__file__)),'amostras'))+'/'
-V=[l.strip() for l in open(S+'vcsl.txt')]; O=[l.strip() for l in open(S+'vsco.txt')]
+def lista(repo,arq):                                            # nomes dos .wav do repositório, sem baixar o conteúdo
+    if not os.path.exists(S+arq):
+        os.makedirs(S,exist_ok=True)
+        with tempfile.TemporaryDirectory() as d:
+            subprocess.run(['git','clone','-q','--filter=blob:none','--no-checkout','--depth','1','https://github.com/sgossner/'+repo,d],check=True)
+            L=subprocess.run(['git','-C',d,'-c','core.quotepath=off','ls-tree','-r','--name-only','HEAD'],check=True,capture_output=True,text=True).stdout
+        open(S+arq,'w').write('\n'.join(l for l in L.splitlines() if l.lower().endswith('.wav')))
+    return [l.strip() for l in open(S+arq)]
+V=lista('VCSL','vcsl.txt'); O=lista('VSCO-2-CE','vsco.txt')
 sel=lambda L,d,*rx:[p for p in L if d in p and all(re.search(r,p.split('/')[-1]) for r in rx)]
 I={ # nome: (repo, lista)
  'harp':('VCSL',sel(V,'/Folk Harp/','v3')),'bowpsal':('VCSL',sel(V,'/LongBow/')),'psal':('VCSL',sel(V,'Psaltery, Bowed and Plucked/Pluck/')),'tranh':('VCSL',sel(V,'Dan Tranh/Normal','_f_')),
@@ -14,6 +22,10 @@ I={ # nome: (repo, lista)
  'cello':('VSCO-2-CE',sel(O,'Cello Section/susvib')),'cellopz':('VSCO-2-CE',sel(O,'Cello Section/pizzT')),'cellotr':('VSCO-2-CE',sel(O,'Cello Section/trem')),'cellosp':('VSCO-2-CE',sel(O,'Cello Section/spic')),'viola':('VSCO-2-CE',sel(O,'Viola Section/susvib')),
  'violin':('VSCO-2-CE',sel(O,'Violin Section/susVib')),'vlntr':('VSCO-2-CE',sel(O,'Violin Section/Trem')),'vlnsp':('VSCO-2-CE',sel(O,'Violin Section/Spic')),'solov':('VSCO-2-CE',sel(O,'Solo Violin/Arco')),'cb':('VSCO-2-CE',sel(O,'Contrabass/SusVib')),'cbpz':('VSCO-2-CE',sel(O,'Contrabass/Pizz')),
  'horn':('VSCO-2-CE',sel(O,'F Horn/sus')),'bsn':('VSCO-2-CE',sel(O,'Bassoon/sus')),'flute':('VSCO-2-CE',sel(O,'Flute/susvib')),'tbn':('VSCO-2-CE',sel(O,'Tenor Trombone/sus')),'giant':('VSCO-2-CE',sel(O,'ethnic/giant')),
+ # peso: metais, órgão cheio, tremolos e tambores de guerra
+ 'orgF':('VCSL',sel(V,'Pipe Organ/Loud/')),'orgFP':('VCSL',sel(V,'Pipe Organ/Loud Pedal/')),'tpt':('VSCO-2-CE',sel(O,'Trumpet/sus/')),'tuba':('VSCO-2-CE',sel(O,'Tuba/sus')),'hornst':('VSCO-2-CE',sel(O,'F Horn/stac')),'tbnst':('VSCO-2-CE',sel(O,'Tenor Trombone/stac')),'tubast':('VSCO-2-CE',sel(O,'Tuba/stac')),
+ 'cbtr':('VSCO-2-CE',sel(O,'Contrabass/Trem')),'vlatr':('VSCO-2-CE',sel(O,'Viola Section/trem')),'vlasp':('VSCO-2-CE',sel(O,'Viola Section/spic')),'cbsp':('VSCO-2-CE',sel(O,'Contrabass/Spic')),'oboe':('VSCO-2-CE',sel(O,'Oboe/Vib')),
+ 'snare':('VSCO-2-CE',sel(O,'snare/drum3_marching')),'troll':('VSCO-2-CE',sel(O,'Timpani/Rolls')),'gongs':('VSCO-2-CE',sel(O,'varMetal/Gong')),'clash':('VSCO-2-CE',sel(O,'Cymbals/clash')),'siren':('VCSL',sel(V,'/Siren')),
 }
 def get(a):
     n,repo,p=a; d=S+'wav/'+n; os.makedirs(d,exist_ok=True); f=d+'/'+p.split('/')[-1]
