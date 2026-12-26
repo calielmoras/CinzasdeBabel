@@ -12,7 +12,7 @@ for (let n = 0; n <= 10; n++) {
     for (const [x, y] of LAMPS[r.id] || []) g[y][x] = 'L';
     r.map = g.map(l => l.join(''));
     if (f.dash === 0 && r.dash === undefined) r.dash = 0;
-    if (f.boaz && r.boaz === undefined && !r.boss && !r.final) r.boaz = 1; if (r.boaz === 0) delete r.boaz;
+    if (f.abrao && r.abrao === undefined && !r.boss && !r.final) r.abrao = 1; if (r.abrao === 0) delete r.abrao;
     if (f.flip && r.flip !== 0) flip(r); else if (f.flip) r.flip0 = 0; delete r.flip; BY[r.id] = r;
   }
   FLOORS.push(f);

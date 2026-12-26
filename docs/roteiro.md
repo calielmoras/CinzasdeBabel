@@ -4,68 +4,58 @@ Este arquivo conta a história inteira, inclusive o final. As falas, mais abaixo
 
 ## A história em um parágrafo
 
-Dag, 13 anos, cai do céu em Sinar com uma lanterna e sem memória. Em Sinar é proibido falar de quem cai. Dag sobe a torre para descobrir quem é, e descobre: era uma das crianças que seguravam a luz para os pedreiros de noite. Doze anos antes, numa tempestade, o rei Sem mandou trancar as portas, Boaz segurou uma delas, e Dag caiu. O rei viu e disse para ninguém parar. Desde então a cidade inteira sente o peso do que fez, e a torre é feita desse peso. Dag nunca recupera a memória. No alto, diz em voz alta o que aconteceu, a torre desaba, e desta vez a cidade para e segura quem cai.
+A torre de Babel está viva e procura Deus. Dag, 13 anos, sobe com uma lanterna para procurar quem o largou no mundo. Os dois fazem a mesma pergunta: quem me fez, e por que não responde? Dag foi achado bebê ao pé da torre, na ponta de uma corda. Quem o criou foi Iscá, que tinha sete anos e vendeu as próprias palavras para sustentar os dois. A última que vendeu foi "irmão". Dag sobe para buscar essa palavra e promete voltar antes de amanhecer. No caminho, descobre que no alto o tempo é mais lento, e que Iscá está envelhecendo sem ele. No topo, dá à torre a resposta que ninguém tinha dado: "Não sei. Mas tem gente lá embaixo." A torre para de perguntar, e era a pergunta que segurava os tijolos. Ela cai, e fica em ruínas. Em Sinar passaram-se cem anos, e a lâmpada de Iscá ainda está acesa.
 
-## O mundo
+## As regras do mundo
 
-1. **O peso.** Desde aquela noite, cada pessoa sente inteiro o pecado que cometeu. Ninguém mandou esse castigo. Ele só não passa.
-2. **O tijolo.** O rei ensinou que cada culpa vira um tijolo, e que, quando a torre encostar no céu, o céu perdoa. As pessoas põem a culpa na parede e baixam a cabeça.
-3. **Os monstros.** A culpa fica na parede, falando. Quem mora dentro da torre escuta o que fez e o que os outros fizeram, até não saber mais qual é o seu. Uns viram barro, com um tijolo na cabeça. Uns viram pedra, para parar de doer. Outros viram só um sussurro.
-4. **A lei.** Não se fala de quem caiu.
-5. **O céu.** Não tem ninguém lá em cima. O rei sabe.
+1. **A torre cresce com perguntas.** Todo fim de tarde o sino toca, e Sinar inteira encosta a mão na parede e pergunta alguma coisa a Deus.
+2. **Cada pergunta custa uma palavra.** Os ricos pagam para outros rezarem no lugar deles. Os pobres vendem as palavras que têm. As palavras perdidas que se acham pelas salas são essas.
+3. **Monstro é quem gastou todas as palavras.** Sobra só a pergunta, e o corpo toma a forma dela.
+4. **O andar novo nasce embaixo.** A torre engole a cidade da base e sobe. O andar 1 é o mais novo, e o 10, o mais antigo. Quem sobe vai para o começo.
+5. **No alto, o tempo é mais lento.** No andar 5, um mês vale cinquenta anos de Sinar. No 8, uma noite vale treze. No 10, quatro mil anos couberam num dia.
+6. **Ninguém sabe se há um Deus.** A torre nunca teve resposta. O jogo também não dá.
 
-## Aquela noite, doze anos antes
+## Quem é quem
 
-1. As crianças da luz trabalhavam na obra porque cabiam em qualquer buraco. Eram chamadas de peixes, *dag*, e a marca ficava riscada na lanterna. Ninguém aprendia o nome delas.
-2. Natã, irmão de Boaz, trabalhava no andaime com uma delas. Deu a ela o cachecol e ensinou a batida que só os dois irmãos conheciam: uma, espera, duas.
-3. Veio a tempestade. O rei mandou trancar tudo. Boaz ficou com as costas na porta. Natã e o menino ficaram do lado de fora e bateram. Boaz ouviu e segurou.
-4. O vento levou o menino. Natã segurou até a mão não aguentar. O rei viu da janela e disse aos homens: "Não parem."
-5. No outro dia, o rei avisou que tinha caído uma lanterna. A cidade tinha visto, e concordou. Foi aí que o peso começou.
-6. Natã pintou o que viu nas paredes de todos os andares, com o dedo e carvão. Depois virou pedra, com a mão aberta. A cidade ajoelhou na frente dos desenhos e chamou de profecia.
-7. Doze anos depois, Boaz disse na rua, em voz alta: "Tinha um menino do lado de fora." Na manhã seguinte, Dag estava na cratera.
+| Andar | Quem | A pergunta dele | O recado que o filho manda, e a resposta |
+| --- | --- | --- | --- |
+| Sinar | **Iscá**, 20 anos. Achou Dag aos sete. Deixa uma lâmpada acesa | | |
+| Sinar | **Adina**, que espera o marido há cinquenta anos | | "A sopa está no fogo." |
+| 1 | **Abrão**, 75 anos, há sessenta de saída. Companheiro de Dag | "Por que eu?" Nunca fez à parede | |
+| 2 | **Terá**, de barro, vende deuses | "Qual deles funciona?" | "Fui eu que quebrei os seus deuses." "Eu sei. Eu deixei o martelo perto." |
+| 3 | **Naor**, coberto de olhos | "O que isso quer dizer?" | "Você olhou para tudo, menos para mim." Olhava a estrela do filho, para saber se ele ia ficar bem |
+| 4 | **Serugue**, feito de cordas | "Quem vai segurar?" | "A sua conta estava errada." "De propósito. Assim ele tinha que voltar para perguntar." |
+| 5 | **Reú**, pastor com tijolos nas costas | "Valeu a pena?" | "Por que você soltou a minha mão?" "Na outra eu tinha um tijolo." |
+| 5 | **Ofir**, marido de Adina. Para ele passou um mês | | |
+| 6 | **Pelegue**, dois meios homens | "O que você disse?" | "Não entendi a última coisa que você me disse." "Era só uma palavra: para." |
+| 7 | **Héber**, cem bocas fechadas. Irmão mais velho de Dag | "De que adianta falar?" | "Por que você ficou calado?" "Iam me perguntar de que lado eu estava." |
+| 8 | **Salá**, braços compridos, uma corda frouxa. Pai de Dag | "Chegou?" | "Para mim você não fez corda." "Você, eu tive tempo de ensinar a andar." |
+| 8 | **A mãe de Dag**. Não tem mais nenhuma palavra. Ainda sabe dar o nó | | |
+| 9 | **Arfaxade**, médico sem rosto. Avô | "Ainda dói?" | "Você tirou dela até o nome do filho." "Ela pediu." |
+| 10 | **Sem**, que pôs o primeiro tijolo. Bisavô | "Tem alguém aí?" | "Posso parar?" "Já? Ele saiu daqui agora há pouco." |
 
-## Como Dag descobre quem era
+Quem faz a pergunta de Sem a Deus é a torre. Quem responde é Dag.
 
-| Onde | O que aparece |
-| --- | --- |
-| Cidade | Lia tem quatro lanternas com as mesmas letras: D, A, G |
-| Andar 1 | Mais de duzentos riscos na tampa da lanterna, um por noite, com a letra dele |
-| Andar 2 | A mão de Dag sabe a batida que só Boaz e Natã conheciam |
-| Andar 3 | A mão de Dag serve nos riscos do lado de fora da porta |
-| Andar 4 | Milca conta que caiu um menino com um tijolo, e que ela perguntou do tijolo |
-| Andar 5 | Natã, de pedra, segura o cachecol. Era dele |
-| Andar 6 | Sem Boaz, Dag entende: "Eu bati. E ele não abriu." |
-| Andar 7 | Boaz conta. Noa explica o que quer dizer *dag* |
-| Andar 8 | O mural não é o que vai acontecer. É o que aconteceu |
-| Andar 9 | Os andares têm o nome de quem caiu. O último está sem nome |
-| Andar 10 | O rei confirma, e não sabe o nome dele |
-| Cume | O prego e o fio do cachecol. A lembrança não volta |
-
-## Boaz e Dag
+## Dag e Abrão
 
 | Momento | O que muda entre os dois |
 | --- | --- |
-| Cidade | Boaz reconhece o cachecol e fala do nó. |
-| Andar 2 | Sobe "por causa do cachecol". Reconhece a batida e não diz nada. |
-| Andar 3 | Tem medo de ver Dag cair. Agora se sabe por quê. |
-| Andar 4 | Dag cobra: "Eu falo uma coisa e você responde outra." |
-| Andar 5 | Conta da oficina com Natã. Depois, da porta. Dag fica sem resposta e segue. |
-| Andar 6 | Dag quer ficar com raiva e olha para trás para ver se ele vem. |
-| Andar 7 | Ele vem, e diz tudo. Dag pode ficar com raiva ou não (`raiva`). |
-| Andar 8 | O homem que segurou a porta ainda sou eu? O menino que caiu ainda sou eu? (`antes`) |
-| Andar 9 | O convite: uma casa, um quarto para o irmão, um tanque para peixe. |
-| Andar 10 | Desce para fazer a cidade parar. "Eu abro." |
-| Final | Dag bate. Boaz abre. |
+| Andar 1 | "Só até a escada." |
+| Andar 2 | A escada acabou, e ele continuou. Conta dos deuses que quebrou |
+| Andar 3 | "Deixa que eu olho por você." |
+| Andar 4 | Abrão reconhece o nó do cachecol e disfarça |
+| Andar 5 | Dia sim, dia não. Depois, Ofir. "Você sabia." "Se eu contasse, você não ia. E eu não ia sozinho." |
+| Andar 6 | Dag sobe sozinho |
+| Andar 7 | Abrão fez a única pergunta da vida, "cadê o menino", e pagou com a palavra "casa". Conta o que sabe do nó |
+| Andar 9 | A última fogueira |
+| Andar 10 | Desce para contar a Iscá. Sai da torre com sessenta anos de atraso |
+| Epílogo | Ficou um ano com ela. Depois saiu andando, para o lado |
 
-## O rei Sem
+## O final
 
-Só aparece no andar 10. Até lá, só se fala dele. Recebe Dag com educação, terminando de assentar um tijolo, e reconhece o cachecol. Não é cruel: fez uma conta, um menino contra uma cidade, e refaz a mesma conta agora. Pede desculpa antes de lutar. Rendido, escreve o nome que faltava e fica para segurar as paredes. Não desce.
+Sem recebe Dag com chá. Pede que ele diga à torre que é Deus: ela para, os monstros descansam, e Dag fica ali para sempre. Dag não mente, e os dois lutam de olhos fechados. Depois a torre pergunta "É VOCÊ?", e ouve "não" ou "não sei". Olha para baixo pela primeira vez. Sem dá a ela o próprio nome, vê o sol se pôr e fica no primeiro tijolo.
 
-A luta repete aquela noite: as portas batem uma, espera, duas, e na terceira parte a água da tempestade sobe. Para um peixe, a água não é inimiga.
-
-## A dúvida
-
-Se tudo em alguém muda, ainda é a mesma pessoa? E quem responde pelo que ela fez? Aparece como o martelo do pai, de que um irmão trocou o cabo e o outro trocou a cabeça, e o jogo não responde.
+Sem a pergunta, os tijolos são só tijolos. A torre se inclina para o lado vazio, longe da cidade, e desaba andar por andar. As palavras saem das paredes como faíscas. Nem todos saem a tempo. Dag cai, e uma corda o segura: Salá desce o filho outra vez, e desta vez a corda chega inteira. Dag dá dois puxões. Salá encosta a testa na corda, solta, e a última parede cai.
 
 ## As cenas
 
@@ -73,950 +63,1179 @@ Passam uma vez só, e segurar o botão de pular encerra qualquer uma. As cenas d
 
 | Cena | Quando | O que mostra |
 | --- | --- | --- |
-| Abertura (58 s) | Nova jornada | Dois do lado de fora de uma porta, um deles pequeno, com uma luz. A tempestade, e a luz que cai da torre. O primeiro tijolo da culpa. A torre cresce. Doze anos depois, uma luz cai do céu |
+| Abertura (58 s) | Nova jornada | Quatro mil anos atrás, gente pergunta ao céu. Ninguém responde. O primeiro tijolo. A torre cresce, e quem pergunta demais vira barro. As janelas se acendem sozinhas. Uma corda desce das nuvens com um bebê, e uma menina corta a corda |
 | A entrada | Da cidade para o andar 1 | Dag diante do portão, e a torre que não acaba |
-| Boaz decide subir | Depois de `boaz2` | Doze anos sentado na entrada, até a lanterna passar |
+| Abrão decide subir | Depois de `abrao2` | Sessenta anos sentado na entrada, até a lanterna passar |
 | A chama | Ao pegar o impulso, no 3-1 | A chama desce até a lanterna |
-| O mural inteiro | Quando a última figura se acende, no andar 8 | As figuras que Dag descobriu, em ordem, e as marcas de dedo |
-| A despedida | Depois de `boaz10` | Uma luz sobe, a outra desce, e uma responde à batida da outra |
+| O mural inteiro | Quando a última figura se acende, no andar 8 | As figuras que Dag descobriu, em ordem |
+| A despedida | Depois de `abrao10` | Uma luz sobe e a outra desce |
+| O desabamento (26 s) | Depois do cume | A torre cai para o lado vazio. A corda. A testa de Salá |
+| O epílogo | No fim | As ruínas, duas cadeiras, uma janela acesa e uma menina |
 
 ## Pistas e onde se pagam
 
 | Pista | Onde aparece | Onde se paga |
 | --- | --- | --- |
-| Dois pares de pés do lado de fora, e uma luz que some | Abertura | Andares 5 e 7 |
-| "Foi uma lanterna, disse o rei" | Abertura | Conversa com Sem. Cume: "Não foi uma lanterna" |
-| Boaz olha demais para o cachecol | Cidade | Andar 5: era de Natã |
-| As quatro lanternas de Lia | Cidade | Andares 7 e 9 |
-| A sombra que foge da luz | Andar 3 | Milca, no andar 4 |
-| As figuras do mural: gente que ergue as mãos para os tijolos, um homem que aponta, uma criança que cai | Andares 1 a 8 | Andar 8 |
-| O andar 10 se chama "Sem nome" | O cartão do andar | Andar 9 e rendição. Parece o nome do rei, e é o que falta ao menino |
-| A toalha grande de Lia | Cidade, depois do andar 4 | O desabamento |
+| A corda que desce devagar demais | Abertura | Andares 7 e 8 |
+| "O que mora comigo" | Sinar | O pote do andar 9 e o epílogo |
+| O enterro de quem entra na torre | Adina | Andar 5, com Ofir |
+| "Nem amanheceu ainda!", e Abrão fecha a boca | Andar 4 | Andar 5 |
+| O nó do cachecol | Andar 4 | Andares 7 e 8. A mãe refaz o nó e dá dois puxões |
+| "Eu só queria dizer que estou com frio" | Andar 6 | A parede repete a voz dele para Abrão |
+| As figuras do mural | Andares 1 a 8 | Não são profecia: são a pergunta da mãe, repetida pelas paredes |
+| Dois puxões na corda | Andar 8 | O desabamento |
+| A água para dois | Andar 10 | Sem esperava outra pessoa |
+| A lâmpada na janela | Sinar | Última fala do jogo |
 
 ## Referências
 
-- **Pirkei de-Rabbi Eliezer, 24.** Na torre de Babel, quando caía um tijolo, choravam. Quando caía uma pessoa, ninguém reparava. É o centro da história.
-- **Gênesis 11.** A torre em Sinar, o tijolo no lugar da pedra, e a genealogia que dá nome aos andares.
-- **Hebraico.** *Dag* é peixe e *shem* é nome. O rei que se chama Nome nunca perguntou o do menino.
-- **Os que se afastam de Omelas, de Ursula K. Le Guin.** Uma cidade inteira que sabe o que foi feito com uma criança.
-- **O navio de Teseu.** A dúvida do martelo.
-- **Undertale.** O rei gentil que não quer lutar, como Asgore, e as respostas que voltam depois.
+- **Gênesis 11 e 12.** A torre em Sinar, a linhagem de Sem a Abrão na ordem dos andares, e "Sai da tua terra".
+- **Bereshit Rabá 38.** O menino Abrão quebra os ídolos do pai e põe o porrete na mão do maior. Aqui o porrete é martelo.
+- **Pirkei de-Rabbi Eliezer, 24.** Os construtores choravam por um tijolo que caía, e não por uma pessoa. É Reú.
+- **Os nomes.** Sem é nome, Pelegue é divisão, Serugue é ramo. Iscá é ligada pela tradição a "ver".
+- **Undertale.** Sem recebe Dag com chá e não quer lutar, como Asgore. As respostas voltam depois.
 - **Celeste.** As conversas sentadas em volta da fogueira, que dá para pular.
 
-## O que não se explica, de propósito
+## O que o jogo não responde
 
-Como Dag ficou doze anos caindo. Boaz acha que ninguém chega ao chão enquanto não dizem que caiu. E o nome que Dag tinha antes: ninguém sabe, e essa é a tragédia.
+Se há um Deus. Quem chamou Dag naquela noite. Se a voz que Abrão ouviu aos quinze anos era a mesma.
 
 ## As falas
 
 O nome entre parênteses é a expressão do retrato.
 
-### Cidade: Dag acorda (abre sozinha)
+### Cidade: o pão, treze anos depois (abre sozinha)
 
 `acordar`
 
-**LIA:** Não se mexe. Estou vendo se você quebrou.
+*Treze anos depois. O sino toca, Sinar inteira encosta a mão na parede e pergunta. A torre sobe um palmo.*
 
-**LIA:** Dedo, dedo, dedo... braço... É. Veio inteiro.
+**ISCÁ:** Dormindo no buraco outra vez.
 
-**DAG (susto):** ...Onde eu...?
+**DAG:** Não estava dormindo. Estava olhando de onde eu vim.
 
-**LIA:** Sinar. Você caiu do céu e errou a minha cabeça por isto aqui, ó. Obrigada.
+**ISCÁ:** Você veio numa corda. Devagar. Eu vi.
 
-**LIA:** Eu sou a Lia. E você é... D, A, G. Está riscado na lanterna.
+**DAG:** E ninguém desceu atrás.
 
-**DAG:** Dag. ...Acho que sou eu. Não lembro de nada antes de cair.
+**ISCÁ:** Ninguém. Toma. Pão.
 
-**LIA:** Não conta isso para os grandes. Aqui é proibido falar de quem cai.
+*É um pão inteiro. Iscá só traz pão inteiro quando vende alguma coisa.*
 
-**DAG:** Proibido por quê?
+**DAG:** O que você vendeu hoje?
 
-**LIA:** Sei lá. Eles baixam a cabeça e vão fazer outro tijolo. É um tijolo para cada coisa ruim que a pessoa fez.
+**ISCÁ:** Uma palavra. Nada que eu use.
 
-**DAG:** E o que fazem com tanto tijolo?
+**DAG:** Iscá. O que eu sou seu?
 
-**LIA:** A torre. O rei Sem falou que, quando ela encostar no céu, ninguém mais vai sentir o peso.
+**ISCÁ (triste):** Você é o... Você é o que mora comigo.
 
-**LIA:** Foi de lá que você caiu. Se alguém sabe quem você é, está lá dentro.
+**DAG (triste):** Era essa a palavra?
 
-### Cidade: Lia
+**ISCÁ:** Come. Esfria.
 
-`lia0`
+### Cidade: a voz, de madrugada (abre sozinha)
 
-**LIA:** Eu guardo tudo o que cai. Colher, sandália, um sino sem badalo. Gente é a primeira vez.
+`voz`
 
-**LIA:** Lanterna igual à sua eu já tenho quatro.
+*Madrugada. Iscá dorme sentada, ao lado da lâmpada acesa.*
 
-**DAG:** Quatro?
+*"Dag."*
 
-**LIA:** Estavam enterradas perto da torre. Todas com as mesmas letras. D, A, G.
+**DAG (susto):** ...Iscá? Foi você?
 
-**DAG (susto):** ...Então não é o meu nome?
+*"Dag." A voz vem do lado da torre.*
 
-**LIA:** Agora é. Os outros não vieram buscar.
+**DAG:** Toda palavra vendida vai parar lá dentro. A dela também.
 
-**DAG:** Que outros?
+**DAG:** Eu acho a palavra, descubro quem me desceu, e volto antes de amanhecer.
 
-**LIA:** Eu perguntei. Me mandaram dormir.
+*Dag pensa em acordar Iscá. Não acorda.*
 
-**LIA:** Se descobrir, volta e me conta? Ninguém nunca volta para contar.
+### Cidade: Iscá dorme
 
-### Cidade: Boaz, no portão
+`isca0`
 
-`boaz0`
+*Iscá dorme com a mão perto da lâmpada, para saber se ela apagou.*
 
-**BOAZ:** Cuidado com a porta.
+**ISCÁ:** ...não apaga...
 
-**DAG:** A da torre?
+**DAG:** Não apago.
 
-**BOAZ:** A minha.
+*Ela dizia "chuva". Agora diz "água que cai". Dizia "obrigada". Agora só faz que sim com a cabeça. Foi assim que os dois jantaram por treze anos.*
 
-**DAG:** Por que você carrega uma porta?
+### Cidade: Adina, na porta da torre
 
-**BOAZ:** É pesada.
+`adina0`
 
-**DAG:** Não foi isso que eu perguntei.
+**ADINA:** Vai entrar? Então espera aí. Falta o enterro.
 
-**BOAZ:** Eu sei.
+**DAG:** Eu não morri.
 
-**DAG:** ...Você vai subir?
+**ADINA:** É o costume. Quem entra na torre, a gente chora logo na porta. Depois não dá tempo.
 
-**BOAZ:** Faz doze anos que eu vou subir.
+**DAG:** E quem volta?
 
-**BOAZ (triste):** Meu irmão está lá dentro. Eu fico aqui, caso ele saia.
+**ADINA:** Quem volta não acha ninguém para contar.
 
-*Ele olha para o cachecol de Dag. Olha por tempo demais.*
+**ADINA:** O meu Ofir entrou faz cinquenta anos. Foi buscar ouro para o casamento.
 
-**DAG:** O que foi?
+**DAG:** E a senhora ainda espera?
 
-**BOAZ:** Nada. Está desamarrado.
+**ADINA:** A sopa está no fogo.
 
-### Andar 1: fogueira, Dag sem companhia
+**ADINA:** Se você vir o Ofir, diga isso. Só isso. Ele vai entender.
+
+*Ela chora um pouco por Dag, bem depressa, e volta a olhar para a porta.*
+
+### Andar 1: fogueira, Dag sozinho
 
 `fogo1`
 
-*Na tampa da lanterna tem um rosto. Dag leva um susto.*
+*Dag abre a lanterna para limpar. Por dentro da tampa, alguém riscou três letras.*
 
-**DAG:** ...Oi.
+**DAG:** D, A, G. "Aquele que traz a luz." Foi Iscá que leu para mim.
 
-**DAG:** Você é mais novo do que eu pensava.
+**DAG:** Quem me desceu sabia escrever. E sabia o meu nome.
 
-*Por dentro da tampa há riscos pequenos, em fila. Um para cada noite. São mais de duzentos.*
+**DAG (triste):** Quem sabe o nome de uma pessoa não joga ela fora. Joga?
 
-**DAG:** Fui eu que fiz? A letra é torta igual à minha.
+*O fogo estala. Na parede, ainda tem panela pendurada. Alguém morou aqui.*
 
-**DAG:** A minha mão sabe segurar isto no escuro. Só que eu não lembro de ter aprendido.
+**DAG:** Eu devia ter acordado Iscá.
 
-**DAG (triste):** O que é que eu fiz duzentas noites seguidas?
+**DAG:** Volto antes de ela notar.
 
-### Andar 2: Boaz se junta a Dag
+### Andar 1: Abrão, na saída
 
-`boaz2`
+`abrao1`
 
-**DAG (susto):** O homem da porta! Você não ia ficar lá embaixo? *(depois de boaz0)*
+**ABRÃO:** Eu já estava de saída.
 
-**DAG (susto):** Isso nas suas costas é uma porta? *(sem ter visto boaz0)*
+**DAG:** Há quanto tempo?
 
-**BOAZ:** Ia. Aí passou uma criança com uma lanterna, e entrou sem nem amarrar o cachecol. *(depois de boaz0)*
+**ABRÃO:** Sessenta anos. É uma tenda complicada.
 
-**BOAZ:** É. E isso no seu pescoço é um cachecol desamarrado. Vi você entrar assim na torre. *(sem ter visto boaz0)*
+**DAG:** Ela está enrolada nas suas costas.
 
-**DAG:** Você subiu por causa do meu cachecol?
+**ABRÃO:** Está vendo? Complicada.
 
-**BOAZ:** Alguém podia tropeçar.
+**DAG:** Você mora aqui? Isto é uma ruína.
 
-**BOAZ:** Olhe ali. A grade só abre com peso em cima da pedra. Saiu o peso, ela fecha.
+**ABRÃO:** Era uma cidade igual à sua. Um dia a torre subiu, e a gente estava dentro.
+
+**ABRÃO:** Cada pergunta feita à parede custa uma palavra. Quem gastou todas está por aí. De barro.
+
+**DAG (susto):** Os monstros são gente?
+
+**ABRÃO (triste):** São os meus vizinhos.
+
+**ABRÃO:** Eu nunca perguntei nada. Tinha medo de alguém responder.
+
+**ABRÃO:** Aos quinze anos ouvi uma voz: "Sai da tua terra." Arrumei a tenda e vim até aqui.
+
+**DAG:** A mim ela chamou pelo nome.
+
+*O velho para de sorrir.*
+
+**ABRÃO:** ...Vou com você até a escada. Só até a escada.
+
+### Andar 2: a escada acabou
+
+`abrao2`
+
+**DAG (riso):** Você disse que era só até a escada. *(depois de abrao1)*
+
+**ABRÃO:** A escada acabou. Ninguém me avisou que ela acabava. *(depois de abrao1)*
+
+**DAG:** De onde você saiu? *(sem ter visto abrao1)*
+
+**ABRÃO:** Do andar de baixo. Fiquei sessenta anos na porta. Aí passou uma luz, e a minha perna veio atrás. Eu não mandei. *(sem ter visto abrao1)*
+
+**ABRÃO:** Olhe ali. A grade só abre com peso em cima da pedra. Saiu o peso, ela fecha.
 
 **DAG:** E você é pesado?
 
-**BOAZ:** Eu, não. A porta.
+**ABRÃO:** Eu, não. A tenda.
 
-**BOAZ:** Mostre onde, e eu fico. Chame, e eu vou. Ficar parado é a coisa que eu faço melhor.
+**ABRÃO:** Mostre onde, e eu fico. Chame, e eu vou. Ficar parado eu treinei muito.
 
 **DAG:** Eu sou Dag.
 
-**BOAZ:** Boaz. ...Amarre isso aí, Dag.
+**ABRÃO:** Abrão. ...Amarre esse cachecol, Dag. É escada para todo lado.
 
-### Andar 2: fogueira
+### Andar 2: fogueira, os deuses quebrados
 
 `fogo2`
 
-**BOAZ:** Senta um pouco. A escada não vai a lugar nenhum.
+**ABRÃO:** Duas estacas, depois a lona. Não. Isso é a lona.
 
-**DAG:** Se a porta pesa tanto, por que você não larga?
+**DAG:** Para que montar? A gente já vai desmontar.
 
-**BOAZ:** É o meu tijolo. Cada um carrega o que fez.
+**ABRÃO:** Para saber que dá.
 
-**DAG:** E o que uma porta fez?
+*No escuro, os fornos brilham. Em volta de cada um, uma prateleira de deuses.*
 
-**BOAZ (triste):** ...Ficou fechada.
+**DAG:** Quem faz tanto deus?
 
-*Dag espera o resto. O resto não vem. Sem pensar, ele bate com o dedo na tampa da lanterna.*
+**ABRÃO:** O meu pai, Terá. Eu tomava conta da loja quando era do seu tamanho.
 
-*Toc. Toc, toc.*
+**ABRÃO (triste):** Um dia entrou uma mulher com um prato de farinha, para um deus de barro comer. Esperei ela sair, peguei o martelo e quebrei todos.
 
-**BOAZ:** Onde você aprendeu isso?
+**DAG (susto):** TODOS?
 
-**DAG:** Isso o quê?
+**ABRÃO:** Menos o maior. Pus o martelo na mão dele e disse ao meu pai que tinha sido ele.
 
-**BOAZ:** Essa batida. Uma, espera, duas.
+**DAG (riso):** E ele acreditou?
 
-**DAG:** Não sei. A minha mão fez sozinha.
+**ABRÃO:** Disse que barro não se mexe. Aí ouviu o que tinha dito, e ficou quieto.
 
-**BOAZ:** É a batida do meu irmão. A gente inventou quando era pequeno. Mais ninguém conhece.
+**ABRÃO (triste):** Nunca contei que fui eu.
 
-**DAG:** É uma batida boa.
+Resposta 1 (`recado`): **Conta agora.**
 
-**BOAZ (riso):** É uma batida muito boba.
+**ABRÃO:** Eu vou atrás de você. Bem atrás.
 
-*Mas ele fica olhando para a lanterna até o fogo baixar.*
+Resposta 2 (`recado`): **Eu conto para ele.**
 
-### Andar 3: fogueira
+**ABRÃO:** Você faria isso? Eu fico na porta. Do lado de fora.
+
+### Andar 2: Terá
+
+`tera`
+
+**TERÁ:** Bem-vindo! Tenho um que cura, um que perdoa e um que escuta. O que escuta é mais caro.
+
+*O rosto dele muda enquanto fala. Por um instante, é o de Iscá.*
+
+**DAG:** Eles funcionam?
+
+**TERÁ:** As pessoas dormem melhor. Eu, não.
+
+**DAG:** Se não funcionam, por que você faz?
+
+**TERÁ:** Porque me perguntam qual deles funciona. Eu também pergunto. Aí faço mais um.
+
+**DAG:** O Abrão mandou dizer que foi ele que quebrou os seus deuses. *(depois de fogo2)*
+
+**DAG:** Tem um velho escondido atrás de mim. Acho que é seu. *(sem ter visto fogo2)*
+
+**TERÁ:** ... Eu sei. Eu deixei o martelo perto.
+
+**ABRÃO (triste):** Você sabia?
+
+**TERÁ:** Eu queria quebrar fazia anos. Faltava coragem. Você teve, e eu fiquei com inveja.
+
+*O barro para de mudar. Pela primeira vez, o rosto é o dele. É parecido com o de Abrão.*
+
+**TERÁ:** O meu pai mora no andar de cima. Diga que ele olhou para tudo nesta vida, menos para mim.
+
+**ABRÃO (triste):** ...A gente podia ficar um pouco.
+
+**TERÁ:** Ficar você já ficou. Vai.
+
+### Andar 3: fogueira, os recados
 
 `fogo3`
 
-**BOAZ:** Nunca mais faça aquilo.
+**ABRÃO:** Nunca mais faça aquilo.
 
-**DAG (riso):** O impulso? Boaz, eu VOEI!
+**DAG (riso):** O impulso? Abrão, eu VOEI!
 
-**BOAZ:** Eu vi. Foi horrível.
+**ABRÃO:** Eu vi. Foi horrível.
 
-**BOAZ:** Você não tem medo de cair?
+**ABRÃO:** Você não tem medo de cair?
 
 Resposta 1 (`medo`): **Tenho. Por isso eu não olho.**
 
-**BOAZ:** Então deixa que eu olho por você.
+**ABRÃO:** Então deixa que eu olho por você.
 
-Resposta 2 (`medo`): **Cair eu já sei. O resto é que não.**
+Resposta 2 (`medo`): **Eu já desci uma vez. Deu certo.**
 
-**BOAZ:** ...O resto ninguém sabe. A gente vai aprendendo no caminho.
+**ABRÃO:** Da outra vez tinha corda.
 
-**DAG:** A sua porta está toda arranhada.
+*O teto é cheio de furos. A luz passa por eles, e parece um céu.*
 
-**BOAZ:** É velha.
+**ABRÃO:** Foi o meu avô que furou. A torre engoliu a cidade, e ele ficou sem estrela para ler.
 
-*São riscos de unha, só do lado de fora. Uns altos. Outros, baixinhos.*
+**DAG:** Todo mundo aqui é seu parente?
 
-*Dag põe a mão em cima dos baixinhos. Serve direitinho.*
+**ABRÃO:** Cada andar é o pai do que está embaixo. Faz séculos que eles gritam uns para os outros.
 
-**DAG:** Foi um bicho?
+**DAG:** E respondem?
 
-**BOAZ (triste):** ...Dorme, Dag.
+**ABRÃO (triste):** O tempo é diferente em cada andar. Quando a voz chega, já é outra pessoa.
 
-### Andar 4: Milca
+**DAG:** Eu levo os recados. Já estou subindo mesmo.
 
-`milca4`
+**ABRÃO (riso):** Por dez andares?
 
-**MILCA:** Não chegue perto. Hoje eu ainda sei o meu nome.
+**DAG:** Todo mundo diz que eu falo demais. Vai servir para alguma coisa.
 
-**DAG:** Qual é?
+### Andar 3: Naor
 
-**MILCA:** Milca. Milca. Se eu paro de dizer, ele vai embora.
+`naor`
 
-**DAG (susto):** Os bichos daqui... eram gente?
+**NAOR:** Três gotas, um pássaro, uma criança com luz. Isso quer dizer alguma coisa.
 
-**MILCA:** São gente. Todo mundo põe a culpa no tijolo e vai dormir. Mas a culpa fica na parede, falando.
+**DAG:** Quer dizer que eu estou com sede.
 
-**MILCA:** Quem mora aqui dentro escuta tudo o que cada um fez. Um dia a cabeça não aguenta.
+**NAOR:** ... Eu não tinha pensado nisso.
 
-**BOAZ:** O que você fez ou o que os outros fizeram?
+*Ele tem olhos pelo corpo inteiro. Nenhum fica parado.*
 
-**MILCA:** No fim não dá mais para saber qual é o seu.
+**NAOR:** Se alguém fez o mundo, deixou recado. Ninguém faz uma coisa desse tamanho e não assina.
 
-**DAG:** E o que você fez?
+**DAG:** O Terá disse que você olhou para tudo, menos para ele. *(depois de tera)*
 
-**MILCA:** Eu contava os tijolos. Quando caía um, eu chorava. Juro. Levava uma semana para subir outro.
+**DAG:** Tem alguém que você esqueceu de olhar? *(sem ter visto tera)*
 
-**MILCA:** Uma noite caiu um menino da luz, com um tijolo na mão. Eu perguntei do tijolo.
+**NAOR:** ...Terá. Ele nasceu doente. Toda noite eu subia no telhado, para ver se a estrela dele ainda estava lá.
 
-*A barriga de Dag gela, e ele não sabe por quê.*
+**NAOR:** Enquanto eu olhava para ela, ele crescia atrás de mim.
 
-**MILCA:** Vai embora. Mil... Milca. Milca. Milca.
+**ABRÃO (triste):** Eu conto para ele. Na descida.
 
-### Andar 4: fogueira
+**NAOR:** O meu pai me ensinou a calcular o dia em que eu ia morrer. Fiquei acordado, esperando. Não morri. E não dormi mais.
+
+**NAOR:** Diga a ele que a conta estava errada. É na terceira linha. Eu conferi.
+
+### Andar 4: fogueira, o nó
 
 `fogo4`
 
-**DAG:** Aquela mulher perguntou do tijolo. *(depois de milca4)*
+**DAG:** Por que as cordas se mexem?
 
-**BOAZ:** Todo mundo perguntou do tijolo, Dag. *(depois de milca4)*
+**ABRÃO:** É o meu bisavô. Ele amarra o que tem medo de perder.
 
-**DAG:** Os homens de barro também eram gente, não eram? *(sem ter visto milca4)*
+**DAG:** Amarrou o meu pé três vezes.
 
-**BOAZ:** São. *(sem ter visto milca4)*
+**ABRÃO:** Então gostou de você.
 
-**DAG:** Você conheceu alguém que caiu?
+*Abrão pega a ponta de uma corda. Passa o dedo no nó. Depois olha para o cachecol de Dag.*
 
-**BOAZ:** É tarde.
+**DAG:** O que foi?
 
-**DAG:** Você faz isso.
+**ABRÃO:** Nada. Nó bonito.
 
-**BOAZ:** O quê?
+**DAG:** Você vê uma coisa e diz outra. A Iscá também faz isso. "Come, esfria."
 
-**DAG:** Eu falo uma coisa e você responde outra. Desde o primeiro dia.
+**ABRÃO:** Quem é Iscá?
 
-**BOAZ:** ...
+**DAG:** É a minha... Ela vendeu a palavra. Então eu também não digo. Espero a dela voltar.
 
-**BOAZ (triste):** Teve uma noite de tempestade. O meu irmão estava do lado de fora, no andaime.
+**ABRÃO (triste):** Ela deve estar preocupada.
 
-**DAG:** E você?
+**DAG (riso):** Nem amanheceu ainda!
 
-**BOAZ (triste):** Do lado de dentro.
+*Abrão abre a boca. Depois fecha, e põe mais lenha no fogo.*
 
-**BOAZ:** Come alguma coisa. Amanhã tem mais escada.
+### Andar 4: Serugue
 
-**DAG:** ...
+`serugue`
 
-**DAG:** Tudo bem. Você me conta quando der.
+**SERUGUE:** Cuidado. Cuidado. Cuidado. Segurei.
 
-### Cidade, para quem volta depois do andar 4: Lia
+**DAG:** Eu nem ia cair!
 
-`lia4`
+**SERUGUE:** Não ia porque eu segurei.
 
-**LIA:** Você voltou! Espera. É você mesmo? Saiu daqui com outra cara.
+**DAG:** Dá para soltar o meu braço?
 
-**DAG:** Eu só tenho esta.
+**SERUGUE:** Aqui ninguém cai.
 
-**LIA:** Ninguém volta! Eu já tinha até arrumado o seu lugar na cratera.
+**DAG:** Aqui ninguém sai.
 
-**DAG:** O meu lugar?
+**SERUGUE:** É a mesma coisa, dita por quem nunca caiu.
 
-**LIA:** Para quando você cair de novo. Tirei as pedras e separei a toalha grande.
+**DAG:** O Naor mandou dizer que a sua conta estava errada. Na terceira linha. *(depois de naor)*
 
-**DAG:** Eu não vou cair de novo.
+**SERUGUE:** Eu sei. Errei de propósito. Assim ele tinha que voltar para perguntar. *(depois de naor)*
 
-**LIA:** Isso é o que diz todo mundo que cai.
+**SERUGUE:** O meu filho também foi embora. Ensinei uma conta errada para ele, de propósito. Assim ele tinha que voltar para perguntar. *(sem ter visto naor)*
 
-### Andar 5: primeira fogueira, o martelo
+**DAG:** E ele voltou?
 
-`fogo_martelo`
+**SERUGUE:** Ele conferiu. Sozinho. Ficou muito bom nisso.
 
-**BOAZ:** Você disse para eu contar quando desse. *(depois de fogo4)*
+*Uma corda solta o braço de Dag. Depois, outra.*
 
-**BOAZ:** Aquilo ainda não dá. Mas tem uma parte de antes que dá. *(depois de fogo4)*
+**SERUGUE:** Pergunte ao meu pai por que ele soltou a minha mão. Eu era pequeno. A dele era enorme.
 
-**DAG:** Boaz, como era o seu irmão? *(sem ter visto fogo4)*
+**SERUGUE:** Vá. Não vou olhar. Se eu olhar, seguro.
 
-**BOAZ:** A gente tinha uma oficina com duas camas no fundo. O Natã media, eu pregava.
+### Cidade, para quem volta depois do andar 4: a cadeira vazia
 
-**BOAZ (riso):** Ele media cantando. Por isso saía tudo meio torto.
+`isca4`
 
-**BOAZ:** O martelo era do nosso pai. Um dia quebrou o cabo, e o Natã fez outro. Depois rachou a cabeça, e eu troquei.
+*A lâmpada está acesa. A cadeira, vazia.*
 
-**DAG:** Então não sobrou nada do martelo do seu pai.
+*Na mesa tem um pão guardado, coberto com um pano. Está duro como pedra.*
 
-**BOAZ:** Foi o que eu disse! O Natã jurava que era o mesmo. A gente brigou até a sopa esfriar.
+**DAG:** Eu só saí ontem...
 
-**DAG:** E o seu pai achava o quê?
+**DAG (triste):** Ela deve ter ido me procurar. Vou lá acabar logo com isso.
 
-**BOAZ:** Que a sopa estava fria.
+### Andar 5: primeira fogueira, dia sim, dia não
 
-Resposta 1 (`martelo`): **É o mesmo martelo.**
+`fogo_fe`
 
-**BOAZ:** Você ia se dar bem com o Natã. Ele também não sabia explicar.
+**DAG:** Você acredita que tem alguém lá em cima?
 
-Resposta 2 (`martelo`): **Já é outro.**
+**ABRÃO:** Dia sim, dia não.
 
-**BOAZ:** Pois é. Só que eu continuei chamando de "martelo do pai".
+**DAG:** E no dia não?
 
-**DAG:** Queria ter visto a briga.
+**ABRÃO (triste):** No dia não, eu tenho medo de que todo mundo tenha falado sozinho.
 
-**BOAZ (triste):** Eu queria ter deixado ele ganhar.
+**DAG:** E se falou? Foi à toa?
 
-### Andar 5: segunda fogueira
+**ABRÃO:** A minha mãe conversava comigo quando eu ainda não entendia palavra nenhuma. Contava o dia inteiro dela. Foi à toa?
+
+**DAG:** Não. Você estava lá. Só não entendia.
+
+**ABRÃO:** Pois é. Vai ver tem alguém que não entende a gente. Vai ver tem alguém respondendo, e quem não entende somos nós.
+
+**DAG:** Ou não tem ninguém.
+
+**ABRÃO:** Ou não tem ninguém. O que você acha?
+
+Resposta 1 (`fe`): **Eu acho que tem.**
+
+**ABRÃO:** Então, quando chegar lá, não grite. Pode estar dormindo.
+
+Resposta 2 (`fe`): **Eu acho que não tem.**
+
+**ABRÃO:** Então cuide bem de quem tem. Dá o mesmo trabalho.
+
+**DAG:** E hoje, é dia sim ou dia não?
+
+**ABRÃO (riso):** Hoje eu saí da porta. Deve ser sim.
+
+### Andar 5: segunda fogueira, o silêncio
 
 `fogo5`
 
-**DAG:** Você está olhando o rosto de cada um deles.
+**DAG:** Por que ninguém fala neste andar?
 
-**BOAZ:** Procuro o nariz do meu pai. Ficou para nós dois.
+**ABRÃO:** O Reú pediu silêncio, para trabalharem melhor. Faz tanto tempo que esqueceram de parar.
 
-**DAG:** Será que dói, virar pedra?
+**DAG:** Eles andam atrás de mim.
 
-**BOAZ:** Acho que é para parar de doer. Uns viram bicho. Uns viram pedra.
+**ABRÃO:** É a lanterna. Devem lembrar que era bom enxergar.
 
-**DAG:** E uns carregam porta.
+**ABRÃO:** Aqui contavam tijolo. Quando caía um, choravam. Levava um ano para subir outro.
 
-**BOAZ:** ...E uns carregam porta.
+**DAG:** E quando caía uma pessoa?
 
-**DAG:** Por que eles andam atrás da minha lanterna?
+**ABRÃO (triste):** Ninguém parava. Pessoa nasce, eles diziam.
 
-**BOAZ:** De noite tinha sempre uma dessas na obra. Devem lembrar que era bom enxergar.
+**DAG:** Se eu parasse, você ia me esperar?
 
-**DAG:** Se você parasse, eu ia te esperar.
+**ABRÃO:** Eu sou muito bom em esperar.
 
-**BOAZ:** Não. Se eu parar, você me empurra.
+**DAG:** E se você parasse?
+
+**ABRÃO:** Aí você me empurra.
 
 **DAG:** Com força?
 
-**BOAZ (riso):** Eu carrego uma porta, Dag. Com bastante força.
+**ABRÃO (riso):** É uma tenda pesada, Dag. Com bastante força.
 
-### Andar 5: Natã (abre sozinha)
+### Andar 5: Ofir, e a briga (abre sozinha)
 
-`nata5`
+`ofir5`
 
-**BOAZ (triste):** ...Natã.
+**OFIR:** Gente! Gente que fala! Me ajuda com este saco? É ouro.
 
-**DAG (susto):** É o seu irmão?
+**DAG:** Você é o Ofir! A Adina mandou dizer que a sopa está no fogo. *(depois de adina0)*
 
-**BOAZ (triste):** Na noite da tempestade, o rei mandou trancar tudo. Se o vento entrasse, a torre caía.
+**OFIR:** A Adina! Deve estar furiosa. Faz um mês que eu saí de casa. *(depois de adina0)*
 
-**BOAZ (triste):** O Natã ficou do lado de fora. Eu, do lado de dentro, com as costas nesta porta.
+**DAG:** Quem é você? *(sem ter visto adina0)*
 
-**BOAZ (triste):** Ele bateu. Uma. Espera. Duas.
+**OFIR:** Ofir! Vim buscar ouro para casar com a Adina. Um mês aqui dentro, já dá uma bela festa. *(sem ter visto adina0)*
 
-**DAG:** E você não ouviu.
+**DAG:** ...A Adina que fica na porta da torre tem setenta anos.
 
-**BOAZ (triste):** Ouvi. E segurei.
+**OFIR (susto):** ... Ela tem vinte.
 
-**BOAZ (triste):** De manhã eu abri. Ele estava em pé na beirada, com a mão aberta, olhando para baixo. Nunca mais falou.
+*O saco cai. O ouro se espalha pelo chão, e Ofir já está correndo escada abaixo.*
 
-**DAG:** Olhando o quê?
+**DAG (susto):** Um mês aqui são cinquenta anos lá.
 
-**BOAZ (triste):** ...
+**DAG:** Abrão. Você sabia.
 
-*A mão de pedra se mexe. Devagar, ela segura a ponta do cachecol de Dag.*
+**ABRÃO (triste):** Sabia.
 
-**DAG (susto):** Boaz. Por que ele conhece o meu cachecol?
+**DAG (triste):** Eu disse que voltava antes de amanhecer.
 
-**BOAZ (triste):** Porque era dele.
+**ABRÃO (triste):** Se eu contasse, você não ia. E eu não ia sozinho.
 
-**DAG (triste):** ...
+**DAG:** Quantos anos ela já tem?
 
-**BOAZ (triste):** Eu não posso subir agora. Não vou deixar ele do lado de fora outra vez.
+**ABRÃO (triste):** Dag...
 
-**DAG (triste):** E eu?
+**DAG (triste):** Não vem atrás de mim.
 
-**BOAZ (triste):** ...
+### Andar 5: Abrão fica
 
-### Andar 5: Boaz, ao lado de Natã
+`abrao5`
 
-`boaz5`
+**ABRÃO (triste):** Eu espero aqui. É o que eu sei fazer.
 
-**BOAZ (triste):** Se você bater, eu escuto.
+### Andar 5: Reú
 
-### Andar 6: fogueira, sem Boaz
+`reu`
+
+**REÚ:** Sete mil e doze. Sete mil e treze.
+
+**DAG:** O que você está contando?
+
+**REÚ:** Os tijolos. Comecei quando parei de contar as pessoas.
+
+**DAG:** O Serugue quer saber por que você soltou a mão dele. *(depois de serugue)*
+
+**DAG:** Você já soltou a mão de alguém? *(sem ter visto serugue)*
+
+**REÚ:** ... Na outra eu tinha um tijolo.
+
+**REÚ:** Escorregaram os dois. Eu fiz a conta. Fiz muito rápido. Rápido demais para um pai.
+
+**DAG:** Ele sobreviveu. Virou um monte de corda, mas sobreviveu.
+
+**REÚ:** Desde então eu carrego todos. Assim fico com as duas mãos ocupadas.
+
+Resposta 1 (`tijolo`): **Valeu a pena?**
+
+**REÚ:** É o que eu pergunto todo dia. Nunca ninguém tinha perguntado para mim.
+
+Resposta 2 (`tijolo`): **Larga um.**
+
+*Ele larga. O tijolo quase não faz barulho.*
+
+**REÚ:** ...Sete mil e doze.
+
+**REÚ:** Antes de as palavras acabarem, o meu pai me disse uma última coisa. Eu não entendi. Fingi que sim.
+
+**REÚ:** Se ele ainda lembrar o que era, mande me dizer.
+
+**DAG (triste):** Eu acabei de deixar uma pessoa para trás.
+
+**REÚ:** Eu vi. Você também fez a conta muito rápido.
+
+### Andar 6: fogueira, Dag sozinho
 
 `fogo6`
 
-**DAG:** Boaz, segura a...
+**DAG:** Abrão, segura a...
 
 **DAG (triste):** ...
 
-**DAG:** Tinha mais alguém do lado de fora naquela noite. Alguém pequeno.
+**DAG:** Se eu descer agora, desço sem a palavra. Ela perdeu os anos e fica sem a palavra também.
 
-**DAG:** A minha mão serve nos riscos. *(depois de fogo3)*
+**DAG (triste):** E se eu não descer, ela perde mais anos.
 
-**DAG (triste):** Eu bati. E ele não abriu.
+**DAG (triste):** Eu fui embora enquanto ela dormia. Fiz igual a quem me largou.
 
-**DAG:** Eu queria ficar com raiva dele. Mas toda hora olho para trás, para ver se ele vem.
+*Dag encosta a mão na parede. É fácil. Todo mundo pergunta.*
 
-*Dag encosta a orelha na parede. Depois, o nó do dedo.*
+*Tira a mão. O lugar fica morno, como se alguém estivesse ouvindo.*
 
-*Toc. Toc, toc.*
+**DAG:** Eu não vou perguntar nada. Só queria dizer que estou com frio.
 
-*Ninguém responde.*
+### Andar 6: Pelegue
 
-**DAG (triste):** ...De novo.
+`pelegue`
 
-### Andar 7: Boaz volta
+**PELEGUE:** Ele me abandonou.
 
-`boaz7`
+**PELEGUE (outro):** O que foi que ele disse?
 
-*Toc. Toc, toc.*
+**DAG:** Vocês são um só?
 
-**DAG (susto):** Boaz?!
+**PELEGUE:** Éramos. No dia em que as línguas se partiram, eu estava no meio de uma frase.
 
-**BOAZ:** Eu ouvi você bater. Desta vez eu vim. *(depois de fogo6)*
+**PELEGUE (outro):** O que foi que ele disse?
 
-**BOAZ:** Você não bateu. Fiquei com medo de você nunca mais bater em porta nenhuma. *(sem ter visto fogo6)*
+Resposta 1 (`traduz`): **Que sente a sua falta.**
 
-**DAG:** Eram dois do lado de fora.
+**PELEGUE (outro):** ... Eu também.
 
-**BOAZ (triste):** Eram. O Natã, e o menino que segurava a luz para ele trabalhar.
+Resposta 2 (`traduz`): **Que você foi embora.**
 
-**BOAZ (triste):** O vento levou o menino. O Natã segurou até a mão não aguentar. Eu escutei tudo pela madeira.
+**PELEGUE (outro):** Eu nunca saí daqui. Foi ele que parou de me ouvir.
 
-**DAG:** Era eu.
+**DAG:** Dizem que foi Deus que confundiu as línguas.
 
-**BOAZ (triste):** Quando vi o cachecol, eu soube. Devia ter falado lá embaixo. Falei do nó.
+**PELEGUE:** Eu estava lá. Não veio ninguém. Cada um tinha gastado tanta palavra com a parede que não sobrou nenhuma igual.
+
+**DAG:** O Reú não entendeu a última coisa que você disse. Fingiu que sim. *(depois de reu)*
+
+**DAG:** E qual era a frase? *(sem ter visto reu)*
+
+**PELEGUE:** Era só uma palavra. "Para."
+
+**PELEGUE (outro):** Para.
+
+*Pela primeira vez, os dois lados dizem a mesma coisa.*
+
+**PELEGUE:** O meu pai entendia todas as línguas. Pergunte por que ele ficou calado.
+
+**DAG:** O seu pai está para cima? Então o andar de cima é mais velho?
+
+**PELEGUE:** A torre cresce por baixo, criança. Você não está subindo. Está voltando.
+
+### Cidade, para quem volta depois do andar 6: Adina e Ofir
+
+`adina6`
+
+*Agora são duas cadeiras na porta da torre.*
+
+**ADINA:** Ele chegou. Com cara de menino e sem ouro nenhum.
+
+**DAG:** O que ele disse?
+
+**ADINA:** Que eu estava bonita. Eu tenho mais de setenta anos, e ele falou sério.
+
+**ADINA:** Tomou a sopa toda. Depois chorou. Depois pediu mais.
+
+**DAG:** A senhora ficou com raiva?
+
+**ADINA:** Fiquei. Ainda estou. Ele está lavando a panela.
+
+### Andar 7: Abrão volta
+
+`abrao7`
+
+**DAG (susto):** Abrão?!
+
+*Ele está sem fôlego, com a tenda toda torta nas costas.*
+
+**ABRÃO:** Vamos voltar para... aquele lugar. Com teto. Onde se janta.
+
+**DAG:** Casa?
+
+**ABRÃO:** Deve ser. Eu não sabia em que andar você estava. Aí perguntei à parede. Custou isso.
+
+**DAG (triste):** Você nunca tinha perguntado nada.
+
+**ABRÃO:** Guardei por sessenta anos, e gastei com "cadê o menino".
+
+**ABRÃO:** A parede repetiu a sua voz. Dizia que estava com frio. *(depois de fogo6)*
+
+**ABRÃO (triste):** Eu devia ter contado do tempo.
 
 Resposta 1 (`raiva`): **Estou com raiva de você.**
 
-**BOAZ:** Pode ficar. Eu aguento. Só não sobe sem mim.
+**ABRÃO:** Pode ficar. Eu aguento. Só não sobe sem mim.
 
 Resposta 2 (`raiva`): **Você demorou.**
 
-**BOAZ (triste):** Doze anos.
+**ABRÃO (triste):** Um andar.
 
-**DAG:** E um andar.
+**DAG:** Foi comprido.
 
-**DAG:** E o Natã? Ficou sem ninguém?
+**DAG:** Quantos anos ela tem agora?
 
-**BOAZ:** Contei tudo para ele, sem mudar de assunto. Aí ele pôs as duas mãos na porta e me empurrou.
+**ABRÃO (triste):** Uns trinta. Se quiser descer, eu desço junto.
 
-**BOAZ:** Para cima. Para cá.
+**DAG:** Ela vendeu uma palavra por mim. Não vou chegar lá de mão vazia.
 
-*Dag encosta a mão nos riscos da porta. Depois, na mão de Boaz.*
+**ABRÃO:** Então a gente corre.
 
-**BOAZ:** ...Cuidado. Tem farpa.
+### Andar 7: Héber
 
-### Andar 7: Noa
+`heber`
 
-`noa7`
+*Ele tem cem bocas, e todas estão fechadas. Escreve com o dedo na poeira.*
 
-**NOA:** Certezas! Certezas frescas, aprovadas pelo rei! Sem uma dúvida dentro!
+**HÉBER:** "Leia da direita para a esquerda. O cartaz dos selos, na sala lá dentro, também."
 
-**DAG:** Para que serve uma certeza?
+**DAG:** Você não fala?
 
-**NOA:** Para dormir! Quem tem dúvida fica ouvindo a parede.
+**HÉBER:** "Falo todas as línguas deste mercado. Por isso mesmo."
 
-**NOA:** Olha esta: a ordem dos selos da sala lá dentro. Está no meu cartaz, da esquerda para a direita.
+**DAG:** O Pelegue quer saber por que você ficou calado. *(depois de pelegue)*
 
-**BOAZ:** Quanto custa?
+**DAG:** Se você entendia todo mundo, por que não ajudou? *(sem ter visto pelegue)*
 
-**NOA:** Para vocês, nada.
+**HÉBER:** "Iam me perguntar de que lado eu estava."
 
-**BOAZ:** Então tem defeito.
+**HÉBER:** "Guardei todas as palavras. Não gastei nenhuma. Veja como estão limpas."
 
-**NOA (susto):** Que ofensa! O cartaz é ótimo! Ele só está... ao contrário.
+**DAG:** Palavra limpa não serve para nada.
 
-**NOA:** Espera. Vira a lanterna. D, A, G... Faz tempo que eu não vejo uma dessas.
+*Uma das cem bocas quase ri.*
 
-**DAG:** É o meu nome.
+**HÉBER:** "Esse pano no seu pescoço passou pela minha janela anteontem. Na ponta de uma corda."
 
-**NOA (susto):** Nome? Isso é "peixe". Era como chamavam as crianças da luz. Passavam em qualquer buraco e vinham em cardume.
+**DAG (susto):** ANTEONTEM?
 
-**DAG:** Todas elas?
+**HÉBER:** "O meu pai nunca fez uma corda para mim. Pergunte a ele por quê."
 
-**NOA:** Era mais fácil do que aprender um por um.
+*Ele aponta para o cachecol. Depois, para o próprio peito. E abre uma boca só:*
 
-**DAG (triste):** ...
+**HÉBER:** Irmão.
 
-**NOA:** Toma. Leva uma certeza, de graça. ...Não. Não tenho nenhuma que sirva.
+**DAG (triste):** ... Era essa. A palavra que ela vendeu.
 
-### Andar 7: fogueira
+### Andar 7: fogueira, sete voltas
 
 `fogo7`
 
-**DAG:** Boaz, como eu era?
+**DAG:** Eu tenho um irmão com cem bocas. *(depois de heber)*
 
-**BOAZ (triste):** ...
+**ABRÃO:** E você fala mais do que ele. *(depois de heber)*
 
-**BOAZ (triste):** Você segurava a luz a noite inteira, e a gente assentava tijolo. Foram uns duzentos dias.
+**DAG (triste):** E se quem me desceu não me queria?
 
-**BOAZ (triste):** Eu não lembro do seu rosto. Nunca virei para olhar. Eu olhava para onde a luz batia.
+**ABRÃO:** Esse nó no seu cachecol. O mais velho, o de dentro. São sete voltas.
 
-**DAG:** Eu também não lembro do seu.
+**ABRÃO:** Ninguém dá sete voltas no que quer jogar fora.
 
-**BOAZ:** Então estamos quites?
+**DAG:** ...
 
-**DAG:** Não.
+**DAG:** Faz tempo que você viu isso?
 
-**BOAZ:** ...É. Não.
+**ABRÃO (triste):** Desde o andar das cordas. Tive medo de você sair correndo.
 
-**DAG:** Mas agora você já viu. O meu rosto.
+**ABRÃO:** Agora eu corro junto.
 
-**BOAZ:** Agora eu já vi.
+**ABRÃO:** Como se chama mesmo aquele lugar com teto?
 
-**DAG:** Dag nem é nome. É "peixe". Era a marca de todo mundo. *(depois de noa7)*
+**DAG:** Casa.
 
-**BOAZ:** Quer outro? *(depois de noa7)*
+**ABRÃO:** Casa. ...Já foi. Fala de novo.
 
-**DAG:** Não. Este eu carreguei até aqui. *(depois de noa7)*
+**DAG (riso):** Casa!
 
-**BOAZ (riso):** Boa noite, Peixe. *(depois de noa7)*
+**ABRÃO (riso):** Bonita. Eu devia ter usado mais.
 
-**BOAZ (riso):** Boa noite, Dag. *(sem ter visto noa7)*
-
-### Andar 8: fogueira
+### Andar 8: fogueira, a torre imita
 
 `fogo8`
 
-**BOAZ:** Ando pensando naquele martelo. *(depois de fogo_martelo)*
+**DAG:** Tem alguém aí?
 
-**BOAZ:** Meu pai tinha um martelo. O Natã trocou o cabo, eu troquei a cabeça. Nunca soubemos se ainda era o mesmo. *(sem ter visto fogo_martelo)*
+*"...aí?", repete a parede, bem baixinho.*
 
-**BOAZ (triste):** O homem que segurou a porta. Tem noite em que eu digo para mim que aquele era outro.
+**DAG:** Ela está me imitando.
 
-**DAG:** E ajuda?
+**ABRÃO:** Foi assim que ela aprendeu. São quatro mil anos de gente perguntando, e ela ouvindo.
 
-**BOAZ:** Dá para dormir. Aí eu lembro que quem pregava tábua com o Natã também era ele. E esse eu não quero mandar embora.
+**DAG:** Então ela nem sabe o que procura?
 
-**DAG:** Comigo é o contrário. Todo mundo sabe quem eu fui, menos eu.
+**ABRÃO:** Sabe o que ouviu: que Deus fica em cima. Aí ela cresce.
 
-**DAG (triste):** O menino que caiu... ele morreu, Boaz? Ou sou eu?
+**DAG:** Quem ensina alguém a perguntar devia ensinar a parar também.
 
-**BOAZ:** ...
+Resposta 1 (`torre`): **Tenho pena dela.**
 
-**BOAZ:** O que você acha?
+**ABRÃO:** Eu também. É grande demais para alguém pegar no colo.
 
-Resposta 1 (`antes`): **Sou eu.**
+Resposta 2 (`torre`): **Ela ficou com a palavra da Iscá.**
 
-**BOAZ:** Mesmo sem lembrar de nada?
+**ABRÃO:** Ficou. E não sabe nem o que é uma irmã.
 
-**DAG:** A minha mão lembra.
+**DAG:** Abrão. Será que ela ainda deixa a luz acesa?
 
-Resposta 2 (`antes`): **Ele morreu. Eu vim depois.**
+**ABRÃO:** Ela é teimosa como você?
 
-**BOAZ:** Então quem foi que bateu na minha porta?
+**DAG:** Pior.
 
-**DAG (triste):** Alguém que ninguém lembrou. Eu lembro por ele.
+**ABRÃO (riso):** Então está acesa.
 
-**BOAZ:** Eu não tenho resposta para isso, Dag.
+### Andar 8: Salá (abre sozinha)
 
-**DAG:** Eu sei. Só não queria ficar com a pergunta sem ninguém.
+`sala8`
 
-### Andar 8: Icabode e o mural
+*Um homem de joelhos, na beira do jardim. Os braços são compridos demais. Nas mãos, uma corda frouxa.*
 
-`icabode8`
+**SALÁ:** Fala baixo. Eu estou descendo uma criança.
 
-**ICABODE:** Não encoste! São doze anos limpando essa parede, sempre com o mesmo pincel! Só troquei os pelos. E o cabo.
+**DAG:** ...Faz tempo?
 
-*Dag olha para Boaz. Boaz olha para o teto.* *(depois de fogo_martelo)*
+**SALÁ:** Agora há pouco. Ficou leve de repente. Ou chegou, ou a corda partiu. Se eu puxar, fico sabendo. Então não puxo.
 
-**DAG:** São os desenhos dos outros andares.
+Resposta 1 (`corda`): **Ele chegou.**
 
-**ICABODE:** E este é o último. A profecia: uma criança cai do céu, sobe com uma luz, e a torre se parte.
+**DAG:** Uma menina achou. Ela deixou a luz acesa.
 
-Resposta 1 (`profecia`): **Sou eu?**
+**SALÁ:** Ele fala alto? Pedi para ele falar alto, para eu ouvir daqui.
 
-**ICABODE:** Eu ensinei que sim. Fiz a cidade inteira esperar por você. Aí terminei de limpar o canto.
+**DAG (triste):** Fala. Todo mundo reclama.
 
-Resposta 2 (`profecia`): **E se eu não quiser?**
+Resposta 2 (`corda`): **Sou eu.**
 
-**ICABODE:** Eu ia dizer que profecia não pergunta. Aí terminei de limpar o canto.
+**SALÁ:** Não brinca. O meu cabe numa mão só.
 
-**ICABODE:** Tem uma data ali, embaixo da poeira. É de doze anos atrás.
+**DAG (triste):** Cabia.
 
-**ICABODE:** Isto não é o que vai acontecer, menino. É o que aconteceu.
+*Ele se vira. Vê o cachecol. Conhece o nó.*
 
-**ICABODE:** Alguém viu você cair e pintou, com o dedo e carvão, em todos os andares. E a gente ajoelhou na frente e chamou de profecia.
+**SALÁ (triste):** Eu só pisquei. E perdi você crescendo.
 
-**DAG:** Quem pintou?
+**DAG (triste):** Por que você me soltou?
 
-**BOAZ (triste):** ...O Natã sempre desenhou as mãos grandes demais.
+**SALÁ (triste):** Eu não soltei. Segurei até a corda acabar.
 
-**ICABODE:** É mais fácil esperar por uma criança do que lembrar de uma.
+**SALÁ:** A sua mãe perguntava à parede o que ia ser de você. Toda noite. Cada vez, uma palavra a menos.
 
-**DAG:** E a torre se partindo? Isso não aconteceu.
+**SALÁ:** O mural é isso. A torre desenhou a pergunta dela em todos os andares.
 
-**ICABODE:** Não. Isso ele estava pedindo.
+**DAG:** Então não é profecia?
 
-### Andar 8: Milca, no jardim
+**SALÁ:** É uma mãe com medo. Quando acabaram as palavras, eu fiz a corda. A torre não ia ficar com você também.
 
-`milca8`
+**DAG:** O Héber disse que para ele você não fez corda. *(depois de heber)*
 
-*É uma mulher de barro. Os lábios ainda se mexem.*
+**SALÁ:** Ele eu tive tempo de ensinar a andar. *(depois de heber)*
 
-**MILCA (barro):** Tijolo. Tijolo. Caiu um tijolo.
+**SALÁ (triste):** Ela está na saída do jardim. O meu pai tirou a dor dela, e tirou junto até o nome do filho.
 
-**DAG (susto):** Milca? *(depois de milca4)*
+**SALÁ:** Vai. Eu fico com a minha ponta. Se precisar descer de novo, eu estou aqui.
 
-**DAG:** Você disse que não podia parar de dizer. Milca. Milca. Milca! *(depois de milca4)*
+### Andar 8: a mãe
 
-**DAG:** Moça? Como é o seu nome? *(sem ter visto milca4)*
+`mae8`
 
-**MILCA (barro):** Caiu um tijolo. Quem vai subir outro?
+*É uma mulher de barro. Não diz nada. Mexe os dedos no ar, como quem dá um nó.*
 
-**DAG (triste):** Não foi um tijolo. Fui eu.
+**DAG (triste):** ...Oi.
 
-**MILCA (barro):** ...
+**DAG:** Eu sou o Dag. "Aquele que traz a luz." Foi você que escolheu?
 
-**MILCA:** Menino?
+*Ela não conhece a palavra. Não conhece mais nenhuma.*
 
-*Por um instante, ela olha para ele. Os olhos ficam molhados, e o barro escorre. Depois, secam.*
+*Mas os dedos acham o cachecol. Desfazem o nó torto de Dag e fazem outro, devagar. São sete voltas.*
 
-**MILCA (barro):** Tijolo. Tijolo.
+**ABRÃO (triste):** Os dedos ela não gastou.
 
-**BOAZ (triste):** Vem, Dag.
+*No fim, ela dá dois puxões, para ver se está firme.*
 
-**DAG (triste):** O nome dela é Milca. Alguém tem que ficar dizendo. *(depois de milca4)*
+**DAG (triste):** ... Está firme, mãe.
 
-**DAG (triste):** Alguém deve saber o nome dela. *(sem ter visto milca4)*
+### Cidade, para quem volta depois do andar 8: os riscos na parede
 
-### Andar 7, para quem volta depois do andar 8: Noa
+`isca8`
 
-`noa8`
+*A lâmpada está acesa. O braço da cadeira está gasto, no lugar da mão.*
 
-**NOA:** Acabou o estoque. Com esse tanto de tijolo caindo, ninguém compra mais certeza.
+*Na parede tem riscos, um para cada noite. Dag começa a contar, e para.*
 
-**NOA:** Agora só me pedem "talvez". Talvez dê tempo. Talvez me perdoem.
+*Lá dentro, alguém tosse. É uma tosse de gente velha.*
 
-**DAG:** Você já vendeu certeza de quem a pessoa é?
+**DAG (triste):** ...
 
-**NOA:** Já! Vendia bem. Devolviam em uma semana. Diziam que não servia mais.
+**DAG (triste):** Se ela abrir a porta, eu não subo mais. E aí ela esperou por nada.
 
-**NOA:** Talvez dá mais trabalho. Certeza eu fazia igual para todo mundo. Talvez tem que ser um por um.
-
-### Cidade, para quem volta depois do andar 8: Lia
-
-`lia8`
-
-**LIA:** Agora cai tijolo. Antes era só colher.
-
-**LIA:** E os grandes estão esquisitos. Ontem um homem parou no meio da rua e disse o nome de uma pessoa. Só o nome.
-
-**DAG:** E o que fizeram?
-
-**LIA:** Uma mulher sentou no chão e disse outro. Aí ficou todo mundo ali, sem ninguém ir buscar tijolo.
-
-**DAG:** Você está com medo?
-
-**LIA:** Estou. Mas aconteceu uma coisa boa. A moça do poço perguntou o meu.
-
-### Andar 9: fogueira
+### Andar 9: fogueira, de joelhos
 
 `fogo9`
 
-**BOAZ:** Não estou vendo a minha mão.
+*No escuro, uma fila de monstros de joelhos. Ninguém ataca.*
 
-*Dag põe a lanterna no chão, entre os dois.*
+**DAG:** Por que eles estão fazendo isso?
 
-**BOAZ (triste):** Na noite antes de você cair do céu, eu falei em voz alta. No meio da rua. "Tinha um menino do lado de fora."
+**ABRÃO:** Acho que a torre estava procurando uma luz. E você chegou com uma.
 
-**DAG:** E o que fizeram?
+**DAG (susto):** Ela acha que eu sou DEUS?
 
-**BOAZ:** Baixaram a cabeça. De manhã, você estava na cratera.
+*"DEUS", repete a parede. "DEUS. DEUS."*
 
-**DAG:** Doze anos depois.
+**ABRÃO:** Fala baixo.
 
-**BOAZ:** Acho que você ainda não tinha chegado ao chão. Ninguém tinha dito que você caiu.
+**DAG:** Eu tenho treze anos! Eu perco sandália!
 
-**DAG:** ...
+**ABRÃO (riso):** Explique isso para ela.
 
-**DAG:** Quando isso acabar, o que você vai fazer?
+**DAG:** Se eu disser que não sou, eles vão ficar tristes.
 
-**BOAZ:** Uma casa. Já tenho a porta.
+**ABRÃO:** Vão.
 
-**BOAZ:** E o martelo do meu pai. *(depois de fogo_martelo)*
+**DAG:** E se eu disser que sou?
 
-**BOAZ:** Um quarto para o Natã. E, nos fundos, um tanque.
+**ABRÃO:** Vão ficar felizes. E você nunca mais vai poder ser outra coisa.
 
-**DAG:** Tanque para quê?
+*Dag cobre a lanterna com a mão. No escuro, ninguém se levanta.*
 
-**BOAZ:** Para peixe.
+### Andar 9: Arfaxade
 
-**DAG (susto):** ...Isso foi uma piada?
+`arfaxade`
 
-**BOAZ (riso):** Foi. E foi um convite.
+**ARFAXADE:** Entre, entre. Onde é que dói?
 
-### Andar 9: os nomes
+**DAG:** Não dói.
 
-`boaz9`
+**ARFAXADE:** Ah. Então é aí mesmo.
 
-**DAG:** Abrão, Terá, Naor, Serugue... Os andares têm nome de gente.
+*Há potes até o teto. Em cada um brilha uma palavra.*
 
-**BOAZ:** De quem caiu fazendo cada um. O rei mandou escrever. Disse que era homenagem.
+**ARFAXADE:** Eles perguntavam, e ninguém respondia. Isso dói. Então eu tirava a palavra que doía. Quem não tem a palavra não sente a falta.
 
-**DAG:** Um por andar? Só caiu um por andar?
+**DAG:** Foi você que fez os monstros.
 
-**BOAZ:** Só contaram um por andar.
+**ARFAXADE:** Eu fiz eles pararem de chorar.
 
-**DAG (triste):** A Lia tem quatro lanternas iguais à minha. *(depois de lia0)*
+**DAG (triste):** Você tirou da minha mãe até o meu nome.
 
-**BOAZ (triste):** ...
+**ARFAXADE:** Ela pediu. Eu sempre faço o que me pedem.
 
-**DAG:** E o último andar?
+*Num pote pequeno, ainda quente: "irmão". É a palavra de Iscá.*
 
-**BOAZ:** A torre cresce por baixo. O último é o mais velho. Foi onde tudo aconteceu.
+**ARFAXADE:** Pode levar. Mas tem uma doendo muito em você: "saudade". Posso tirar.
 
-**DAG:** Como ele se chama?
+Resposta 1 (`saudade`): **Tira.**
 
-**BOAZ (triste):** O rei perguntou como o menino se chamava, para mandar escrever. Ninguém sabia.
+*Ele estende a mão. Dag segura o pote com mais força.*
 
-**DAG:** ...
+**DAG (triste):** ...Não. Se você tirar, eu esqueço por que estou com pressa.
 
-**DAG:** Nem eu.
+Resposta 2 (`saudade`): **Essa é minha.**
 
-### Andar 10: despedida
+**ARFAXADE:** Vai continuar doendo.
 
-`boaz10`
+**DAG:** Eu sei. É por ela que eu acho o caminho.
 
-**BOAZ:** Daqui eu não passo. A porta não cabe no vão.
+**ARFAXADE:** Ninguém nunca quis ficar com a dor.
 
-**DAG:** Você podia deixar ela aqui.
+**ARFAXADE:** Quando vir o meu pai... pergunte se eu posso parar.
 
-**BOAZ:** Podia. Hoje eu até podia.
+### Andar 9: última fogueira
 
-**BOAZ:** Mas esta torre é feita do que ninguém disse. Quando você disser, ela cai.
+`abrao9`
 
-**DAG:** Comigo em cima.
+*Dag põe o pote perto do fogo. A palavra "irmão" esquenta as mãos dos dois.* *(depois de arfaxade)*
 
-**BOAZ:** Por isso eu desço. Vou batendo de porta em porta. Da outra vez, ninguém parou para olhar. Desta vez vai parar todo mundo.
+**DAG:** Quantos anos ela tem agora?
 
-**DAG:** E se não pararem?
+**ABRÃO (triste):** Mais de cinquenta.
 
-**BOAZ:** Eu paro.
+**DAG (triste):** ...
 
-**BOAZ:** E a sua amiga já separou a toalha. *(depois de lia4)*
+**DAG:** No último andar é pior, né?
 
-**BOAZ:** E a menina que guarda as coisas deve ter um pano grande. *(sem ter visto lia4)*
+**ABRÃO:** Dizem que lá passou um dia só. Desde o primeiro tijolo.
 
-**DAG (triste):** Boaz. Eu não queria ir sem você.
+**DAG (triste):** Então eu não chego a tempo. Nem correndo.
 
-**BOAZ (triste):** Eu sei. Eu também não.
+**ABRÃO (triste):** Não.
 
-**BOAZ:** Não precisa olhar para baixo. Eu olho por você. *(depois de fogo3, resposta 1 em medo)*
+**ABRÃO:** E a torre já está empurrando a rua de Sinar. A próxima cidade que ela engole é a sua.
 
-**BOAZ:** Cair você já sabe. O resto a gente vê no caminho. *(depois de fogo3, resposta 2 em medo)*
+Resposta 1 (`subir`): **Eu quero descer.**
 
-**BOAZ:** Uma, espera, duas. Eu abro.
+**ABRÃO:** Eu desço com você agora mesmo.
 
-**DAG:** ...Até já, Boaz.
+**DAG (triste):** ... Eu disse que quero. Não disse que vou.
 
-**BOAZ (riso):** Até já, Peixe. *(depois de noa7)*
+Resposta 2 (`subir`): **Eu vou até o fim.**
 
-**BOAZ (riso):** Até já, Dag. Amarre o cachecol. *(sem ter visto noa7)*
+**ABRÃO:** Com medo?
 
-### Andar 10: o rei Sem, antes da luta (abre sozinha)
+**DAG:** Muito.
+
+**ABRÃO (riso):** Que bom. Eu ia me sentir sozinho.
+
+**ABRÃO:** Dorme um pouco. Eu fico de olho na luz.
+
+### Andar 10: a despedida
+
+`abrao10`
+
+**ABRÃO:** Daqui eu não passo.
+
+**DAG:** É por causa da tenda?
+
+**ABRÃO:** É por causa da Iscá. Alguém tem que contar a ela. Se eu correr, ainda chego. Você, não.
+
+**DAG (triste):** ...
+
+**DAG:** Você vai sair da torre.
+
+**ABRÃO (riso):** Vou. Com sessenta anos de atraso.
+
+**DAG:** Diz que eu achei a palavra.
+
+**ABRÃO:** Qual é?
+
+**DAG:** Essa eu mesmo digo.
+
+**DAG (triste):** E diz que eu devia ter acordado ela.
+
+**ABRÃO:** Não precisa olhar para baixo. Eu olho por você. *(depois de fogo3, resposta 1 em medo)*
+
+**ABRÃO:** Quando for descer, procure uma corda. Da outra vez deu certo. *(depois de fogo3, resposta 2 em medo)*
+
+**ABRÃO (triste):** Uma voz me mandou sair, e eu fiquei uma vida inteira pensando de quem era. Aí passou você, e não mandou nada. Só foi.
+
+**DAG:** Vai para casa, Abrão.
+
+**ABRÃO (riso):** Para onde? ...É brincadeira. Essa eu decorei.
+
+### Andar 10: Sem, antes (abre sozinha)
 
 `luta`
 
-*Um velho assenta um tijolo, com muito cuidado. Ele não se vira.*
+*Um velho ferve água ao lado de um tijolo gasto. Há duas xícaras.*
 
-**SEM:** Um momento, por favor. Só falta este.
+**SEM:** Chegou na hora. Pus água para dois.
 
-**SEM:** ...Pronto. Desculpe. Quem chega até aqui costuma chegar gritando.
+**SEM:** ... Desculpe. Achei que seria outra pessoa.
 
-*Ele se vira. Vê o cachecol. Vê a lanterna.*
+**DAG:** Quem?
 
-**SEM (medo):** ...Ah.
+**SEM:** Você sabe quem. Perguntei hoje de manhã se tinha alguém aí. Ainda não respondeu. Deve estar ocupado.
 
-**SEM (triste):** Você está do mesmo tamanho.
-
-**DAG:** Você sabe quem eu sou?
-
-**SEM (triste):** Eu estava na janela. Vi o vento levar você. E disse para os homens: "Não parem."
-
-**SEM (triste):** No outro dia, avisei à cidade que tinha caído uma lanterna.
-
-Resposta 1 (`rei`): **Qual era o meu nome?**
-
-**SEM (triste):** ... Eu não sei. Doze anos, e eu nunca tive coragem de dizer que não sabia.
-
-Resposta 2 (`rei`): **Você também não dorme.**
-
-**SEM (triste):** Não faça isso. Me odeie, menino. É mais fácil.
-
-**SEM (triste):** Foi quando o peso começou. As pessoas arrancavam o cabelo no meio da rua. Então eu inventei os tijolos, e o céu que perdoa.
-
-**DAG:** E o céu perdoa?
-
-**SEM (triste):** Eu moro aqui em cima. Não tem ninguém.
-
-**SEM (triste):** Se você disser isso lá do alto, eles vão sentir tudo de uma vez. São milhares. E você é um só.
-
-**DAG:** Foi o que você pensou da outra vez.
+**DAG:** Faz quatro mil anos.
 
 **SEM (medo):** ...
 
-**SEM (triste):** Foi. Feche os olhos, por favor. Eu não consegui fechar os meus.
+*Dag conta tudo, andar por andar. Sem escuta com a xícara na mão, até a água esfriar.*
 
-### Andar 10: Sem se rende (abre sozinha)
+**DAG:** O Arfaxade perguntou se pode parar. *(depois de arfaxade)*
+
+**SEM (triste):** Já? Ele saiu daqui agora há pouco. Era um menino. *(depois de arfaxade)*
+
+**SEM (triste):** Todos eles ficaram assim?
+
+**DAG:** Todos.
+
+**SEM (triste):** Então precisa ter alguém. Você entende? Agora precisa.
+
+Resposta 1 (`rei`): **E se não tiver?**
+
+**SEM (medo):** Não diga isso alto. Ela está ouvindo.
+
+Resposta 2 (`rei`): **Eu sinto muito.**
+
+**SEM (triste):** Você é uma criança educada. Assim é mais difícil.
+
+**SEM:** A torre pensa que é você. Diga que é. Ela para, eles descansam, e você fica aqui comigo. Tem chá.
+
+**DAG (triste):** Tem uma pessoa me esperando.
+
+**SEM (triste):** Tem milhares me esperando. Feche os olhos, por favor. Eu também vou fechar os meus.
+
+### Andar 10: Sem, depois (abre sozinha)
 
 `rende`
 
-**SEM (triste):** ...
+*Sem se senta no primeiro tijolo. As mãos dele tremem.*
 
-*De muito longe, lá do pé da torre:*
+**SEM (triste):** Se você disser que não sabe, foi tudo por nada.
 
-*Toc. Toc, toc.*
+**DAG:** Não foi por nada. Eles se deram as mãos para chegar aqui. Só olharam para o lado errado.
 
-**SEM (medo):** Essa batida. Foi essa, naquela noite.
+Resposta 1 (`perdao`): **A culpa não é só sua.**
 
-**DAG:** É o Boaz. Agora é ele que está batendo.
+**SEM (triste):** Eu pus o primeiro. Alguém sempre põe o primeiro.
 
-*Toc, toc, toc. Toc, toc. Toc.*
+Resposta 2 (`perdao`): **Você podia ter descido.**
 
-**SEM (medo):** São muitos.
+**SEM (triste):** Podia. Tive medo de ele chegar bem na hora em que eu saísse.
 
-**DAG:** É a cidade. Eles pararam.
+**DAG:** Conheço uma pessoa assim. Ela deixa uma luz acesa.
 
-**SEM (triste):** Pararam. ...Era só isso. Era só eu ter dito para parar.
+**SEM:** E quem ela espera? Vem?
 
-Resposta 1 (`perdao`): **Eu não te perdoo.**
+**DAG (triste):** ...Vem. Atrasado.
 
-**SEM:** Obrigado. Você é o primeiro que me diz a verdade.
+**SEM:** Então suba e fale com a torre. A mim ela não ouve mais. Já sabe tudo o que eu digo.
 
-Resposta 2 (`perdao`): **Diz o que caiu.**
+**SEM:** Cuidado com o degrau. Fui eu que fiz. Eu ainda não era muito bom.
 
-**SEM (triste):** Caiu um... Caiu um menino. Caiu um menino, e eu mandei continuar.
-
-**SEM:** O último andar está sem nome. Como eu escrevo?
-
-**DAG:** Dag. Era a marca de todos. Então serve para todos.
-
-**SEM:** Suba. É só mais um lance. Eu seguro as paredes até você dizer o que tem para dizer.
-
-**DAG:** E você?
-
-**SEM (triste):** Eu mandei continuar. Eu fico.
-
-### O cume (abre sozinha)
+### O cume: a torre pergunta (abre sozinha)
 
 `cume`
 
 **DAG:** Oi?
 
-**DAG:** ...
+*As paredes respondem com a voz de todo mundo ao mesmo tempo.*
 
-*O fim de um andaime velho. Num prego torto, um fio cor de laranja. É do cachecol.*
+**TORRE:** É VOCÊ?
 
-**DAG:** Foi aqui.
+Resposta 1 (`resposta`): **Não.**
 
-**DAG:** Eu segurava a luz. Fazia frio. O Natã amarrou isto no meu pescoço e disse... e disse...
+**TORRE:** ENTÃO QUEM?
 
-**DAG (triste):** ...Não. Eu não lembro. Eu só queria lembrar.
+**DAG (triste):** Eu não sei. Eu também procurei.
 
-**DAG:** Ninguém vai me dizer quem eu era, né?
+Resposta 2 (`resposta`): **Não sei.**
 
-**DAG:** Eu segurava a luz para os outros enxergarem. Isso eu ainda sei fazer.
+**TORRE:** ... NUNCA NINGUÉM TINHA ME DITO ISSO.
 
-**DAG:** EI! VOCÊS AÍ EMBAIXO!
+**TORRE:** TEM ALGUÉM AÍ?
 
-**DAG:** NÃO FOI UMA LANTERNA! CAIU UM MENINO!
+**DAG:** Tem. Eu. E tem gente lá embaixo.
 
-**DAG (riso):** FUI EU!
+**TORRE:** O QUE É EMBAIXO?
+
+*A torre se inclina para olhar. Vê telhados, um poço, uma janela acesa. Fica olhando por muito tempo.*
+
+**TORRE:** SÃO TÃO PEQUENOS.
+
+**DAG:** São. E você está em cima deles.
+
+**DAG:** Foi você que me chamou, naquela noite?
+
+**TORRE:** NÃO. EU NÃO SABIA O SEU NOME.
+
+*Embaixo, Sem diz a palavra mais antiga que tem: o próprio nome. É um presente. Ela nunca teve um.*
+
+*O sol se põe pela primeira vez em quatro mil anos. Sem assiste até o fim.*
+
+**TORRE:** EU POSSO PARAR?
+
+**DAG (triste):** Pode.
+
+*A pergunta se apaga. Era ela que segurava os tijolos.*
 
 ### Legendas das cenas
 
 Narração, em `CENAS`.
 
-**Abertura:** Uma noite, caiu alguma coisa da torre. / Foi uma lanterna, disse o rei. / No outro dia, o peso começou. / Cada um fez um tijolo da sua culpa. / E pôs na torre, para não sentir mais. / Quem morava lá dentro começou a ouvir as paredes. / Uns viraram pedra. Outros, bicho. / E ninguém disse o que tinha caído. / Doze anos depois, alguém disse.
+**Abertura:** Há quatro mil anos, perguntaram se havia alguém no céu. / Ninguém respondeu. / Acharam que era a distância. / Então puseram um tijolo, para chegar mais perto. / Cada pergunta custava uma palavra. / Quem gastou todas deixou de ser gente. / A torre aprendeu a pergunta. / E continuou subindo sozinha. / Uma noite, desceu alguém.
 
-**Boaz decide subir:** Doze anos sem dar um passo. / Aí, um.
+**Abrão decide subir:** Sessenta anos sem dar um passo. / Aí, um.
 
 **A chama do impulso:** Não queima. / Parece que estava esperando.
 
 ### Epílogo
 
-Quatro pontas de uma toalha. Boaz numa delas. Em volta, a cidade inteira, parada, olhando para cima.
+Cem anos depois.
 
-Lia tinha acertado o lugar. Ela ainda comenta. *(depois de lia4)*
+Da torre, só restam ruínas. Na porta do que ela foi há duas cadeiras velhas, lado a lado.
 
-Quando a poeira baixou, havia céu onde antes havia torre. Sem não desceu.
+Em Sinar, uma janela está acesa. Uma menina enche a lâmpada de óleo.
 
-O peso não foi embora. Veio inteiro, de uma vez, e muita gente caiu de joelhos. Mas agora havia alguém do lado.
+Menina: Você é o dag de quem?
 
-Toda tarde, na praça, leem os nomes de quem caiu. Quando ninguém sabe o nome, dizem "Dag", e todo mundo para.
+Dag: Como assim, o dag de quem?
 
-Milca voltou devagar. Tem dia em que ela esquece o próprio nome. Aí alguém diz. *(depois de milca4)*
+Menina: Dag é quem a gente espera com a luz acesa. Todo mundo sabe.
 
-Natã não acordou. Boaz pôs ele na varanda, com a mão aberta virada para a rua.
+Iscá nunca recuperou a palavra que vendeu. Pôs outra no lugar, e a cidade inteira aprendeu a usar.
 
-Numa noite de tempestade, Dag encaixou a mão na dele. A pedra fechou os dedos. Só um pouco.
+Menina: A primeira Iscá acendeu por sessenta e um anos. Eu também me chamo Iscá. Quem cuida da luz se chama assim.
 
-O cabo do martelo quebrou no meio da obra. Boaz fez outro e foi contar na varanda: "É o mesmo. Você ganhou." *(depois de fogo_martelo)*
+Dag: Veio um velho aqui? Com uma tenda?
 
-Nos fundos tem um tanque. O peixe dorme no quarto ao lado. *(depois de fogo9)*
+Menina: A minha avó contava. Ele ficou um ano conversando com ela. Depois saiu andando. Para o lado. Disse que para cima já tinha ido gente demais.
 
-Dag nunca lembrou de quem era. Algumas noites, sai de casa só para poder voltar.
+Dag abre o pote na janela. Diz a palavra sozinho, para a luz. *(depois de arfaxade)*
 
-Uma batida. Uma espera comprida. Depois, duas.
+Dag encosta a mão na janela. Diz a palavra sozinho, para a luz. *(sem ter visto arfaxade)*
 
-E Boaz abre.
+Dag: Irmã.
 
-Com todas as palavras: Todas as palavras da torre voltaram para a cidade. No começo, a mais usada foi "desculpa". Depois, "entra".
+Menina: Então agora eu posso apagar?
 
-Faltando palavras: Algumas palavras ainda estão entre os tijolos caídos. Dá para voltar e procurar.
+Nas ruínas, uma pedra se mexe. Cem anos depois, ainda tem gente saindo.
+
+Dag: Deixa acesa.
+
+Com todas as palavras: Todas as palavras voltaram para quem as tinha gastado. No começo, a mais usada foi "desculpa". Depois, "entra".
+
+Faltando palavras: Ainda há palavras entre os tijolos caídos. Dá para voltar e procurar.

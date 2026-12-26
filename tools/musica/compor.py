@@ -1,7 +1,7 @@
 # TRILHA DE BABEL — partituras. Uma distopia trágica: o peso do que cada um fez, e uma torre que cresce em cima disso. Temas:
 #   DAG   desce como quem cai e para num grau que não resolve ("quem sou eu?"). Só resolve no final.
 #   SINAR lamento em segunda aumentada, sempre voltando ao mesmo lugar.
-#   BOAZ  passos pesados, três notas iguais e um tropeço.   NOA  salta e foge.   ICABODE  cantochão que anda de lado.
+#   ABRAO  passos pesados, três notas iguais e um tropeço.   NOA  salta e foge.   ICABODE  cantochão que anda de lado.
 #   SEM   quartas que sobem; cada repetição começa um grau acima, sem nunca chegar.
 #   CULPA um semitom que aperta e solta, no grave. Na loucura é só o que sobra.
 #   BATIDA uma, espera, duas: a porta que alguém não abriu (Song.batida). Liga o título, a conversa com Sem, a luta e o final.

@@ -1,6 +1,6 @@
-// Procura atalho: tira uma peça de cada vez (tijolos, Boaz, espelhos e tochas, pedra lenta, peregrinos, pausa do ritmo) e vê se ainda dá para sair.
+// Procura atalho: tira uma peça de cada vez (tijolos, Abrão, espelhos e tochas, pedra lenta, peregrinos, pausa do ritmo) e vê se ainda dá para sair.
 // Três buscas por peça: direta (corre para a saída), larga (abre o leque) e com o roteiro da solução, só que sem os passos daquela peça.
-// "ATALHO" numa peça que a sala não pede é esperado (Boaz anda junto em quase todas). Sala escondida: a saída é a própria entrada, com a palavra na mão.
+// "ATALHO" numa peça que a sala não pede é esperado (Abrão anda junto em quase todas). Sala escondida: a saída é a própria entrada, com a palavra na mão.
 // Uso: node tools/atalhos.js ids... [--n=20000] [--rota]  ·  node tools/atalhos.js --prova (a busca acusa um atalho proposital?)
 const { BY } = require('./levels.js'), { solveRoom, rle } = require('./solve.js');
 const args = process.argv.slice(2), N = +(args.find(a => a.startsWith('--n=')) || '--n=20000').slice(4);
@@ -8,7 +8,7 @@ const sem = (d, c) => d.map.map(l => l.replace(new RegExp(c, 'g'), '.'));
 function pecas(d) {                                          // [nome, sala sem a peça, passos do roteiro que somem, conserta o roteiro]
   const V = [], b = g => g[0] === 'b';
   if (d.blocks && d.blocks.length) { V.push(['sem tijolos', { ...d, blocks: [] }, b]); if (d.blocks.length > 1) d.blocks.forEach((_, i) => V.push(['sem o tijolo ' + i, { ...d, blocks: d.blocks.filter((q, j) => j !== i) }, g => b(g) && g[1] === i, g => b(g) && g[1] > i ? ['b', g[1] - 1, ...g.slice(2)] : g])); }
-  if (d.boaz) V.push(['sem Boaz', { ...d, boaz: 0 }, g => g === 'B']);
+  if (d.abrao) V.push(['sem Abrão', { ...d, abrao: 0 }, g => g === 'B']);
   if (d.mirrors || d.torches) V.push(['sem girar/acender', { ...d, mirrors: (d.mirrors || []).map(q => [q[0], q[1], q[2], 1]) }, g => g === 'M' || g === 'A']);
   if (d.slow) V.push(['sem pedra lenta', { ...d, slow: 0 }, () => false]);
   if (d.map.some(l => l.includes('T'))) V.push(['sem sino', { ...d, map: sem(d, 'T') }, () => false]);
@@ -20,7 +20,7 @@ function procura(d, conta = console.log) {
   const achou = {};
   for (const [nome, q, some, conserta] of pecas(d)) for (const jeito of d.way ? ['direta', 'larga', 'roteiro'] : ['direta', 'larga']) {
     const t = Date.now(), guiada = jeito === 'roteiro', so = g => !some(g) && g[0] !== 'on' && g[0] !== 'off', way = guiada ? d.way.filter(so).map(conserta || (g => g)).filter(g => d.sec || g !== 'W') : d.sec ? ['W'] : [], n = guiada ? Math.round(N * 0.8) : N;
-    const r = solveRoom(d.sec ? q : { ...q, noword: 1 }, { from: 0, to: d.sec ? 0 : 1, way, nowords: d.sec ? 0 : 1, dash: d.late, margins: [0], nodes: n, wg: jeito === 'larga' ? 1.4 : 0.3, canUse: !guiada && nome !== 'sem girar/acender' && !!(q.boaz || q.mirrors || q.torches) });
+    const r = solveRoom(d.sec ? q : { ...q, noword: 1 }, { from: 0, to: d.sec ? 0 : 1, way, nowords: d.sec ? 0 : 1, dash: d.late, margins: [0], nodes: n, wg: jeito === 'larga' ? 1.4 : 0.3, canUse: !guiada && nome !== 'sem girar/acender' && !!(q.abrao || q.mirrors || q.torches) });
     if (r.solved) achou[nome] = 1;
     conta(d.id.padEnd(6), `${nome} (${jeito})`.padEnd(30), r.solved ? `ATALHO em ${r.frames}q` : `fechada (${r.nodes} nós${r.nodes < n ? ', tudo visto' : ''}${guiada ? ', etapa ' + r.best.wi + '/' + r.way.length : ''})`, (Date.now() - t) + 'ms');
     if (r.solved && args.includes('--rota')) conta(JSON.stringify(rle(r.inputs)));

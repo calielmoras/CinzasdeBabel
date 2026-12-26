@@ -1,7 +1,7 @@
 // Mede a torre pela rota do robô: salas, minutos sem errar e peças de quebra-cabeça. Uso: node tools/medir.js
 const { FLOORS } = require('./levels.js'), SOL = require('./solutions.json');
 const quadros = r => (r || []).reduce((a, q) => a + (q[6] || 1), 0), min = q => (q / 3600).toFixed(1).replace('.', ','), tem = (d, re) => (d.map || []).some(l => re.test(l));
-const pecas = d => [['tijolo', d.blocks && d.blocks.length], ['luz', d.mirrors && d.mirrors.length || d.emit && d.emit.length], ['tocha', d.torches && d.torches.length], ['Boaz', d.way && d.way.includes('B')], ['ritmo', d.beat], ['pedra lenta', d.slow],
+const pecas = d => [['tijolo', d.blocks && d.blocks.length], ['luz', d.mirrors && d.mirrors.length || d.emit && d.emit.length], ['tocha', d.torches && d.torches.length], ['Abrão', d.way && d.way.includes('B')], ['ritmo', d.beat], ['pedra lenta', d.slow],
   ['ordem', d.order], ['peregrino', tem(d, /R/)], ['sino', tem(d, /T/)], ['chave', tem(d, /[kK]/)]].filter(q => q[1]).map(q => q[0]);
 const andar = {}, conta = {}; let cidade = 0, escondidas = 0, ne = 0, salas = 0, com = 0, duas = 0;
 for (const d of FLOORS.flatMap(f => f.rooms)) {

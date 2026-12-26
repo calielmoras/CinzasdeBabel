@@ -41,8 +41,8 @@ const CRYSTAL_RESPAWN := 150
 const PUSH := 0.8
 const PULL := 0.7
 const BLOCK := 16
-const BOAZ_T := 24
-const BOAZ_TOP := 24
+const ABRAO_T := 24
+const ABRAO_TOP := 24
 const REACH := 6
 const LIGHT := 176
 const PILGRIM := 0.75         # passo do peregrino
@@ -108,8 +108,8 @@ class Room:
 	var beat := 0
 	var beatg := -1
 	var bt := 0
-	var has_boaz := false
-	var boaz := {"m": 0, "x": 0.0, "y": 0.0, "t": 0}
+	var has_abrao := false
+	var abrao := {"m": 0, "x": 0.0, "y": 0.0, "t": 0}
 	var slow := 0                  # pedra lenta: quadros que a placa ainda fica apertada depois que o peso sai
 	var grp: Array = []
 
@@ -173,7 +173,7 @@ static func make_room(def: Dictionary) -> Room:
 	for q in def.get("mirrors", []): r.mirrors.append({"x": int(q[0]), "y": int(q[1]), "r0": int(q[2]), "r": int(q[2]), "fix": int(q[3]) == 1})
 	for q in def.get("eyes", []): r.eyes.append({"x": int(q[0]), "y": int(q[1]), "g": int(q[2]), "on": false, "lit": false})
 	for q in def.get("torches", []): r.torches.append({"x": int(q[0]), "y": int(q[1]), "on0": int(q[2]) == 1, "on": int(q[2]) == 1, "r": int(q[3])})
-	r.beat = int(def.get("beat", 0)); r.beatg = int(def.get("beatg", -1)); r.has_boaz = int(def.get("boaz", 0)) == 1; r.slow = int(def.get("slow", 0))
+	r.beat = int(def.get("beat", 0)); r.beatg = int(def.get("beatg", -1)); r.has_abrao = int(def.get("abrao", 0)) == 1; r.slow = int(def.get("slow", 0))
 	var ng := 1
 	for q in r.wplates + r.eyes: ng = maxi(ng, q.g + 1)
 	for i in ng: r.grp.append(false)
@@ -250,7 +250,7 @@ static func rotor_pos(q: Dictionary, i: int, t: int) -> Vector2i:
 # progresso guardado pelas lâmpadas e pela memória da sala
 static func save_prog(r: Room) -> Dictionary:
 	return {"s": r.seals.map(func(q): return q.lit), "g": r.prog, "o": r.open, "k": r.keyo.map(func(q): return q.got), "n": r.keys, "d": r.locks.map(func(q): return q.open), "tog": r.tog,
-		"b": r.blocks.map(func(q): return [q.x, q.y]), "m": r.mirrors.map(func(q): return q.r), "to": r.torches.map(func(q): return q.on), "ga": r.gates.map(func(q): return q.solid), "bz": [2 if r.boaz.m == 2 and not r.solved else 0, r.boaz.x, r.boaz.y],
+		"b": r.blocks.map(func(q): return [q.x, q.y]), "m": r.mirrors.map(func(q): return q.r), "to": r.torches.map(func(q): return q.on), "ga": r.gates.map(func(q): return q.solid), "bz": [2 if r.abrao.m == 2 and not r.solved else 0, r.abrao.x, r.abrao.y],
 		"bt": r.bt, "mt": r.movers.map(func(q): return q.t), "sh": r.shade.map(func(q): return q.solid), "pi": r.enemies.filter(func(e): return e.kind == "pilgrim").map(func(e): return [e.x, e.y, e.alive]), "v": r.solved}
 
 static func load_prog(r: Room, v: Dictionary) -> void:
@@ -266,7 +266,7 @@ static func load_prog(r: Room, v: Dictionary) -> void:
 	var pi := r.enemies.filter(func(e): return e.kind == "pilgrim")
 	for i in pi.size(): pi[i].x = float(v.pi[i][0]); pi[i].y = float(v.pi[i][1]); pi[i].alive = v.pi[i][2]; pi[i].t = 0 if pi[i].alive else -PILGRIM_BACK
 	r.prog = int(v.g); r.open = v.o; r.keys = int(v.n); r.tog = v.tog; r.bt = int(v.bt)
-	r.boaz = {"m": int(v.bz[0]), "x": float(v.bz[1]), "y": float(v.bz[2]), "t": 0}
+	r.abrao = {"m": int(v.bz[0]), "x": float(v.bz[1]), "y": float(v.bz[2]), "t": 0}
 	r.solved = v.v
 	if r.solved: solve(r)
 	set_movers(r); cast_light(r)
@@ -296,7 +296,7 @@ static func reset_room(r: Room) -> void:
 	for q in r.gates: q.solid = not q.inv
 	for q in r.mirrors: q.r = q.r0
 	for q in r.torches: q.on = q.on0
-	r.boaz = {"m": 0, "x": 0.0, "y": 0.0, "t": 0}
+	r.abrao = {"m": 0, "x": 0.0, "y": 0.0, "t": 0}
 	for i in r.grp.size(): r.grp[i] = false
 	for q in r.shade: q.solid = is_lit(r, q.x, q.y) == q.lit
 	cast_light(r)
@@ -355,7 +355,7 @@ static func one_way_below(r: Room, x: float, y: float, w: float, h: float, block
 	var by := y + h
 	if not block:
 		for m in r.movers: if by == m.py and x < m.px + m.w * T and x + w > m.px: return true
-	if r.boaz.m == 2 and by == r.boaz.y - BOAZ_TOP and x < r.boaz.x + 8 and x + w > r.boaz.x - 8: return true
+	if r.abrao.m == 2 and by == r.abrao.y - ABRAO_TOP and x < r.abrao.x + 8 and x + w > r.abrao.x - 8: return true
 	if not block:
 		for q in r.beams: if q.h and by == q.y0 * T + 2 and x < (q.x1 + 1) * T and x + w > q.x0 * T: return true
 	if fmod(by, T) != 0: return false
@@ -426,13 +426,13 @@ static func block_beside(r: Room, p: Player, dir: int):
 		if absf(b.y + BLOCK - p.y - p.h) <= 2 and (b.x == p.x + p.w if dir > 0 else b.x + BLOCK == p.x): return b
 	return null
 
-static func _hit_boaz(r: Room, x, y, w, h) -> bool:
-	return r.boaz.m == 2 and overlap(x, y, w, h, r.boaz.x - 5, r.boaz.y - 18, 10, 18)
+static func _hit_abrao(r: Room, x, y, w, h) -> bool:
+	return r.abrao.m == 2 and overlap(x, y, w, h, r.abrao.x - 5, r.abrao.y - 18, 10, 18)
 
 static func block_free(r: Room, b: Dictionary, dx: int, p: Player) -> bool:
 	var nx: int = b.x + dx
 	if nx < 2 * T or nx + BLOCK > (r.w - 2) * T or solid_rect(r, nx, b.y, BLOCK, BLOCK, b) or overlap(nx, b.y, BLOCK, BLOCK, p.x, p.y, p.w, p.h): return false
-	if r.boaz.m == 2 and (_hit_boaz(r, nx, b.y, BLOCK, BLOCK) or (r.boaz.y == b.y and absf(r.boaz.x - b.x - 8) < 13)): return false
+	if r.abrao.m == 2 and (_hit_abrao(r, nx, b.y, BLOCK, BLOCK) or (r.abrao.y == b.y and absf(r.abrao.x - b.x - 8) < 13)): return false
 	for o in r.blocks: if o.y + BLOCK == b.y and o.x < b.x + BLOCK and o.x + BLOCK > b.x and not is_same(o, b): return false
 	for e in r.enemies: if e.alive and e.kind != "floater" and overlap(nx, b.y, BLOCK, BLOCK, e.x, e.y, e.w, e.h): return false
 	return true
@@ -476,26 +476,26 @@ static func step_blocks(r: Room, p: Player, ev: Array) -> void:
 			b.y = r.h * T
 			if not overlap(b.x0, b.y0, BLOCK, BLOCK, p.x, p.y, p.w, p.h): b.x = b.x0; b.y = b.y0; b.vy = 0.0; b.ry = 0.0; ev.append("blockback")
 
-# ---------- interagir: espelho, tocha, Boaz ----------
+# ---------- interagir: espelho, tocha, Abrão ----------
 static func near_piece(p: Player, q: Dictionary) -> bool:
 	return overlap(p.x - REACH, p.y - REACH, p.w + 2 * REACH, p.h + 2 * REACH, q.x * T, q.y * T, T, T)
 
 static func firm(r: Room, x: float, y: float) -> bool:
 	return fmod(y, T) == 0 and tile_at(r, floori(x / T), int(y / T)) in ["#", "p", "="]
 
-# alone: Boaz tem botão próprio (é assim no jogo). O robô usa um botão só para as duas coisas
+# alone: Abrão tem botão próprio (é assim no jogo). O robô usa um botão só para as duas coisas
 static func do_use(r: Room, p: Player, ev: Array, alone := false) -> void:
 	for q in r.mirrors: if not q.fix and near_piece(p, q): q.r = 1 - q.r; ev.append("mirror"); return
 	for q in r.torches: if near_piece(p, q): q.on = not q.on; ev.append("torch"); return
-	if not alone: do_boaz(r, p, ev)
+	if not alone: do_abrao(r, p, ev)
 
-static func do_boaz(r: Room, p: Player, ev: Array) -> void:
-	if not r.has_boaz: return
-	var z := r.boaz
-	if z.m > 0: z.m = 0; ev.append("boaz:back"); return
+static func do_abrao(r: Room, p: Player, ev: Array) -> void:
+	if not r.has_abrao: return
+	var z := r.abrao
+	if z.m > 0: z.m = 0; ev.append("abrao:back"); return
 	if not p.on_ground or p.dash_t > 0 or p.climbing: return
-	if not firm(r, p.x + 3, p.y + p.h): ev.append("boaz:no"); return
-	z.m = 1; z.t = BOAZ_T; z.x = p.x + 3; z.y = p.y + p.h; ev.append("boaz:come")
+	if not firm(r, p.x + 3, p.y + p.h): ev.append("abrao:no"); return
+	z.m = 1; z.t = ABRAO_T; z.x = p.x + 3; z.y = p.y + p.h; ev.append("abrao:come")
 
 # ---------- luz ----------
 static func _beam(r: Room, x0: int, y0: int, x1: int, y1: int, d: String) -> void:
@@ -519,7 +519,7 @@ static func cast_light(r: Room) -> void:
 			if x < 0 or y < 0 or x >= r.w or y >= r.h or is_solid_tile(r, x, y): break
 			var cx := x * T + 4
 			var cy := y * T + 4
-			var stop := _hit_boaz(r, cx, cy, 1, 1)
+			var stop := _hit_abrao(r, cx, cy, 1, 1)
 			for b in r.blocks: if cx >= b.x and cx < b.x + BLOCK and cy >= b.y and cy < b.y + BLOCK: stop = true
 			if stop: break
 			ex = x; ey = y
@@ -574,7 +574,7 @@ static func step(r: Room, p: Player, inp: Dictionary, ev: Array) -> void:
 			p.dashes = p.max_dashes; ev.append("refill")
 	elif p.coyote > 0: p.coyote -= 1
 	if use_pressed: do_use(r, p, ev, inp.has("call"))
-	if inp.get("call", false): do_boaz(r, p, ev)
+	if inp.get("call", false): do_abrao(r, p, ev)
 
 	var wall_r1 := grip_rect(r, p.x + 1, p.y, p.w, p.h)
 	var wall_l1 := grip_rect(r, p.x - 1, p.y, p.w, p.h)
@@ -688,9 +688,9 @@ static func wind_on(r: Room, q: Dictionary) -> bool:
 	var inv: bool = int(q.get("inv", 0)) == 1
 	return not inv if r.solved else r.grp[int(q.g)] != inv
 
-# abrigo: 6 blocos atrás de Boaz parado, ou de um tijolo da mesma altura, o vento deitado não empurra
+# abrigo: 6 blocos atrás de Abrão parado, ou de um tijolo da mesma altura, o vento deitado não empurra
 static func sheltered(r: Room, p: Player, q: Dictionary) -> bool:
-	var z := r.boaz
+	var z := r.abrao
 	var s := signf(q.fx)
 	var c := p.x + 3
 	if z.m == 2 and absf(p.y + p.h - z.y) <= 24 and (c - z.x) * s >= -4 and (c - z.x) * s < 6 * T: return true
@@ -801,16 +801,16 @@ static func step_objects(r: Room, p: Player, ev: Array, with_enemies: bool) -> v
 	if with_enemies: step_enemies(r, p, ev)
 	step_pieces(r, p, ev)
 
-# tijolos, Boaz, pesos, luz, grades: o que muda o caminho
+# tijolos, Abrão, pesos, luz, grades: o que muda o caminho
 static func step_pieces(r: Room, p: Player, ev: Array) -> void:
 	if not r.blocks.is_empty(): step_blocks(r, p, ev)
-	var z := r.boaz
+	var z := r.abrao
 	if z.m == 1:
 		z.t -= 1
-		if z.t <= 0: z.m = 2; ev.append("boaz:hold")
-	if z.m == 2 and not firm(r, z.x, z.y): z.m = 0; ev.append("boaz:back")
+		if z.t <= 0: z.m = 2; ev.append("abrao:hold")
+	if z.m == 2 and not firm(r, z.x, z.y): z.m = 0; ev.append("abrao:back")
 	for q in r.wplates:
-		var on: bool = (p.vy >= 0 and not p.dead and overlap(p.x, p.y, p.w, p.h, q.x, q.y, q.w, q.h)) or _hit_boaz(r, q.x, q.y, q.w, q.h)
+		var on: bool = (p.vy >= 0 and not p.dead and overlap(p.x, p.y, p.w, p.h, q.x, q.y, q.w, q.h)) or _hit_abrao(r, q.x, q.y, q.w, q.h)
 		if not on: for b in r.blocks: if overlap(b.x, b.y, BLOCK, BLOCK, q.x, q.y, q.w, q.h): on = true; break
 		if not on: for e in r.enemies: if e.alive and e.kind != "floater" and overlap(e.x, e.y, e.w, e.h, q.x, q.y, q.w, q.h): on = true; break
 		q.k = r.slow if on else maxi(0, q.k - 1); on = on or q.k > 0      # pedra lenta
@@ -834,7 +834,7 @@ static func step_pieces(r: Room, p: Player, ev: Array) -> void:
 		q.solid = want; ev.append("gshut" if want else "gopen")
 
 static func body_in(r: Room, p: Player, x, y, w, h) -> bool:
-	if overlap(p.x, p.y, p.w, p.h, x, y, w, h) or (r.boaz.m > 0 and overlap(x, y, w, h, r.boaz.x - 5, r.boaz.y - 18, 10, 18)): return true      # a grade já espera por Boaz enquanto ele vem
+	if overlap(p.x, p.y, p.w, p.h, x, y, w, h) or (r.abrao.m > 0 and overlap(x, y, w, h, r.abrao.x - 5, r.abrao.y - 18, 10, 18)): return true      # a grade já espera por Abrão enquanto ele vem
 	for b in r.blocks: if overlap(b.x, b.y, BLOCK, BLOCK, x, y, w, h): return true
 	for e in r.enemies: if e.alive and e.kind != "floater" and overlap(e.x, e.y, e.w, e.h, x, y, w, h): return true
 	return false
@@ -846,12 +846,12 @@ static func in_tiles(r: Room, x: float, y: float, w: float, h: float, ch: String
 	return false
 
 static func body_in_tiles(r: Room, p: Player, ch: String) -> bool:
-	if in_tiles(r, p.x, p.y, p.w, p.h, ch) or (r.boaz.m == 2 and in_tiles(r, r.boaz.x - 5, r.boaz.y - 18, 10, 18, ch)): return true
+	if in_tiles(r, p.x, p.y, p.w, p.h, ch) or (r.abrao.m == 2 and in_tiles(r, r.abrao.x - 5, r.abrao.y - 18, 10, 18, ch)): return true
 	for b in r.blocks: if in_tiles(r, b.x, b.y, BLOCK, BLOCK, ch): return true
 	return false
 
 static func _wall(r: Room, x: float, y: float, w: float, h: float) -> bool:
-	return solid_rect(r, x, y, w, h) or _hit_boaz(r, x, y, w, h)
+	return solid_rect(r, x, y, w, h) or _hit_abrao(r, x, y, w, h)
 
 static func step_enemies(r: Room, p: Player, ev: Array) -> void:
 	for e in r.enemies:
@@ -904,7 +904,7 @@ static func step_enemies(r: Room, p: Player, ev: Array) -> void:
 
 # retrato do quadro em números inteiros, para comparar com tools/phys.js
 static func sig(r: Room, p: Player) -> Array:
-	var a := [int(p.x), int(p.y), jsround(p.vx * 100), jsround(p.vy * 100), p.dashes, 1 if r.tog else 0, r.boaz.m, int(r.boaz.x), int(r.boaz.y), r.wplates.reduce(func(s, q): return s + q.k, 0), r.beams.size()]
+	var a := [int(p.x), int(p.y), jsround(p.vx * 100), jsround(p.vy * 100), p.dashes, 1 if r.tog else 0, r.abrao.m, int(r.abrao.x), int(r.abrao.y), r.wplates.reduce(func(s, q): return s + q.k, 0), r.beams.size()]
 	for b in r.blocks: a.append_array([int(b.x), int(b.y)])
 	for q in r.gates: a.append(1 if q.solid else 0)
 	for q in r.grp: a.append(1 if q else 0)

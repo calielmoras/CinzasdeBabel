@@ -1,20 +1,19 @@
-# As cenas da história: o prólogo que vem antes da queda e as que marcam cada virada (entrar na torre, Boaz decidir subir, a chama do impulso, Natã, o mural inteiro, a despedida).
-# A queda e o desabamento continuam em cine.gd. Legendas em tools/story.js (CENAS); desenhos de perto em tools/art_cenas.py; música em tools/musica/cenas.py.
+# As cenas da história: a abertura (o prólogo e a corda) e as que marcam cada virada (entrar na torre, Abrão decidir subir, a chama do impulso, o mural inteiro, a despedida).
+# O desabamento e o epílogo estão em cine.gd. Legendas em tools/story.js (CENAS); desenhos de perto em tools/art_cenas.py; música em tools/musica/cenas.py.
 class_name Cenas
 extends Cine
 
-const PROLOGO = 2640         # 44 s antes de Dag aparecer
-const QUEDA = 840            # a queda, que antes levava 8 s, leva 14
-# começo de cada plano do prólogo: a porta no escuro · a tempestade · o primeiro tijolo · a torre cresce · as lâmpadas · o topo
+const PROLOGO = 2640         # 44 s antes de a corda aparecer
+const CORDA = 840            # 14 s: a trouxa desce; o corte da corda cai no impacto da música
+# começo de cada plano do prólogo: a pergunta · ninguém responde · o primeiro tijolo · a torre cresce · as janelas · o topo
 const PLANO = [0, 360, 840, 1260, 1860, 2310, PROLOGO]
-# quadro da cena -> quadro da queda (cine.gd): devagar no céu, quase parando quando a mão vai fechar na lanterna; os 8 s da orquestra terminam no impacto
-const TEMPO = [[0, 0], [210, 100], [430, 220], [515, 262], [610, 340], [700, 372], [750, 422], [840, 480]]
-const DUR = {"torre": 540, "boaz": 660, "chama": 690, "mural": 600, "despedida": 560}
-const MUSICA = {"fall": "abertura", "torre": "torre", "boaz": "memoria", "chama": "luz", "mural": "mural", "despedida": "memoria"}
+const PERTO_ = 250           # a corda: de longe até aqui; depois de perto; depois o telhado
+const TELHADO = 470
+const DUR = {"torre": 540, "abrao": 660, "chama": 690, "mural": 600, "despedida": 560}
+const MUSICA = {"fall": "abertura", "torre": "torre", "abrao": "memoria", "chama": "luz", "mural": "mural", "despedida": "memoria"}
 const TOC = [0, 62, 78]      # a batida dos dois: uma, espera, duas
 const OURO := Color("#ffc050")
 
-var vt = 0.0                 # tempo da queda, já esticado
 var box: Control
 var bars: Array = []
 var cap: Label
@@ -27,10 +26,10 @@ var pts: Array = []          # partículas soltas da cena
 
 func _init(main, k: String) -> void:
 	super(main, k)
-	end = PROLOGO + QUEDA if k == "fall" else int(DUR[k])
+	end = PROLOGO + CORDA if k == "fall" else int(DUR[k])
 	for n in ["queda_ceu", "queda_torre", "cena_lama", "cena_fachada"]: _art(n)
 	for n in ["city"]: _bg(n, 0)
-	for n in ["boaz", "mao", "lanterna", "chama"]: if not g.tex.has("cena_" + n): g.tex["cena_" + n] = load("res://art/spr/cena_%s.png" % n)
+	for n in ["abrao", "mao", "lanterna", "chama", "trouxa"]: if not g.tex.has("cena_" + n): g.tex["cena_" + n] = load("res://art/spr/cena_%s.png" % n)
 	_caixa(); tip_t = 270 if k == "fall" else 150
 
 # faixas pretas, legenda e aviso, na camada da interface
@@ -75,7 +74,7 @@ func step() -> bool:
 			if t < 104 and t % 15 == 0 and t > 20: g.play_sfx("hop", 0.8)
 			if t in [150, 470]: _treme(26); g.play_sfx("slam", 0.6); g.pad.buzz(0.3, 0.7, 0.5)
 			if t in range(150, 190) and t % 2 == 0: _po(randf_range(96, 204), 22 + randf() * 8)
-		"boaz":
+		"abrao":
 			if t == 208: g.play_sfx("lamp", 0.9)
 			if t == 566: g.play_sfx("land", 0.7); _treme(5)
 		"chama":
@@ -102,22 +101,19 @@ func _passo_abertura() -> void:
 		if t > PLANO[4] and t < PLANO[5] - 30 and (t - PLANO[4]) % 46 == 30: g.play_sfx("lamp", 0.75 + (t - PLANO[4]) / 900.0)
 		if t == PROLOGO - 74: g.play_sfx("crystal", 0.6)
 		return
-	var a = t - PROLOGO; var v0 = vt; _faixas(1.0 - smoothstep(0, 60, a))
-	for i in TEMPO.size() - 1: if a >= TEMPO[i][0] and a <= TEMPO[i + 1][0]: vt = lerpf(TEMPO[i][1], TEMPO[i + 1][1], (a - TEMPO[i][0]) / float(TEMPO[i + 1][0] - TEMPO[i][0]))
-	wall += 11.0 * (vt - v0)
-	if v0 < PEGA and vt >= PEGA: g.play_sfx("lamp"); g.pad.buzz(0.3, 0.2, 0.15)
-
-# faz f() com o relógio da queda no lugar do relógio da cena
-func _na_queda(f: Callable) -> void: var r = t; t = int(vt); f.call(); t = r
+	var a = t - PROLOGO; _faixas(1.0 - smoothstep(0, 60, a)); wall += 1.7
+	if a in [560, 590]: g.play_sfx("hop", 0.8)
+	if a == 540: g.play_sfx("land", 0.8)
+	if a in [700, 730, 760, 790]: g.play_sfx("hold", 1.2)
 
 # ---------- desenho ----------
 func draw() -> void:
 	match kind:
 		"fall":
-			if t >= PROLOGO: _na_queda(_fall)
+			if t >= PROLOGO: _corda(t - PROLOGO)
 			else: _prologo()
 		"torre": _torre()
-		"boaz": _boaz()
+		"abrao": _abrao()
 		"chama": _chama()
 		"mural": _mural()
 		"despedida": _despedida()
@@ -126,7 +122,6 @@ func draw() -> void:
 var _luzes: Array = []       # luzes do quadro que acabou de ser desenhado
 func _luz(x: float, y: float, r: float, a: float, c := OURO) -> void: _luzes.append([x, y, r, c, a])
 func glows() -> Array:
-	if kind == "fall" and t >= PROLOGO: var r = t; t = int(vt); var l = super.glows(); t = r; return l
 	var o = _luzes; _luzes = []; return o
 
 func _veu(a: float, c := Color.BLACK) -> void: if a > 0: _r(-6, -6, W_ + 12, 196, Color(c, minf(1.0, a)))
@@ -139,35 +134,40 @@ func _prologo() -> void:
 	while t >= PLANO[i + 1]: i += 1
 	var a = t - PLANO[i]; var n = PLANO[i + 1] - PLANO[i]
 	match i:
-		0: _porta(a); _veu(maxf(1.0 - a / 60.0, (a - n + 30) / 30.0))
+		0: _pergunta(a); _veu(maxf(1.0 - a / 60.0, (a - n + 30) / 30.0))
 		1: _tempestade(a); _abre(a, n, 36)
 		2: _lama(a); _abre(a, n, 30)
 		3: _cresce(a); _abre(a, n, 26)
 		4: _lampadas(a, n); _veu(1.0 - a / 26.0)
 		5: _topo(a, n)
 
-# 1: por dentro de uma porta fechada. Chove. A luz é a que passa por baixo
-func _porta(a: float) -> void:
-	_r(-6, -6, W_ + 12, 196, Color("#040309")); var k = 0.55 + 0.1 * sin(a / 7.0) + 0.08 * sin(a / 2.3); var some = smoothstep(290, 318, a)
-	for j in 9: _r(94 + j * 15, 20, 1, 108, Color("#1a2238", 0.35 * k))
-	_r(90, 16, 140, 4, Color("#0c0f1c")); _r(88, 16, 4, 114, Color("#0c0f1c")); _r(228, 16, 4, 114, Color("#0c0f1c"))
-	for j in 9: _r(92 - j * 5, 131 + j * 3, 136 + j * 10, 3, Color("#4a6a9a", (0.2 - j * 0.021) * k))
-	_r(92, 129, 136, 2, Color("#9ac0ea", 0.95 * k)); _luz(160, 130, 70, 0.10 * k, Color("#6a9ae0"))
-	var vela = 1.0 - smoothstep(268, 288, a); _luz(188, 131, 34 + sin(a / 5.0) * 2, 0.5 * vela); _r(178, 129, 22, 2, Color("#ffd070", 0.8 * vela))
-	for q in [[118, 13, some], [138, 12, some], [176, 7, 1.0 - vela], [189, 7, 1.0 - vela]]:      # dois do lado de fora: um grande, e um pequeno com uma luz, que some primeiro
-		var x: float = q[0] + sin(a / 31.0 + q[1]) * 1.5; some = q[2]
-		_r(x, 129, q[1], 2, Color(Color("#040309"), 1.0 - some)); for j in 9: _r(x + (x - 154) * 0.06 * j - 1, 131 + j * 3, q[1] + 2 + j * 0.6, 3, Color(Color("#040309"), 0.7 * (1.0 - some)))
-	for j in 26: var u = fmod(a * (0.004 + g.hsh(j, 2) * 0.006) + g.hsh(j, 5), 1.0); _r(96 + g.hsh(j, 7) * 128, 131 + u * 22, 2 + u * 3, 1, Color("#a8c8f0", 0.4 * k * (1.0 - u)))      # a água entra
-# 2: a noite da tempestade. Num relâmpago, uma luz pequena se solta do alto da torre
+# 1: um morro à noite. Gente de braços erguidos, e um cajado que bate na pedra: tem alguém aí?
+const CAJADO = [100, 128, 156, 226, 250, 274]
+func _gente(x: float, y: float, h: float, br: float, c: Color) -> void:      # uma silhueta; br: quanto os braços estão erguidos
+	_r(x - 2, y - h, 4, 4, c); _r(x - 3, y - h + 4, 6, h - 7, c); _r(x - 4, y - 5, 8, 5, c)
+	for d in [-1, 1]: for k in 7: _r(x + d * (3 + k * 0.6) - 0.5, y - h + 6 - k * lerpf(-0.9, 1.25, br), 2, 2, c)
+func _pergunta(a: float) -> void:
+	g.world.draw_texture_rect_region(_art("queda_ceu"), Rect2(-6, 0, W_ + 12, 184), Rect2(0, 20, W_, 184)); _veu(0.12, Color("#05071a"))
+	for i in 46: _r(g.hsh(i, 1) * 320, g.hsh(i, 2) * 110 + 14, 1, 1, Color(1, 0.96, 0.85, 0.35 + 0.5 * absf(sin(a / 40.0 + i * 2.1))))
+	var c := Color("#0b0814"); var morro := func(x: float) -> float: return 146.0 - 22.0 * exp(-pow((x - 160) / 74.0, 2))
+	for x in range(-6, 328, 2): var y: float = morro.call(x); _r(x, y, 2, 190 - y, c); _r(x, y, 2, 1, Color("#3a3558"))
+	var sobe = smoothstep(30, 90, a)
+	for i in 11: var x = 74.0 + i * 17.0 + g.hsh(i, 4) * 5; if absf(x - 160) > 14: _gente(x, morro.call(x) + 1, 15 + g.hsh(i, 6) * 4, clampf(sobe * 1.4 - g.hsh(i, 3) * 0.4, 0, 1) * (0.92 + 0.08 * sin(a / 13.0 + i)), c)
+	var bate = 0.0
+	for q in CAJADO: if a >= q - 12 and a < q: bate = sin((a - q + 12) / 12.0 * PI)
+	_gente(160, 125, 21, 0.25, c); _r(172, 101 - bate * 7, 2, 25, c); _r(171, 100 - bate * 7, 4, 3, c)                      # o mais velho, com o cajado
+	for q in CAJADO: var k = a - q; if k >= 0 and k < 40: g.world.draw_arc(Vector2(173, 126), 4 + k * 3.4, PI, TAU, 40, Color("#ffe0a0", 0.45 * (1.0 - k / 40.0)), 1.0)
+	_luz(148, 128, 40 + sin(a / 6.0) * 2, 0.2, Color("#ff9a4a"))
+# 2: a tempestade, e o céu vazio. Nem o relâmpago mostra alguém
 func _tempestade(a: float) -> void:
 	var raio = maxf(maxf(0.0, 1.0 - absf(a - 154) / 6.0), maxf(0.0, 1.0 - absf(a - 172) / 16.0)) * _claro()
-	_noite(0, 118, 0.0); _veu(0.62 - 0.5 * raio, Color("#070a1c")); _veu(0.3 * raio, Color("#a8b8e8"))
-	for j in 9: var x: float = fposmod(g.hsh(j, 1) * 420 + a * (0.5 + g.hsh(j, 3) * 0.5), 460.0) - 90; for m in 3: _r(x + m * 9, j * 5 + m * 3, 104 - m * 20, 4, Color("#05060f", 0.42))
-	_r(212, 47, 26, 2, Color("#1a1220")); _r(218, 49, 1, 9, Color("#1a1220"))                    # a ponta do andaime
-	var q = maxf(0.0, a - 158); var x = 233 + q * 0.16 + sin(a / 9.0) * minf(1.0, q); var y = 43 + sin(a / 11.0) * (1.0 if q <= 0.0 else 0.0) + q * q * 0.0085
-	if y < 200: _r(round(x) - 1, round(y) - 2, 3, 4, Color("#ffd878")); _r(round(x), round(y) - 1, 1, 2, Color.WHITE); _luz(x, y, 24, 0.7); if q > 0.0: for i in 7: _r(round(x - i * 0.3), round(y - 4 - i * 3), 1, 2, Color("#ffb84a", 0.5 * (1.0 - i / 7.0)))
+	g.world.draw_texture_rect_region(_art("queda_ceu"), Rect2(-6, 0, W_ + 12, 184), Rect2(0, 60, W_, 184)); _veu(0.62 - 0.5 * raio, Color("#070a1c")); _veu(0.3 * raio, Color("#a8b8e8"))
+	for j in 11: var x: float = fposmod(g.hsh(j, 1) * 460 + a * (0.5 + g.hsh(j, 3) * 0.5), 460.0) - 90; for m in 3: _r(x + m * 9, 8 + j * 7 + m * 3, 104 - m * 20, 4, Color("#05060f", 0.42))
+	var c := Color("#07060f"); _r(-6, 142, W_ + 12, 48, c); _r(-6, 142, W_ + 12, 1, Color("#2c2a48")); var fica = smoothstep(200, 400, a)
+	for i in 13: var x = 40.0 + i * 20 + g.hsh(i, 4) * 6; if i != 6: _gente(x - 60 * fica * (1 if i < 6 else -1) * -1.0 * g.hsh(i, 7), 143, 14 + g.hsh(i, 6) * 4, 1.0 - smoothstep(180 + i * 9, 240 + i * 9, a), Color(c, 1.0 - 0.9 * fica * g.hsh(i, 9)))
+	_gente(162, 143, 18, 0.9, c); _r(172, 122, 2, 21, c)
 	for s in 90: var yy: float = fmod(a * (6.0 + g.hsh(s, 3) * 5) + g.hsh(s, 8) * 220, 220.0) - 20; _r(fposmod(g.hsh(s, 5) * 340 + yy * 0.3, 330.0), yy, 1, 9 + g.hsh(s, 6) * 10, Color(0.7, 0.8, 1.0, 0.12 + 0.16 * g.hsh(s, 7)))
-# 3: no outro dia. Uma mão suja de barro põe o primeiro tijolo da culpa
+# 3: no outro dia. Uma mão suja de barro põe o primeiro tijolo
 func _lama(a: float) -> void:
 	g.world.draw_texture(_art("cena_lama"), Vector2.ZERO); for q in [[-5, 0], [320, 319]]: g.world.draw_texture_rect_region(_art("cena_lama"), Rect2(q[0], 0, 5, 184), Rect2(q[1], 0, 1, 184))
 	var u = smoothstep(40, 128, a); var x = lerpf(230, 108, u); var y = lerpf(18, 68, smoothstep(60, 128, a)); var s = smoothstep(176, 262, a)
@@ -185,8 +185,10 @@ func _cresce(a: float) -> void:
 	_r(-6, 148, W_ + 12, 42, Color("#3a2430").lerp(Color("#171430"), escuro)); _r(-6, 148, W_ + 12, 1, Color("#e0a878").lerp(Color("#4a4a86"), escuro))
 	for q in 14:                                            # a fila, dos dois lados, um tijolo por pessoa
 		var d = 1 if q % 2 else -1; var u = fmod(q / 14.0 + a * 0.0017, 1.0); if a < 60 + q * 14: continue
-		var x = 160 - d * lerpf(176, 44, u); g.spr("peregrino", int(a / 6 + q) % 4, 20, x - 10, 151 - 23 + (q % 3), d < 0, Color(0.34, 0.24, 0.34, minf(1.0, (1.0 - u) * 9))); _r(round(x) + d * 5 - 2, 151 - 14 + (q % 3), 5, 3, Color("#c2684a", minf(1.0, (1.0 - u) * 9)))
-# 5: noite; uma luz por vez, sempre um pouco mais acima
+		var barro = q % 3 != 0 and a > 330 + q * 12      # quem já gastou todas as palavras
+		var x = 160 - d * lerpf(176, 44, u); g.spr("peregrino", int(a / 6 + q) % 4, 20, x - 10, 151 - 23 + (q % 3), d < 0, Color(0.95, 0.6, 0.45, minf(1.0, (1.0 - u) * 9)) if barro else Color(0.34, 0.24, 0.34, minf(1.0, (1.0 - u) * 9))); _r(round(x) + d * 5 - 2, 151 - 14 + (q % 3), 5, 3, Color("#c2684a", minf(1.0, (1.0 - u) * 9)))
+		var s = fmod(a * 0.013 + q * 0.31, 1.0); if not barro and u < 0.95: _r(lerpf(x, 160, s), 128 - s * 46 - sin(s * PI) * 12, 2, 1, Color("#ffe08a", 0.9 * (1.0 - s)))      # a palavra que a pergunta custou
+# 5: noite; a torre pergunta sozinha, uma janela por vez, sempre um pouco mais acima
 func _lampadas(a: float, n: float) -> void: _noite(456.0 * (1.0 - smoothstep(20, n, a)), lerpf(96, 168, smoothstep(60, n, a)), a / (n - 30.0))
 func _noite(cy: float, tx: float, prog: float) -> void:
 	g.world.draw_texture_rect_region(_art("queda_ceu"), Rect2(-6, 0, W_ + 12, 184), Rect2(0, cy * 0.5, W_, 184)); g.world.draw_texture(_art("queda_torre"), Vector2(round(tx), 14 - round(cy)))
@@ -194,15 +196,29 @@ func _noite(cy: float, tx: float, prog: float) -> void:
 		var p = _degrau(i); var y = p.y + 14 - cy; if y < -10 or y > 194 or prog * 27.0 < i: continue
 		var nova = clampf(1.0 - (prog * 27.0 - i) / 1.4, 0, 1); _r(round(tx + p.x) - 1, round(y) - 2, 3, 4, Color("#ffd878")); _r(round(tx + p.x), round(y) - 1, 1, 2, Color.WHITE); _luz(tx + p.x, y, 13 + 16 * nova, 0.42 + 0.3 * nova)
 func _degrau(i: int) -> Vector2: var y = 618.0 - i * 22.0; var hw = 33 + 27 * pow(clampf((y - 34) / 606.0, 0, 1), 1.25); return Vector2(76 + sin(i * 0.8) * hw * 0.82, y)
-# 6: o topo. Uma brasa que ninguém olha e uma estrela que não aguenta
+# 6: o topo. Uma luz aparece acima das nuvens, onde não devia ter ninguém, e desce devagar
 func _topo(a: float, n: float) -> void:
-	_noite(0, 168, 1.0); var fx = 244; for i in 3: _r(fx - 2 + i * 2, 45 - (int(a / 6) + i * 2) % 3, 1, 3, Color("#ff9a4a")); _luz(fx, 44, 15 + sin(a / 5.0) * 2, 0.5, Color("#ff8a3a"))
-	for i in 4: var q = fmod(a + i * 13, 52.0); _r(fx + sin(i * 2 + a / 12.0) * 3 + q * 0.3, 42 - q * 0.6, 1, 1, Color("#ffb060", 0.8 * (1.0 - q / 52.0)))
-	var u = smoothstep(60, n - 74, a); var s = Vector2(98, 34); var cai = clampf((a - n + 74) / 40.0, 0, 1)
-	if cai <= 0.0: s.x += sin(a * 1.9) * u * 1.4
-	var br = (0.35 + 0.65 * u) * (0.7 + 0.3 * sin(a / (9.0 - 5.0 * u))) * (1.0 - cai); var L = 1 + int(u * 5 * br)
-	_r(round(s.x) - L, round(s.y), L * 2 + 1, 1, Color("#fff0c0", br)); _r(round(s.x), round(s.y) - L, 1, L * 2 + 1, Color("#fff0c0", br)); _luz(s.x, s.y, 8 + 26 * u, 0.6 * br)
-	if cai > 0.0 and cai < 1.0: _luz(s.x, s.y, 34 + 90 * cai, 0.8 * (1.0 - cai) * _claro(), Color("#fff0c0"))      # apaga-se: o que vem a seguir já é a queda
+	_noite(0, 168, 1.0); var u = smoothstep(50, n, a); var x = 98 + sin(a / 38.0) * 3; var y = lerpf(-14, 66, u); _fio(x, -8, x, y, 0.8 * u + 0.2)
+	_r(round(x) - 1, round(y), 3, 4, Color("#ff9a3a")); _r(round(x), round(y) + 1, 1, 2, Color("#fff0c0")); _luz(x, y + 2, 14 + 10 * u, 0.4 + 0.3 * u)
+	for i in 5: var w = 84 - i * 9; _r(x - w / 2.0 + sin(a / 60.0 + i) * 8, -4 + i * 4, w, 4, Color("#3a3260", 0.5))
+func _fio(x0: float, y0: float, x1: float, y1: float, al := 1.0, larg := 1.0) -> void: g.world.draw_line(Vector2(x0, y0), Vector2(x1, y1), Color("#e0b870", al), larg)
+
+# ---------- a corda ----------
+func _corda(a: float) -> void:
+	if a < PERTO_:                                          # de longe, ao lado da torre inteira
+		var cy = 440.0 * smoothstep(0, PERTO_ + 30, a); _noite(cy, 168, 1.0); var x = 98 + sin((a + 330) / 38.0) * 3; var y = lerpf(66, 92, smoothstep(0, 80, a)); _fio(x, -8, x, y)
+		_r(round(x) - 2, round(y), 5, 5, Color("#ff9a3a")); _r(round(x) - 1, round(y), 3, 1, Color("#ffd070")); _r(round(x) + 2, round(y) + 3, 2, 3, Color("#fff0c0")); _luz(x + 2, y + 3, 24, 0.7); _veu((a - PERTO_ + 16) / 16.0)
+	elif a < TELHADO:                                       # de perto: quem está dentro dorme
+		var b = a - PERTO_; _muro(0.2 + b / 400.0); var x = 112 + sin(b / 46.0) * 9; var ang = sin(b / 46.0 + 0.5) * 0.05
+		g.world.draw_set_transform(g._off + Vector2(x, -30), ang); _fio(0, -40, 0, 82 + sin(b / 30.0) * 2, 1.0, 2.0); _spr("cena_trouxa", int(b / 26) % 2, 48, -24, 80 + sin(b / 30.0) * 2); g.world.draw_set_transform(g._off)
+		_luz(x + 17, 101, 40 + sin(b / 6.0) * 2, 0.34); _luz(x + 17, 101, 13, 0.4, Color("#fff0c0")); _abre(b, TELHADO - PERTO_, 16)
+	else:                                                   # o telhado: uma menina vê, chega perto, olha para cima e corta a corda
+		var b = a - TELHADO; _ceu("ruin"); g.world.draw_texture(_bg("ruin", 1), Vector2.ZERO); g.world.draw_texture(_art("queda_cidade"), Vector2(0, 88))
+		var chao = 124.0; var y = lerpf(-30, chao, smoothstep(0, 74, b) * 0.4 + smoothstep(0, 74, b) * 0.6); var x = 212 + sin(b / 20.0) * 3 * (1.0 - smoothstep(40, 74, b)); var puxa = sin((b - 230) / 4.8) * (1.0 if b > 226 else 0.0)
+		_fio(x + puxa * 1.5, -8, x, y - 24, 1.0, 1.0); g.spr("cena_trouxa", 0, 48, x - 24, y - 60 + 4, false, Color.WHITE, Vector2(0.5, 0.5)); _luz(x + 9, y - 6, 30, 0.5)
+		var mx = lerpf(238, 229, smoothstep(96, 130, b)); var pula_ = absf(sin(b / 5.0)) * 2.0 if b > 96 and b < 130 else (absf(sin(b / 7.0)) * 3.0 if b < 60 else 0.0)
+		g.spr("menina", 1 if b > 200 and int(b / 14) % 2 else 0, 36, mx - 18 - absf(puxa) * 2, chao - 33 - pula_, true, Color(0.86, 0.76, 0.82)); _luz(mx - 8, chao - 9, 24, 0.4)
+		_veu(1.0 - b / 14.0); if b > CORDA - TELHADO - 8: _r(-6, -6, W_ + 12, 196, Color(1, 0.97, 0.88, (b - (CORDA - TELHADO - 8)) / 8.0 * _claro()))
 
 # ---------- a entrada na torre ----------
 func _parede(cy: float) -> void:
@@ -223,16 +239,16 @@ func _dag_pe(x: float, feet: float, fr: int, dir: int, m := Color.WHITE) -> void
 	for i in 6: _r(round(x - dir * (3 + i * 2)), round(feet - 7 + sin(t / 7.0 - i * 0.9) * (0.4 + i * 0.25)), 2, 2, Color("#ff8a2a").lerp(Color("#ffd860"), i / 5.0) * m)
 	_r(round(x) - 3, round(feet) - 7, 6, 2, Color("#ff8a2a") * m); var l = Vector2(round(x + dir * 6), round(feet - 5)); _r(l.x - 2, l.y - 3, 5, 7, Color("#1a0f1e")); _r(l.x - 1, l.y - 1, 3, 3, Color("#ffd860")); _r(l.x, l.y, 1, 1, Color.WHITE); _luz(l.x, l.y, 30, 0.42)
 
-# ---------- Boaz decide subir ----------
-func _boaz() -> void:
+# ---------- Abrão decide subir ----------
+func _abrao() -> void:
 	var a = float(t); var perto = a >= 260 and a < 450
-	if perto: _boaz_perto(a - 260); _abre(a - 260, 190, 16); return
+	if perto: _abrao_perto(a - 260); _abre(a - 260, 190, 16); return
 	_parede(598); var feet = 148.0; _luz(150, feet - 20, 60, 0.14, Color("#ff9a4a"))
-	if a < 260:                                             # três anos, sentado ao lado do portão
+	if a < 260:                                             # sessenta anos, sentado ao lado do portão
 		var u = clampf(a / 196.0, 0, 1); var f = 11.0 * (1.0 - pow(1.0 - u, 1.7)); var noite = 0.5 - 0.5 * cos(f * TAU) if u < 1.0 else 0.35 * smoothstep(196, 220, a)
 		for q in 5:                                         # quem passa e entra sem olhar
 			var w = fmod(a * 0.021 + q * 0.21, 1.0); if u < 0.95: g.spr("peregrino", int(a / 3 + q) % 4, 20, lerpf(-20, 150, w) - 10, feet - 21, false, Color(0.16, 0.1, 0.16, 0.75 * minf(1.0, (1.0 - w) * 6)))
-		g.spr("boaz", 12 if fmod(a, 80) > 40 else 13, 36, 236 - 18, feet - 33, true)
+		g.spr("abrao", 12 if fmod(a, 80) > 40 else 13, 36, 236 - 18, feet - 33, true)
 		_veu(0.62 * noite, Color("#0a0c2c")); if fmod(f, 4.0) > 3.0 and u < 1.0: for s in 40: _r(g.hsh(s, 5) * 320, fmod(a * 7 + g.hsh(s, 8) * 200, 200.0), 1, 9, Color(0.7, 0.8, 1, 0.25))
 		if a > 200: var x = lerpf(-14, 150, clampf((a - 200) / 54.0, 0, 1)); _dag_pe(x, feet, 3 + int(a / 4) % 6, 1, Color(1, 1, 1, clampf((254 - a) / 8.0, 0, 1)))
 		_abre(a, 260, 18)
@@ -241,19 +257,20 @@ func _boaz() -> void:
 		if b > 16 and b < 84: x = lerpf(236, 192, (b - 16) / 68.0); fr = 2 + int(b / 6) % 6
 		elif b >= 84 and b < 116: x = 192
 		elif b >= 116: x = lerpf(192, 150, (b - 116) / 60.0); fr = 2 + int(b / 7) % 6
-		g.spr("boaz", fr, 36, x - 18, feet - 33, true, Color(1, 1, 1, clampf((196 - b) / 20.0, 0, 1))); _abre(b, 210, 18)
+		g.spr("abrao", fr, 36, x - 18, feet - 33, true, Color(1, 1, 1, clampf((196 - b) / 20.0, 0, 1))); _abre(b, 210, 18)
 
-func _boaz_perto(a: float) -> void:
+func _abrao_perto(a: float) -> void:
 	_r(-6, -6, W_ + 12, 196, Color("#100c1a")); var lx = lerpf(-60, 390, smoothstep(26, 120, a))      # a lanterna passa por ele
 	for r in range(-1, 14): for c in 9: var v: float = g.hsh(r, c); _r(c * 42 - (21 if r % 2 else 0) - 8, r * 14, 41, 13, Color("#2a1e30").lerp(Color("#8a5a3e"), 0.75 * maxf(0.0, 1.0 - absf(c * 42 - lx) / 130.0)).darkened(v * 0.2))
-	_r(-6, 152, W_ + 12, 40, Color("#18101e")); _tabua(98, 34, 118); _spr("cena_boaz", 0 if a < 52 else (1 if a < 80 else (2 if a < 138 else 3)), 112, 112, 40)
+	_r(-6, 152, W_ + 12, 40, Color("#18101e")); _rolo(98, 34, 118); _spr("cena_abrao", 0 if a < 52 else (1 if a < 80 else (2 if a < 138 else 3)), 112, 112, 40)
 	var esc = 0.5 * (1.0 - maxf(0.0, 1.0 - absf(160 - lx) / 150.0)); _veu(esc, Color("#0a0818"))
 	_luz(lx, 116, 110, 0.34); _luz(lx, 116, 30, 0.22)
 
-# a porta de Boaz, vista de lado
-func _tabua(x: float, y: float, h: float) -> void:
-	_r(x - 1, y - 1, 15, h + 2, Color("#1a0f1e")); _r(x, y, 13, h, Color("#7a4a2c")); _r(x, y, 2, h, Color("#b57a48")); _r(x + 10, y, 3, h, Color("#573220"))
-	for i in 3: _r(x, y + 14 + i * (h - 32) / 2.0, 13, 5, Color("#3a2a2a")); _r(x, y + 14 + i * (h - 32) / 2.0, 13, 1, Color("#8a7a70"))
+# a tenda enrolada, em pé ao lado de Abrão
+func _rolo(x: float, y: float, h: float) -> void:
+	for q in [[3, -9], [10, -5]]: _r(x + q[0] - 1, y + q[1], 4, 14, Color("#1a0f1e")); _r(x + q[0], y + q[1] + 1, 2, 12, Color("#a8703c"))
+	_r(x - 1, y - 1, 18, h + 2, Color("#1a0f1e")); _r(x, y, 16, h, Color("#c8ac78")); _r(x + 1, y, 3, h, Color("#ecd8a4")); _r(x + 11, y, 5, h, Color("#8a7450"))
+	for i in 3: var yy = y + 12 + i * (h - 32) / 2.0; _r(x, yy, 16, 4, Color("#8a3a30")); _r(x, yy, 16, 1, Color("#c05a40"))
 
 # ---------- a chama ----------
 const DASH = [492, 516, 540, 564]

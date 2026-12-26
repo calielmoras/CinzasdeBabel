@@ -8,9 +8,10 @@ INK = C('#1a0f1e'); WHITE = (255, 255, 255, 255)
 # olhos: x de cada um, linha de cima e largura; pele em volta; sobrancelha; boca (x, y, largura); cor da íris
 ROSTO = {
   'dag':  dict(xs=(15, 24), y=20, w=4, pele='#ffd9b0', sombra='#c98468', sob='#4a2a35', ysob=18, boca=(18, 29, 5), cboca='#8a3a3a', em='#ffd9b0', iris='#3a2a5a'),
-  'boaz': dict(xs=(14, 23), y=19, w=5, pele='#d9a07a', sombra='#8a5644', sob='#2a1c24', ysob=15, boca=(17, 31, 7), cboca='#8a4a44', em='#4f3a3c', iris='#3a2a2a'),
+  'abrao': dict(xs=(14, 23), y=19, w=5, pele='#d9a07a', sombra='#8a5644', sob='#d8d0dc', ysob=15, boca=(17, 31, 7), cboca='#8a4a44', em='#e6e0e6', iris='#3a4a5a'),
   'sem':  dict(xs=(14, 23), y=19, w=5, pele='#d8a478', sombra='#a8704e', sob='#fbf6ee', ysob=15, boca=(17, 30, 7), cboca='#7a3434', em='#fbf6ee', iris='#8a5a1a'),
-  'noa':  dict(xs=(14, 23), y=20, w=5, pele='#b87450', sombra='#653626', sob='#1f1626', ysob=16, boca=(18, 30, 6), cboca='#8a2a3a', em='#b87450', iris='#2a6a4a'),
+  'isca': dict(xs=(14, 23), y=20, w=5, pele='#f0bd94', sombra='#9a6248', sob='#4a1f24', ysob=16, boca=(18, 30, 6), cboca='#9a4444', em='#f0bd94', iris='#4a5a3a'),
+  'ofir': dict(xs=(14, 23), y=20, w=5, pele='#e6b590', sombra='#94614a', sob='#5a2f20', ysob=16, boca=(17, 30, 8), cboca='#8a3a3a', em='#e6b590', iris='#4a3a2a'),
 }
 def rosto(quem, humor):
     r = ROSTO[quem]; im = Image.open(f'{SPR}/face_{quem}.png').convert('RGBA'); d = ImageDraw.Draw(im); pele = C(r['pele']); w = r['w']; y = r['y']
@@ -31,5 +32,5 @@ def rosto(quem, humor):
     else: d.rectangle((x0+wb//2-1, yb-1, x0+wb//2+1, yb+1), fill=INK); d.point((x0+wb//2, yb+1), fill=m)
     return im
 if __name__ == '__main__':
-    for quem, hs in {'dag': ('triste', 'riso', 'susto'), 'boaz': ('triste', 'riso'), 'sem': ('triste', 'medo'), 'noa': ('susto',)}.items():
+    for quem, hs in {'dag': ('triste', 'riso', 'susto'), 'abrao': ('triste', 'riso'), 'sem': ('triste', 'medo'), 'isca': ('triste',), 'ofir': ('susto',)}.items():
         for h in hs: rosto(quem, h).save(f'{SPR}/face_{quem}_{h}.png')

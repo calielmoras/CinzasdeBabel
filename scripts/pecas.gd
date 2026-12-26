@@ -104,6 +104,6 @@ func lights(L: Array) -> void:
 	for q in r.mirrors: L.append(Vector4(q.x * T + 4, q.y * T + 4, 18, 0))
 	for q in r.wplates: L.append(Vector4(q.x + q.w / 2.0, q.y, 20 if q.on else 13, 0))
 	for q in r.beams: for i in 3: L.append(Vector4(lerpf(q.x0, q.x1, i / 2.0) * T + 4, lerpf(q.y0, q.y1, i / 2.0) * T + 4, 40, 0))
-	if r.boaz.m == 2: L.append(Vector4(r.boaz.x, r.boaz.y - 10, 30, 0))
+	if r.abrao.m == 2: L.append(Vector4(r.abrao.x, r.abrao.y - 10, 30, 0))
 	var mu = m.ROOMS[m.idx].def.get("mural")
 	if mu != null: L.append(Vector4(mu.x * T + MW / 2.0, mu.y * T + MH / 2.0, 34 + 40 * m.mural_t / 60.0, 0))

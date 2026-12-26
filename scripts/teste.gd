@@ -1,5 +1,5 @@
 # Provas automáticas, só com: -- --autotest=DIR. Não entram no jogo de quem joga.
-#   (nada)            atravessa a torre pelas portas com as rotas do robô · --rooms=1-1..3-4 trecho · --volta desce em vez de subir · --denovo sobe com tudo já resolvido · --boaz mede o atraso e a pressa de Boaz
+#   (nada)            atravessa a torre pelas portas com as rotas do robô · --rooms=1-1..3-4 trecho · --volta desce em vez de subir · --denovo sobe com tudo já resolvido · --abrao mede o atraso e a pressa de Abrão
 #   --ver=1-1,2-3     fotografa cada sala inteira · --flow --part=N menus, conversas, cenas · --fuzz=N comandos ao acaso
 extends Node
 
@@ -23,11 +23,11 @@ func _ready() -> void:
 	else: await torre()
 	get_tree().quit()
 
-# mede Boaz a cada quadro enquanto se atravessa a torre: distância ao fim de cada troca de sala, velocidade perto da de Dag e salas em que ficou longe
+# mede Abrão a cada quadro enquanto se atravessa a torre: distância ao fim de cada troca de sala, velocidade perto da de Dag e salas em que ficou longe
 var bz := {"n": 0, "portas": 0, "longe_porta": 0, "pior_porta": 0.0, "correu": 0, "pior_px": 0.0, "atraso": 0, "pior_atraso": 0, "onde": {}}
 var _bz_last := Vector2.INF; var _bz_dag: Array = []; var _bz_state := ""
-func medir_boaz() -> void:
-	var b = g.boaz; var on: bool = g.room != null and g.p != null and b.on and b.follows() and g.state in ["play", "slide"] and not g.p.dead and g.dead_t == 0
+func medir_abrao() -> void:
+	var b = g.abrao; var on: bool = g.room != null and g.p != null and b.on and b.follows() and g.state in ["play", "slide"] and not g.p.dead and g.dead_t == 0
 	if not on: _bz_last = Vector2.INF; _bz_dag = []; _bz_state = g.state; return
 	var dag := Vector2(g.p.x + 3, g.p.y + 11); var at := Vector2(b.x, b.y); var id: String = g.ROOMS[g.idx].def.id
 	if _bz_state != "slide" and g.state == "slide": _bz_last = Vector2.INF; _bz_dag = []
@@ -40,12 +40,12 @@ func medir_boaz() -> void:
 		for i in range(1, _bz_dag.size()): top = maxf(top, _bz_dag[i].distance_to(_bz_dag[i - 1]))
 		if v > top * 1.45 and v > 3.2: bz.correu += 1; bz.onde[id] = "correu %.1f px (Dag %.1f)" % [v, top]
 		bz.pior_px = maxf(bz.pior_px, v / top)
-		var k := _bz_dag.size() - 1; var late := 0                             # há quantos quadros Dag esteve onde Boaz está
+		var k := _bz_dag.size() - 1; var late := 0                             # há quantos quadros Dag esteve onde Abrão está
 		while k > 0 and _bz_dag[k].distance_to(at) > 6 : k -= 1; late += 1
 		if _bz_dag.size() == 80: bz.pior_atraso = maxi(bz.pior_atraso, late); if late > 30 and at.distance_to(dag) > 30: bz.atraso += 1
 	_bz_last = at; _bz_state = g.state
 
-func _physics_process(_d: float) -> void: if args.has("boaz"): medir_boaz()
+func _physics_process(_d: float) -> void: if args.has("abrao"): medir_abrao()
 
 func wait(n: int) -> void: for i in n: await get_tree().physics_frame
 
@@ -57,7 +57,7 @@ func shot(name: String) -> void:
 	await get_tree().physics_frame
 	g.hold = false
 
-# o robô tem um botão só para peças e Boaz; no jogo são dois
+# o robô tem um botão só para peças e Abrão; no jogo são dois
 var use_as := ""
 func _use_as() -> String:
 	if g.room == null or g.p == null: return "use"
@@ -86,7 +86,7 @@ func rooms_arg(key: String) -> Array:
 # tudo o que a história já teria dado a quem está nesta sala
 func story_until(i: int) -> void:
 	g.top = maxi(g.top, i); var n: int = g._floor_n(i)
-	for k in [["boaz2", 2], ["nata5", 6], ["fica", 6], ["boaz7", 7]]: if n >= k[1]: g.talked[k[0]] = true
+	for k in [["abrao2", 2], ["ofir5", 6], ["voz", 1], ["acordar", 1], ["fica", 6], ["abrao7", 7]]: if n >= k[1]: g.talked[k[0]] = true
 	g.has_dash = n > 3 or (n == 3 and not g.ROOMS[i].def.id == "3-1")
 
 # fotografa a sala inteira, em pedaços de uma tela
@@ -94,7 +94,7 @@ func ver() -> void:
 	g.no_talk = true; g.muted = true; g.music.stop()
 	for id in rooms_arg("ver"):
 		var i: int = g.room_index(id); if i < 0: print("sala desconhecida ", id); continue
-		story_until(i); g.talked["boaz2"] = true; g.mem = {}; g.enter_room(i, 0, false); g.fade = 0; g.fade_dir = 0; await wait(int(args.get("quadros", "20")))
+		story_until(i); g.talked["abrao2"] = true; g.mem = {}; g.enter_room(i, 0, false); g.fade = 0; g.fade_dir = 0; await wait(int(args.get("quadros", "20")))
 		if args.has("resolvida"): Phys.solve(g.room); g.mural_t = 60
 		var nx := ceili(g.room.w / 40.0); var ny := ceili(g.room.h / 23.0)
 		for y in ny: for x in nx:
@@ -144,8 +144,8 @@ func torre() -> void:
 			guard += 1; await get_tree().physics_frame; if g.state == "slide": slides += 1
 		if g.idx != i: print("TRAVOU antes de ", id, " em ", g.ROOMS[g.idx].def.id, " estado=", g.state, " p=", g.p.x, ",", g.p.y, " morto=", g.p.dead); return
 		if g.room.final: break
-		story_until(i); g.has_dash = g.has_dash or (modo != "i" and id == "3-1"); g.freeze = 0; g.room.has_boaz = g.with_boaz(); var bossy: bool = g.room.boss
-		g._new_dag(); g.boaz.setup(g.room.has_boaz, g.room, g.p); _bz_last = Vector2.INF; _bz_dag = []      # a rota começa sempre do mesmo lugar
+		story_until(i); g.has_dash = g.has_dash or (modo != "i" and id == "3-1"); g.freeze = 0; g.room.has_abrao = g.with_abrao(); var bossy: bool = g.room.boss
+		g._new_dag(); g.abrao.setup(g.room.has_abrao, g.room, g.p); _bz_last = Vector2.INF; _bz_dag = []      # a rota começa sempre do mesmo lugar
 		if modo == "i": Phys.reset_room(g.room)
 		var seq: Array = unroll(sols.get(id, {}).get(modo, sols.get(id, {}).get("i") if not back else null)) if not bossy else (bs.inputs if not back else []); var k := 0
 		if bossy and back: g.cross_to(0) if g.has_method("cross_to") else null
@@ -160,7 +160,7 @@ func torre() -> void:
 			free_keys()
 		print("sala ", id, " quadros ", seq.size(), " quedas ", g.deaths, " palavras ", g.words.size())
 	await wait(40); await shot("fim"); print("FINAL em ", g.ROOMS[g.idx].def.id, " quedas=", g.deaths, " palavras=", g.words.size(), " quadros deslizando=", slides)
-	if args.has("boaz"): print("BOAZ trocas de sala=%d longe na troca=%d (pior %.0f px) · correu demais em %d de %d quadros (pior %.1fx) · atrasado em %d (pior %d quadros) " % [bz.portas, bz.longe_porta, bz.pior_porta, bz.correu, bz.n, bz.pior_px, bz.atraso, bz.pior_atraso], bz.onde)
+	if args.has("abrao"): print("ABRAO trocas de sala=%d longe na troca=%d (pior %.0f px) · correu demais em %d de %d quadros (pior %.1fx) · atrasado em %d (pior %d quadros) " % [bz.portas, bz.longe_porta, bz.pior_porta, bz.correu, bz.n, bz.pior_px, bz.atraso, bz.pior_atraso], bz.onde)
 
 # --cena=sala;porta;fala(0/1);[x,y,j,d,g,u,n],...;foto a cada n quadros
 func cena() -> void:
@@ -171,7 +171,7 @@ func cena() -> void:
 		if k % every == 0: await shot("cena_%s_%04d" % [a[0], k])
 	free_keys(); print("CENA OK sala=", g.ROOMS[g.idx].def.id, " p=", g.p.x, ",", g.p.y, " estado=", g.state)
 
-# --cine=fall|collapse|torre|boaz|chama|nata|mural|despedida --de=0 --ate=480 --cada=20: fotografa uma cena sem controle
+# --cine=fall|collapse|torre|abrao|chama|mural|despedida --de=0 --ate=480 --cada=20: fotografa uma cena sem controle
 func cine() -> void:
 	g.muted = not args.has("som"); g.music.stop(); g.show_scr("title", false); var k: String = args.cine
 	if k == "fall": g.start_fall()
@@ -189,7 +189,7 @@ func until_cena_acabar(k: String) -> void:
 	while g.cine != null: await get_tree().physics_frame
 	if k == "fall": await wait(230)
 
-# aperta comandos ao acaso em cada sala, com Boaz junto, e confere que nada sai do lugar nem trava
+# aperta comandos ao acaso em cada sala, com Abrão junto, e confere que nada sai do lugar nem trava
 func fuzz() -> void:
 	var R := RandomNumberGenerator.new(); R.seed = int(args.fuzz); var bad := 0; var modes := {}; var worst := 0; g.no_talk = false; g.muted = true; g.music.stop()
 	RenderingServer.render_loop_enabled = args.has("desenha")         # sem pôr na tela anda cinco vezes mais depressa; as contas de desenho rodam do mesmo jeito
@@ -210,7 +210,7 @@ func fuzz() -> void:
 			if g.state == "cine": g.cine.t = g.cine.end - 1
 			if g.p.x < -14 or g.p.x > g.room.w * 8 + 14 or g.p.y < -40 or g.p.y > g.room.h * 8 + 60 or is_nan(g.p.x): bad += 1; print("FORA em ", g.ROOMS[g.idx].def.id, " ", g.p.x, ",", g.p.y, " ", g.state)
 			if g.state == "play" and not g.p.dead and Phys.solid_rect(g.room, g.p.x, g.p.y, g.p.w, g.p.h): bad += 1; print("DENTRO DA PAREDE em ", g.ROOMS[g.idx].def.id, " ", g.p.x, ",", g.p.y)
-			if g.boaz.on and (is_nan(g.boaz.x) or absf(g.boaz.x - g.p.x) > 1200): bad += 1; print("BOAZ PERDIDO em ", id, " ", g.boaz.x, ",", g.boaz.y)
+			if g.abrao.on and (is_nan(g.abrao.x) or absf(g.abrao.x - g.p.x) > 1200): bad += 1; print("ABRAO PERDIDO em ", id, " ", g.abrao.x, ",", g.abrao.y)
 			if bad > 5: break
 		free_keys(); var w := 0                               # solta tudo: o jogo precisa voltar sozinho a responder
 		while g.state != "play" and g.state != "title" and w < 400:

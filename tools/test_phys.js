@@ -64,13 +64,13 @@ t('grade invertida é ponte que só existe com peso', () => { const s = G({ gate
 t('nunca fecha em cima de alguém', () => { const s = G({ blocks: [[5, 4]] }).run(3).at(10, 5); s.room.blocks[0].x = 17 * T; s.run(30); const a = s.room.gates[0].solid; s.at(14, 5).run(3); return all(eq(a, false), eq(s.room.gates[0].solid, true), eq(s.p.dead, false)); });
 t('sala resolvida fica aberta', () => { const s = G(); s.room.solved = true; Phys.loadProg(s.room, Phys.saveProg(s.room)); s.run(3); return eq(s.room.gates[0].solid, false); });
 
-console.log('BOAZ');
-t('chega em 24 quadros e pesa na placa', () => { const s = G({ boaz: 1 }).at(5, 5).run(2).run(1, { use: true }); s.run(22); const a = s.room.boaz.m; s.run(3); const b = s.room.boaz.m; s.at(2, 5).run(5); return all(eq(a, 1), eq(b, 2), eq(s.room.gates[0].solid, false)); });
-t('atende de longe, na mesma hora', () => { const s = G({ boaz: 1 }).at(5, 5).run(2).use().run(30).at(14, 5).run(2); const a = s.room.gates[0].solid; s.use().run(1); return all(eq(a, false), eq(s.room.boaz.m, 0), eq(s.room.gates[0].solid, true)); });
-t('no ar não fica parado em lugar nenhum', () => { const s = G({ boaz: 1 }); s.p.y -= 12; s.use(); return eq(s.room.boaz.m, 0); });
-t('no ar ainda dá para chamar de volta', () => { const s = G({ boaz: 1 }).at(5, 5).run(2).use().run(30); s.run(6, { jump: true }).use(); return eq(s.room.boaz.m, 0); });
-t('a porta serve de degrau a 24 px', () => { const s = chao('#.P....................#', { boaz: 1 }).at(8, 5).run(2).use().run(30).run(30, { jump: true }).run(20); return all(eq(s.p.y + 11, 6 * T - 24), eq(s.p.onGround, true)); });
-t('sem Boaz na sala, B não faz nada', () => { const s = G().at(5, 5).run(2).use().run(30); return eq(s.room.boaz.m, 0); });
+console.log('ABRAO');
+t('chega em 24 quadros e pesa na placa', () => { const s = G({ abrao: 1 }).at(5, 5).run(2).run(1, { use: true }); s.run(22); const a = s.room.abrao.m; s.run(3); const b = s.room.abrao.m; s.at(2, 5).run(5); return all(eq(a, 1), eq(b, 2), eq(s.room.gates[0].solid, false)); });
+t('atende de longe, na mesma hora', () => { const s = G({ abrao: 1 }).at(5, 5).run(2).use().run(30).at(14, 5).run(2); const a = s.room.gates[0].solid; s.use().run(1); return all(eq(a, false), eq(s.room.abrao.m, 0), eq(s.room.gates[0].solid, true)); });
+t('no ar não fica parado em lugar nenhum', () => { const s = G({ abrao: 1 }); s.p.y -= 12; s.use(); return eq(s.room.abrao.m, 0); });
+t('no ar ainda dá para chamar de volta', () => { const s = G({ abrao: 1 }).at(5, 5).run(2).use().run(30); s.run(6, { jump: true }).use(); return eq(s.room.abrao.m, 0); });
+t('a porta serve de degrau a 24 px', () => { const s = chao('#.P....................#', { abrao: 1 }).at(8, 5).run(2).use().run(30).run(30, { jump: true }).run(20); return all(eq(s.p.y + 11, 6 * T - 24), eq(s.p.onGround, true)); });
+t('sem Abrão na sala, B não faz nada', () => { const s = G().at(5, 5).run(2).use().run(30); return eq(s.room.abrao.m, 0); });
 
 console.log('LUZ FIRME');
 const vazio = o => sala([S, ...Array(8).fill('#......................#'), '#.P....................#', S], o);
@@ -80,7 +80,7 @@ t('raio deitado é ponte', () => { const s = vazio({ emit: [[2, 6, 'R']] }).run(
 t('para baixo desce da ponte de luz', () => { const s = vazio({ emit: [[2, 6, 'R']] }).run(2); s.p.x = 80; s.p.y = 20; s.run(80).run(60, { y: 1 }); return eq(s.p.y + 11, 10 * T); });
 t('raio em pé carrega para cima', () => { const s = vazio({ emit: [[10, 9, 'U']] }).run(2).at(10, 9).run(40); return s.p.y < 5 * T || 'y=' + s.p.y; });
 t('tijolo barra a luz', () => { const s = vazio({ emit: [[2, 8, 'R']], eyes: [[20, 8, 0]], blocks: [[10, 8]] }).run(2); return eq(s.room.eyes[0].on, false); });
-t('Boaz barra a luz', () => { const s = vazio({ emit: [[2, 8, 'R']], eyes: [[20, 8, 0]], boaz: 1 }).run(2); const a = s.room.eyes[0].on; s.at(10, 9).run(2).use().run(30); return all(eq(a, true), eq(s.room.eyes[0].on, false)); });
+t('Abrão barra a luz', () => { const s = vazio({ emit: [[2, 8, 'R']], eyes: [[20, 8, 0]], abrao: 1 }).run(2); const a = s.room.eyes[0].on; s.at(10, 9).run(2).use().run(30); return all(eq(a, true), eq(s.room.eyes[0].on, false)); });
 t('dois espelhos em laço não travam', () => { const s = vazio({ emit: [[2, 4, 'R']], mirrors: [[10, 4, 1], [10, 8, 0], [5, 8, 1], [5, 4, 0]] }).run(2); return true; });
 
 console.log('RITMO');
@@ -92,7 +92,7 @@ console.log('PEREGRINO');
 const pg = (l, o) => chao(l, o);
 t('anda na direção da luz', () => { const s = pg('#.P...............R....#').run(60); return s.room.enemies[0].x < 18 * T - 20 || s.room.enemies[0].x; });
 t('para na beirada', () => { const s = sala([S, '#......................#', '#......................#', '#.................R....#', '#..............#########', '#.P............#########', S]).run(300); return all(eq(Math.floor(s.room.enemies[0].x / T), 15), eq(s.p.dead, false)); });
-t('não passa por Boaz', () => { const s = pg('#.P...............R....#', { boaz: 1 }).at(8, 5).run(2).use().run(30).at(2, 5).run(200); return all(s.room.enemies[0].x >= 9 * T || s.room.enemies[0].x, eq(s.p.dead, false)); });
+t('não passa por Abrão', () => { const s = pg('#.P...............R....#', { abrao: 1 }).at(8, 5).run(2).use().run(30).at(2, 5).run(200); return all(s.room.enemies[0].x >= 9 * T || s.room.enemies[0].x, eq(s.p.dead, false)); });
 t('pesa na placa', () => { const s = sala([S, ...Array(4).fill(grade[0]), '#.P.......gg.....R.....#', S], { gates: [{ x: 10, y: 1, w: 2, h: 5, g: 0 }], plates: [[12, 5, 2, 0]] }).run(200, k => ({})); return s.log.includes('gopen') || 'grade não abriu'; });
 t('toque mata, impulso liberta', () => { const a = pg('#.P.....R..............#').run(120); const b = pg('#.P.....R..............#').run(30).run(20, { x: 1, dash: true }); return all(eq(a.p.dead, true), eq(b.p.dead, false), eq(b.room.enemies[0].alive, false)); });
 t('cai se o chão some, e pesa lá embaixo', () => { const s = sala([S, '#.P....................#', '#######................#', '#.................R....#', '#................ggg...#', '#......................#', '#......................#', S], { gates: [{ x: 17, y: 4, w: 3, h: 1, g: 0 }], plates: [[4, 1, 2, 0], [17, 6, 3, 1]] }).at(4, 1).run(60); return eq([s.room.gates[0].solid, s.room.wplates[1].on], [false, true]); });
@@ -100,7 +100,7 @@ t('cai se o chão some, e pesa lá embaixo', () => { const s = sala([S, '#.P....
 console.log('PEDRA LENTA');
 t('continua apertada pelo tempo dado, depois sobe', () => { const s = G({ slow: 60 }).at(5, 5).run(20).at(2, 5); s.run(55); const a = s.room.gates[0].solid; s.run(10); return eq([a, s.room.gates[0].solid], [false, true]); });
 t('pisar de novo recomeça a conta', () => { const s = G({ slow: 60 }).at(5, 5).run(5).at(2, 5).run(50).at(5, 5).run(2).at(2, 5).run(50); return eq(s.room.gates[0].solid, false); });
-t('vale para Boaz e para o tijolo', () => { const s = G({ slow: 60, blocks: [[5, 4]] }).run(5); s.room.blocks[0].x = 15 * T; s.run(50); const a = s.room.gates[0].solid; s.run(15); return eq([a, s.room.gates[0].solid], [false, true]); });
+t('vale para Abrão e para o tijolo', () => { const s = G({ slow: 60, blocks: [[5, 4]] }).run(5); s.room.blocks[0].x = 15 * T; s.run(50); const a = s.room.gates[0].solid; s.run(15); return eq([a, s.room.gates[0].solid], [false, true]); });
 
 console.log('SOMBRA E CLARO');
 const sh = o => chao('#.P...1..........2.....#', o);
@@ -119,10 +119,10 @@ const vend = (o, l) => chao(l || '#.P....................#', { winds: [{ x: 6, y
 t('nem correndo nem no impulso se passa contra ele', () => { const s = vend().run(400, k => ({ x: 1, dash: k % 14 < 2, jump: k % 40 < 12 })); return s.p.x < 9 * T || 'x=' + s.p.x; });
 t('vento fraco não segura o impulso', () => { const s = vend({ winds: [{ x: 6, y: 1, w: 16, h: 5, fx: -0.6 }] }).run(400, k => ({ x: 1, dash: k % 14 < 2 })); return s.p.x > 18 * T || 'x=' + s.p.x; });
 t('atrás do tijolo dá para ir contra', () => { const s = vend({ blocks: [[5, 4]] }).run(250, { x: 1 }); return s.p.x > 18 * T || 'x=' + s.p.x; });
-t('Boaz faz abrigo só atrás dele', () => { const s = vend({ boaz: 1 }); s.room.boaz = { m: 2, x: 14 * T, y: 6 * T, t: 0 }; s.at(10, 5).run(30); const a = s.p.x; s.at(16, 5).run(30); return all(eq(a, 81, 'atrás'), s.p.x < 121 || 'na frente x=' + s.p.x); });
+t('Abrão faz abrigo só atrás dele', () => { const s = vend({ abrao: 1 }); s.room.abrao = { m: 2, x: 14 * T, y: 6 * T, t: 0 }; s.at(10, 5).run(30); const a = s.p.x; s.at(16, 5).run(30); return all(eq(a, 81, 'atrás'), s.p.x < 121 || 'na frente x=' + s.p.x); });
 t('agarrado na parede ninguém é levado', () => { const s = sala([S, '#......................#', '#.........#............#', '#.........#............#', '#.P.......#............#', '#.........#............#', S], { winds: [{ x: 1, y: 1, w: 21, h: 5, fx: 4.4 }] }).at(11, 3); s.p.x = 88; s.p.facing = -1; s.run(40, { x: -1, grab: true }); return eq(s.p.x, 88); });
 
 console.log('MEMÓRIA');
-t('guarda e devolve tijolos, espelhos, tochas e Boaz', () => { const o = { blocks: [[6, 4]], mirrors: [[14, 5, 0]], torches: [[18, 5, 0, 5]], boaz: 1 }; const s = chao('#.P....................#', o).run(40, { x: 1 }); s.at(14, 5).run(2).use().at(18, 5).run(2).use().at(11, 5).run(2).use().run(30); const v = JSON.parse(JSON.stringify(Phys.saveProg(s.room))); const q = chao('#.P....................#', o); Phys.loadProg(q.room, v); return all(eq(q.room.blocks[0].x, s.room.blocks[0].x), eq(q.room.mirrors[0].r, 1), eq(q.room.torches[0].on, true), eq(q.room.boaz.m, 2)); });
-t('estado inteiro volta igual (snap e restore)', () => { const o = { blocks: [[6, 4]], boaz: 1, slow: 50, beat: 30, plates: [[6, 5, 2, 0]], gates: [{ x: 15, y: 5, w: 1, h: 1, g: 0 }] }; const s = chao('#.P............g...R...#', o).run(20, { x: 1 }); const v = Phys.snap(s.room, s.p); const go = () => { const p = Phys.restore(s.room, v), out = []; for (let k = 0; k < 90; k++) { const ev = []; Phys.step(s.room, p, Object.assign({}, N, { x: k % 30 < 20 ? 1 : -1, jump: k % 25 < 6, use: k === 40 }), ev); if (!p.dead) Phys.stepObjects(s.room, p, ev, true); out.push([p.x, p.y, s.room.blocks[0].x, s.room.tog, s.room.grp[0], s.room.enemies[0].x]); } return out; }; return eq(go(), go()); });
+t('guarda e devolve tijolos, espelhos, tochas e Abrão', () => { const o = { blocks: [[6, 4]], mirrors: [[14, 5, 0]], torches: [[18, 5, 0, 5]], abrao: 1 }; const s = chao('#.P....................#', o).run(40, { x: 1 }); s.at(14, 5).run(2).use().at(18, 5).run(2).use().at(11, 5).run(2).use().run(30); const v = JSON.parse(JSON.stringify(Phys.saveProg(s.room))); const q = chao('#.P....................#', o); Phys.loadProg(q.room, v); return all(eq(q.room.blocks[0].x, s.room.blocks[0].x), eq(q.room.mirrors[0].r, 1), eq(q.room.torches[0].on, true), eq(q.room.abrao.m, 2)); });
+t('estado inteiro volta igual (snap e restore)', () => { const o = { blocks: [[6, 4]], abrao: 1, slow: 50, beat: 30, plates: [[6, 5, 2, 0]], gates: [{ x: 15, y: 5, w: 1, h: 1, g: 0 }] }; const s = chao('#.P............g...R...#', o).run(20, { x: 1 }); const v = Phys.snap(s.room, s.p); const go = () => { const p = Phys.restore(s.room, v), out = []; for (let k = 0; k < 90; k++) { const ev = []; Phys.step(s.room, p, Object.assign({}, N, { x: k % 30 < 20 ? 1 : -1, jump: k % 25 < 6, use: k === 40 }), ev); if (!p.dead) Phys.stepObjects(s.room, p, ev, true); out.push([p.x, p.y, s.room.blocks[0].x, s.room.tog, s.room.grp[0], s.room.enemies[0].x]); } return out; }; return eq(go(), go()); });
 console.log(`\n${ok} certas, ${bad} erradas`); process.exit(bad ? 1 : 0);

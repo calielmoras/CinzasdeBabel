@@ -24,7 +24,7 @@ def abertura():
     # 6 a 14: uma luz pequena cai do alto da torre; trovão em 8,6
     s.note('cb',26,6,7.6,.7); s.note('cello',45,6.4,6,.4); s.note('viola',53,8.7,4.6,.35); s.perc('tambor',0,8.75,1.,send=.7,g=1.6); s.perc('gongo',0,8.8,.6,send=.6,g=.7); ruido(s,8.6,12.4,[40,240],.30)
     s.golpe(8.75,.8); s.pad('coroA','b2M',8.75,4.2,center=62,v=.5,lo=50,hi=76); s.mel('solov','5:1.5 3:.5 2:1 1:1.6',9.6,1,.4)
-    # 14 a 21: o primeiro tijolo da culpa. Quase nada: vidro, e uma nota de piano quando ele encosta (16,1)
+    # 14 a 21: o primeiro desabamento. Quase nada: vidro, e uma nota de piano quando ele encosta (16,1)
     s.note('glass',74,14,6.6,.4); s.note('glass',81,15.4,5.4,.25); s.note('piano',38,16.13,4,.75); s.note('piano',50,16.13,4,.5); s.perc('tambor',0,16.13,.7,send=.6,g=1.4); s.metal(16.13,'1',4.6,.42); s.mel('piano','2:1 3:1 2:2',17.6,1,.36,rel=2)
     # 21 a 31: a torre. As quartas de Sem, um grau acima a cada volta, com o tambor chegando mais perto
     for k in range(20): s.note('cello',[38,38,41,43,45][k//4],21+k*.5,.42,.36+k*.014,rel=.2)
@@ -57,7 +57,7 @@ def torre():                                                    # a entrada: 9 s
     for k,m in enumerate((50,57,62,65,69,74,77)): s.note(['cello','viola','viola','violin','violin','violin','violin'][k],m,3.6+k*.62,5.2-k*.62,.36+k*.03)
     for k in range(18): s.note('harp',[50,57,62,65][k%4]+12*(k//6),3.6+k*.25,1.4,.28+k*.008)
     s.mel('solov','5:1.5 3:.5 2:1.6',5.2,1,.42); s.golpe(2.5,.75); s.metal(3.5,'1',4.4,.6); s.note('coroO',50,3.6,5,.45,swell=.5); s.note('coroA',57,4.8,3.8,.45,swell=.5); s.note('coroA',69,6.1,2.6,.5,swell=.5); s.perc('gongo',0,7.83,.6,send=.7,g=.7); return s
-def memoria():                                                  # Boaz e Natã: 12 s, piano com espaço para a batida na porta
+def memoria():                                                  # Abrão e Ofir: 12 s, piano com espaço para a batida na porta
     s=Song('memoria',60,12,1,root=62,mode='aeol',rev=4.,seed=34,loop=False,tail=4.,lufs=-22); s.note('cb',26,0,6,.4); s.note('cb',34,6,5.8,.4); s.pad(['cello','viola'],'1 6 4 1',0,3,center=57,v=.32); s.pad('coroO','1 6 4 1',0,3,center=55,v=.28,n=2,lo=46,hi=66)
     s.mel('piano','1:.7 1:.7 1:.9 5,:1.2',.4,0,.5,rel=2.2); s.mel('piano','3:.7 2:.7 1:1.6',4.4,0,.44,rel=2.2); s.mel('piano','1:.7 1:.7 2:.8 3:2',8.2,0,.46,rel=2.4); s.mel('solov','r:.1 5:1.4 3:.6 2:2',7.8,0,.28); return s
 def mural():                                                    # o mural inteiro: 10 s, uma figura por sino; as marcas de dedo em 7,5
